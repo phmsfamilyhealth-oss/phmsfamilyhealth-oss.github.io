@@ -1,0 +1,5 @@
+# PHMS production connection status — 2026-11-30
+
+Appointment v2.4.90.76 canonical index is already published (Pages deployment succeeded). Existing LIFF entry and appointment confirm/read APIs remain intact. Browser UI and draft CI are failing, so full production cutover is not certified; existing LINE link version query still 2.4.90.46. Do not change or bypass these gates based on Pages alone.
+
+Medication v2.4.40 connects authorized LINE person options to isolated production Edge Function phms-v24-medication-read v1. Server verifies LINE ID token and linked active identity; permission must be medications:view AND medications:create for each family person. No use of appointment permissions; no public patient data. Mock permission separation and unauthenticated rejection passed. Actual authorized LINE session not tested. Medication writes, persistent drafts, photos, inventory, refill linking and canonical clinical mapping remain disabled until end-to-end contract, privacy and safety tests pass. Existing LINE medication workflow remains available. No real clinical records written, no database schema or webhook changes.
