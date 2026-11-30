@@ -1684,7 +1684,7 @@ function phmsGlobalCarouselCounter(m:any):void{
  if(alt==='👥 บุคคลในครอบครัว')return;
  const count=cards.length;
  // PHMS_GLOBAL_CAROUSEL_COUNTER_STYLE_B_V3: all current/future carousels except family directory.
- const secondaryColor=(texts:any[]):string=>{const head=texts.map((t:any)=>String(t.text||'')).join(' ');const key=/💊|ยา/.test(head)?'💊 ยา':/📅|นัด/.test(head)?'📅 นัดหมาย':/🩺|สุขภาพ/.test(head)?'🩺 สุขภาพ':/📄|เอกสาร/.test(head)?'📄 เอกสาร':/💰|ค่าใช้จ่าย/.test(head)?'💰 ค่าใช้จ่าย':'';return PHMS_FIVE_CATEGORY_SECONDARY_FONT[key]||'#667085'};
+ const secondaryColor=(texts:any[]):string=>{const title=String((texts.find((x:any)=>x.weight==='bold')||texts[0])?.text||'').trim();const key=/^💊|^ยา(?:ทั้งหมด|ของ|$)/u.test(title)?'💊 ยา':/^📅|^นัดหมาย/u.test(title)?'📅 นัดหมาย':/^🩺|^สุขภาพ/u.test(title)?'🩺 สุขภาพ':/^📄|^เอกสาร/u.test(title)?'📄 เอกสาร':/^💰|^ค่าใช้จ่าย/u.test(title)?'💰 ค่าใช้จ่าย':'';return PHMS_FIVE_CATEGORY_SECONDARY_FONT[key]||'#667085'};
  const walk=(node:any):any[]=>!node?[]:node.type==='text'?[node]:Array.isArray(node.contents)?node.contents.flatMap(walk):[];
  for(let i=0;i<count;i++){
   const h=cards[i]?.header;
@@ -2384,6 +2384,20 @@ async function replyMessages(rt:string,t:string,messages:any[]){
     }
     const live=footer.contents.filter((n:any)=>n?.type==='button'&&n.action);
     const back=live.find((n:any)=>phmsIsBackFooterButton(n)||/ภาพรวมบุคคล/u.test(String(n?.action?.label||'')));
+    // PHMS_PERSON_APPOINTMENT_TWO_DIRECT_BUTTONS_V1: keep only the existing
+    // authorized View All and Add buttons on the person overview appointment card.
+    // The return navigation belongs to the first card, not this category card.
+    const isPersonAppointmentSummary=cards.length>1&&cardIndex>0&&
+      Array.isArray(card?.header?.contents)&&card.header.contents.some((n:any)=>n?.type==='text'&&n.text==='📅 นัดหมาย');
+    if(isPersonAppointmentSummary){
+     const direct=live.filter((n:any)=>['📅 ดูนัดทั้งหมด','＋ เพิ่มนัด'].includes(String(n?.action?.label||'')));
+     if(direct.length){
+      if(live.length!==direct.length)console.warn('phms_person_appointment_unused_footer_actions',live.length-direct.length);
+      footer.contents=direct;
+      footer.spacing='sm';
+      continue;
+     }
+    }
     if(live.length>2){
      const extras=back?live.filter((n:any)=>n!==back):live;
      const menuId=await phmsPersistOverflowMenu(overflowDbUrl,overflowDbKey,overflowOwner,extras);
@@ -2965,9 +2979,33 @@ async function replyMessages(rt:string,t:string,messages:any[]){
    if(!PHMS_SUMMARY_TITLES.has(name)||!Array.isArray(bubble?.body?.contents))continue;
    bubble.body.spacing='0px';
    if(name==='💰 ค่าใช้จ่าย'){
+    /* PHMS_EXPENSE_VISUAL_RHYTHM_V2: preserve top heading/date/divider and both footer buttons.
+       Apply only after legacy notice rewrites; rollback expansion if near 593px limit. */
     bubble.body.paddingBottom='4px';
     if(bubble.footer?.type==='box')bubble.footer.paddingTop='4px';
-    for(const n of bubble.body.contents){if(n?.type==='box'&&JSON.stringify(n).includes('📋 ดูอีก ')){n.margin='6px';n.paddingAll='0px';n.spacing='0px';}}
+    const entries=bubble.body.contents;
+    const snapshot=JSON.parse(JSON.stringify(entries));
+    const moneyTiles=entries.find((n:any)=>n?.type==='box'&&n.layout==='horizontal'&&JSON.stringify(n).includes('ดูค่าใช้จ่ายรายปี'));
+    if(moneyTiles){for(const tile of moneyTiles.contents||[])if(tile?.type==='box')tile.spacing='6px';}
+    const deltaNode=entries.find((n:any)=>n?.type==='text'&&/จากเดือนก่อน|เท่ากับเดือนก่อน/u.test(String(n.text||'')));
+    if(deltaNode)deltaNode.margin='10px';
+    const sectionIndex=entries.findIndex((n:any)=>n?.type==='text'&&/^รายการล่าสุด/u.test(String(n.text||'')));
+    if(sectionIndex>=0){
+     const previous=entries[sectionIndex-1];if(previous?.type==='separator')previous.margin='10px';
+     entries[sectionIndex].margin='10px';
+     const row=entries.slice(sectionIndex+1).find((n:any)=>n?.type==='box'&&JSON.stringify(n).includes('ค่ารักษาพยาบาล'));
+     if(row)row.margin='8px';
+    }
+    for(const n of entries){
+     if(n?.type==='box'&&JSON.stringify(n).includes('📋 ดูอีก ')){
+      n.margin='8px';n.paddingAll='0px';n.spacing='0px';
+     }
+    }
+    const measured=phmsCardEstimatedHeight(bubble.header)+phmsCardEstimatedHeight(bubble.body)+phmsCardEstimatedHeight(bubble.footer)+PHMS_GLOBAL_CARD_LAYOUT.safetyPx;
+    if(measured>PHMS_GLOBAL_CARD_LAYOUT.maximumPx){
+     bubble.body.contents=snapshot;
+     for(const n of bubble.body.contents)if(n?.type==='box'&&JSON.stringify(n).includes('📋 ดูอีก ')){n.margin='6px';n.paddingAll='0px';n.spacing='0px';}
+    }
    }
    const walk=(node:any,depth=0):void=>{
     if(!node||depth>18||!Array.isArray(node.contents))return;
@@ -2981,6 +3019,42 @@ async function replyMessages(rt:string,t:string,messages:any[]){
   }
  }
  phmsGlobal593Final(outbound);
+ /* PHMS_FLEX_INTERNAL_META_STRIP_V1: LINE rejects unrecognized phmsCounterColor on header boxes. */
+ for(const message of outbound){
+  if(message?.type!=='flex')continue;
+  const strip=(node:any,depth=0):void=>{
+   if(!node||typeof node!=='object'||depth>40)return;
+   if(Array.isArray(node)){for(const child of node)strip(child,depth+1);return}
+   for(const key of Object.keys(node)){
+    if(/^phms[A-Z]/.test(key)){delete node[key];continue;}
+    const value=node[key];if(value&&typeof value==='object')strip(value,depth+1);
+   }
+  };
+  strip(message.contents);
+ }
+ /* PHMS_PERSON_OVERVIEW_REMAINING_FINAL_GATE_V2: operate on final LINE payload AFTER layout transformations. */
+ for(const message of outbound){
+  if(message?.type!=='flex')continue; // Remove exact remaining-item UI labels regardless of normalized altText.
+  const notice=/^(?:📋\s*)?ดูอีก\s*\d+\s*รายการ$/u;
+  const scrub=(node:any):boolean=>{
+   if(!node||typeof node!=='object')return false;
+   if(node.type==='text'&&notice.test(String(node.text||'').trim()))return true;
+   if(node.type==='box'&&Array.isArray(node.contents)){
+    const leafTexts=(n:any):string[]=>n?.type==='text'?[String(n.text||'').trim()]:Array.isArray(n?.contents)?n.contents.flatMap(leafTexts):[];
+    const lines=leafTexts(node);
+    if(lines.some(v=>notice.test(v))&&lines.every(v=>notice.test(v)||v==='กดปุ่มด้านล่างเพื่อดูทั้งหมด'))return true;
+   }
+   if(Array.isArray(node.contents)){
+    const original=node.contents;
+    const keep=original.filter((child:any)=>!scrub(child));
+    if(keep.length!==original.length&&node.type==='box'&&keep.length&&keep[keep.length-1]?.type==='separator')keep.pop();
+    node.contents=keep;
+    if(node.type==='box'&&original.length&&!keep.length)return true;
+   }
+   return false;
+  };
+  scrub(message.contents);
+ }
  const response=await fetch('https://api.line.me/v2/bot/message/reply',{method:'POST',headers:{Authorization:'Bearer '+t,'content-type':'application/json'},body:JSON.stringify({replyToken:rt,messages:outbound})});
  if(outbound.some((m:any)=>m?.type==='flex'&&['🏠 ครอบครัว','⚙️ ตั้งค่าบ้าน','⚙️ จัดการบ้าน','👥 บุคคลในครอบครัว'].includes(String(m.altText||''))))console.log('phms_family_reply_http_status',response.status);
  if(!response.ok){
@@ -3316,6 +3390,7 @@ async function replySettingsCard(rt:string,u:string,k:string,id:string,t:string)
   ]},
   footer:{type:'box',layout:'vertical',spacing:'sm',paddingAll:'16px',contents:linked?[
    {type:'button',style:'primary',action:{type:'postback',label:'👤 ข้อมูลของฉัน',data:'ข้อมูลของฉัน'}},
+   {type:'button',style:'secondary',action:{type:'postback',label:'🔗 จัดการบัญชี LINE',data:'จัดการบัญชี LINE'}},
    {type:'button',style:'secondary',action:{type:'postback',label:'👤 บุคคลในครอบครัว',data:'เปิดบุคคลที่ฉันดูแล'}},
    {type:'button',style:'secondary',action:{type:'postback',label:'👨‍👩‍👧 จัดการครอบครัว',data:'ครอบครัว'}},
    {type:'button',style:'secondary',action:{type:'postback',label:'🔄 เปลี่ยนข้อมูลที่ดู',data:'เปลี่ยนคน'}},
@@ -12036,10 +12111,10 @@ function aimPersonSummaryRows(kind:'medications'|'appointments'|'health_data',da
    const showDoctor=!!doctor&&!/^(?:-|—|ไม่ระบุ|ไม่ทราบ|ไม่มี|n\/a)$/i.test(doctor);
    const compactTwo=showDoctor&&xs.length>1;
    blocks.push({type:'box',layout:'horizontal',spacing:'none',alignItems:'start',contents:[{type:'text',text:'📌',size:'md',flex:0,wrap:false,margin:'none'},{type:'text',text:String(x?.title||'นัดหมาย')+chevron,size:'md',weight:'bold',color:'#344054',wrap:true,maxLines:2,flex:1,margin:'none'}]});
-   if(x?.appointment_at){const d=new Date(x.appointment_at);const weekday=new Intl.DateTimeFormat('th-TH',{timeZone:'Asia/Bangkok',weekday:'long'}).format(d).replace(/^วัน/,'');const timeParts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Bangkok',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(d);const h=Number(timeParts.find((v:any)=>v.type==='hour')?.value||0),m=Number(timeParts.find((v:any)=>v.type==='minute')?.value||0);blocks.push({type:'text',text:'📅 '+weekday+' '+phmsPersonCardShortThaiDate(x.appointment_at),size:'sm',color:'#365F8D',wrap:false,maxLines:1});blocks.push({type:'text',text:'🕒 '+pad2(h)+':'+pad2(m)+' ('+appointmentNaturalTimeLabel(h,m)+')',size:'sm',color:'#365F8D',wrap:false,maxLines:1});}
+   if(x?.appointment_at){const d=new Date(x.appointment_at);const weekday=new Intl.DateTimeFormat('th-TH',{timeZone:'Asia/Bangkok',weekday:'long'}).format(d);const timeParts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Bangkok',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(d);const h=Number(timeParts.find((v:any)=>v.type==='hour')?.value||0),m=Number(timeParts.find((v:any)=>v.type==='minute')?.value||0);blocks.push({type:'text',text:'📅 '+weekday+' '+phmsPersonCardShortThaiDate(x.appointment_at),size:'sm',color:'#475569',wrap:false,maxLines:1});const fmt=(v:Date)=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).format(v);const days=Math.round((Date.parse(fmt(d)+'T00:00:00Z')-Date.parse(fmt(new Date())+'T00:00:00Z'))/86400000);if(Number.isFinite(days)&&days>=0){const label=days===0?'วันนี้':days===1?'พรุ่งนี้':'อีก '+days+' วัน';blocks.push({type:'box',layout:'horizontal',spacing:'none',contents:[{type:'box',layout:'vertical',flex:0,backgroundColor:'#FFF1D7',cornerRadius:'8px',paddingAll:'5px',contents:[{type:'text',text:'⏳ '+label,size:'sm',color:'#85571D',wrap:false}]}]});}blocks.push({type:'text',text:'🕒 '+pad2(h)+':'+pad2(m)+' ('+appointmentNaturalTimeLabel(h,m)+')',size:'sm',color:'#475569',wrap:false,maxLines:1});}
    const hospital=phmsHospitalShortLabel(x?.hospital_display_name||x?.hospital_name);
-   if(hospital)blocks.push({type:'text',text:'🏥 '+hospital,size:'sm',color:'#64748B',wrap:true,maxLines:1});
-   if(showDoctor)blocks.push({type:'text',text:appointmentDoctorEmoji(doctor)+' '+appointmentDoctorShortLabel(doctor),size:'sm',color:'#64748B',wrap:true,maxLines:1});
+   if(hospital)blocks.push({type:'text',text:'🏥 '+hospital,size:'sm',color:'#475569',wrap:true,maxLines:1});
+   if(showDoctor)blocks.push({type:'text',text:appointmentDoctorEmoji(doctor)+' '+appointmentDoctorShortLabel(doctor),size:'sm',color:'#475569',wrap:true,maxLines:1});
   }else{
    blocks.push({type:'text',text:'🩺 '+phmsHealthMeasurementCardTitle(x)+chevron,size:'md',weight:'bold',color:'#344054',wrap:true,maxLines:2});
    const value=healthTemplateValue(x),unit=x?.unit?' '+String(x.unit):'';
@@ -12052,7 +12127,7 @@ function aimPersonSummaryRows(kind:'medications'|'appointments'|'health_data',da
  }
  const count=Number(data?.count??all.length);
  /* PHMS_HEALTH_SINGLE_CARD_V3: count remains in header; do not add a health remaining-notice block or split into an otherwise empty extra card. Full records and footer actions remain available. */
- if(kind!=='medications'&&count>xs.length){rows.push(phmsPersonRemainingNotice(count-xs.length,kind))}
+ // Person overview: total is in the header; no extra-count notice.
  return rows
 }
 /* Person overview: notice backgrounds must exactly match category card headers. */
@@ -12141,7 +12216,7 @@ const phmsPersonExtraRows=(kind:'documents'|'expenses',data:any,displayName='')=
  if(!displayRows.length)out.push({type:'text',text:'ยังไม่มีรายการที่มีค่าใช้จ่าย',size:'sm',color:'#667085',wrap:true});
  /* PHMS_EXPENSE_REMAINING_NOTICE_V1: show records not in the one-row preview; count includes unpaid records. */
  const remainingExpenses=Math.max(0,count-displayRows.length);
- if(remainingExpenses>0)out.push({type:'text',text:'📋 ดูอีก '+remainingExpenses+' รายการ',size:'sm',weight:'regular',color:'#66458A',wrap:false,maxLines:1,margin:'6px'});
+ // Person overview: do not duplicate the expense count beneath the preview.
  return out;
  }
 
@@ -12172,9 +12247,7 @@ const phmsPersonExtraRows=(kind:'documents'|'expenses',data:any,displayName='')=
    {type:'text',text:'›',size:'lg',color:'#2D578B',align:'end',flex:0}
   ]});
  }
- if(total>3)docRows.push({type:'box',layout:'vertical',margin:'xs',contents:[
-  {type:'text',text:'📋 ดูอีก '+String(total-3)+' รายการ',size:'sm',weight:'regular',color:'#2D578B',wrap:false,maxLines:1}
- ]});
+ // Person overview: document total appears in the category header.
  return docRows;
 };
 /* AIM_PERSON_DASHBOARD_V3: unique name, right-aligned connection status, three actions, color-aware header. */
@@ -12245,7 +12318,7 @@ async function personDashboardMessages(u:string,k:string,id:string,title='👤 �
  else profileFooter.push({type:'button',style:'primary',height:'md',color:overviewButtons.second,action:{type:'postback',label:'↩️ ครอบครัว',data:'คนในครอบครัว'}});
  if(isTriyaphopOverview)profileFooter.forEach((b:any)=>b.phmsTriyaphopTheme=true);
  const profile:any={type:'bubble',size:'kilo',
-  header:{type:'box',layout:'vertical',backgroundColor:profileColor,paddingAll:'12px',spacing:'4px',contents:[
+  header:{type:'box',layout:'vertical',backgroundColor:profileColor,phmsCounterColor:overviewButtons.main,paddingAll:'12px',spacing:'4px',contents:[
    {type:'text',text:'👤 ภาพรวมบุคคล',weight:'bold',size:'xl',color:'#111111',wrap:true},
    {type:'text',text:'ข้อมูลของ '+String(d?.display_name||'บุคคล').trim(),weight:'regular',size:'md',color:'#111111',wrap:true,margin:'xs'},
    
@@ -12329,17 +12402,13 @@ async function personDashboardMessages(u:string,k:string,id:string,title='👤 �
    ]}
   });
  }
- // Keep the real LINE appointment flow; offer person-scoped LIFF pilot only to the household owner.
+ // PHMS v2.4 owner pilot: use the family-person UUID on THIS dashboard card.
+ // Do not resolve a potentially stale LINE "active person" a second time.
  let appointmentPilotUri='';
  if(access?.appointments?.create===true&&isHouseholdOwner){
-  try{
-   const ctx=one(await rpc(u,k,'phms_resolve_line_command_context',{
-    p_line_user_id:id,p_resource:'appointments',p_action:'create',p_require_person:true,p_required_scope:'any'
-   }));
-   const pid=String(ctx?.target_person_id||'');
-   if(/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(pid)&&ctx?.permission_granted===true)
-    appointmentPilotUri='https://liff.line.me/2011619364-D0xazyre?member='+encodeURIComponent(pid);
-  }catch(err){console.error('person_appointment_pilot_link_unavailable',String(err).slice(0,120))}
+  const cardPersonId=String(d?.family_person_id||'');
+  if(/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(cardPersonId))
+   appointmentPilotUri='https://liff.line.me/2011619364-D0xazyre?member='+encodeURIComponent(cardPersonId)+'&v=2.4.90.46';
  }
  if(access?.appointments?.view){
   const ap=sum?.appointments||{};
@@ -12350,11 +12419,11 @@ async function personDashboardMessages(u:string,k:string,id:string,title='👤 �
    ]},
    body:{type:'box',layout:'vertical',spacing:'xs',paddingAll:'12px',contents:aimPersonSummaryRows('appointments',ap)}, // PHMS_APPOINTMENT_SUMMARY_ADAPTIVE_LAYOUT_V1
    footer:{type:'box',layout:'vertical',spacing:'sm',paddingAll:'10px',contents:[
-    ...(Number(ap.count??ap.items?.length??0)>0?[{type:'button',color:'#AD762A',style:'primary',height:'md',action:{type:'postback',label:'📅 ดูนัดทั้งหมด',data:'รายการนัดของคนนี้ทุกช่วงเวลา 0'}}]:[]),
-    ...(access?.appointments?.create===true?(appointmentPilotUri?[
-     {type:'button',style:'primary',color:'#866337',height:'md',action:{type:'uri',label:'＋ เพิ่มนัด (ฟอร์มใหม่)',uri:appointmentPilotUri}},
-     {type:'button',style:'secondary',height:'md',action:{type:'postback',label:'＋ เพิ่มผ่าน LINE',data:'เพิ่มนัด'}}
-    ]:[{type:'button',style:'primary',color:'#866337',height:'md',action:{type:'postback',label:'＋ เพิ่มนัด',data:'เพิ่มนัด'}}]):[])
+    {type:'button',color:'#AD762A',style:'primary',height:'md',action:{type:'postback',label:'📅 ดูนัดทั้งหมด',data:'รายการนัดของคนนี้ทุกช่วงเวลา 0'}},
+    ...(access?.appointments?.create===true?[appointmentPilotUri
+     ?{type:'button',style:'primary',color:'#866337',height:'md',action:{type:'uri',label:'＋ เพิ่มนัด',uri:appointmentPilotUri}}
+     :{type:'button',style:'primary',color:'#866337',height:'md',action:{type:'postback',label:'＋ เพิ่มนัด',data:'เพิ่มนัด'}}
+    ]:[])
    ]}
   });
  }
@@ -12386,7 +12455,7 @@ async function personDashboardMessages(u:string,k:string,id:string,title='👤 �
    ...(extraSummary?.expenses?.view===true&&Number(extraSummary.expenses.count??extraSummary.expenses.items?.length??0)>0?[{type:'button',color:'#7956A0',height:'md',style:'primary',action:{type:'postback',label:'💰 ดูค่าใช้จ่ายทั้งหมด',data:'สรุปค่าใช้จ่ายนัด'}}]:[]),
    ...(access?.expenses?.create===true?[{type:'button',color:'#6E5B91',height:'md',style:'primary',action:{type:'postback',label:'＋ เพิ่มค่าใช้จ่าย',data:'เพิ่มค่าใช้จ่ายบุคคล'}}]:[])
   ]}});
- /* PHMS_PERSON_OVERVIEW_CATEGORY_ORDER_CENTRAL_V1: shared category ordering across all households. */
+ /* PHMS_PERSON_OVERVIEW_CATEGORY_ORDER_CENTRAL_V1: shared card order for all households; retain personal overview first. */
  {
   const priority:any={'📅 นัดหมาย':1,'💊 ยา':2,'🩺 สุขภาพ':3,'💰 ค่าใช้จ่าย':4,'📄 เอกสาร':5};
   const cardOrder=(card:any)=>priority[String(card?.header?.contents?.find((x:any)=>x?.type==='text')?.text||'')]??99;
@@ -12498,6 +12567,25 @@ async function personDashboardMessages(u:string,k:string,id:string,title='👤 �
    }
   }
  }
+ /* PHMS_PERSON_OVERVIEW_HIDE_REMAINING_V1: hide only preview remainder notices.
+    Preserve total count, clinical rows, navigation and all category actions. */
+ const omitRemaining=(node:any):boolean=>{
+  if(!node||typeof node!=='object')return false;
+  const text=String(node.text||'').trim();
+  if(node.type==='text'&&/^📋\s*ดูอีก\s*\d+\s*รายการ$/u.test(text))return true;
+  if(node.type==='box'&&Array.isArray(node.contents)){
+   const leaves=(n:any):string[]=>n?.type==='text'?[String(n.text||'').trim()]:Array.isArray(n?.contents)?n.contents.flatMap(leaves):[];
+   const labels=leaves(node);
+   if(labels.some(x=>/^📋\s*ดูอีก\s*\d+\s*รายการ$/u.test(x))&&labels.every(x=>/^📋\s*ดูอีก\s*\d+\s*รายการ$/u.test(x)||x==='กดปุ่มด้านล่างเพื่อดูทั้งหมด'))return true;
+  }
+  if(Array.isArray(node.contents)){
+   const before=node.contents.length;
+   node.contents=node.contents.filter((child:any)=>!omitRemaining(child));
+   if(node.type==='box'&&before>0&&!node.contents.length)return true;
+  }
+  return false;
+ };
+ for(const card of cards)omitRemaining(card);
  return {dashboard:d,messages:[{type:'flex',altText:'ภาพรวม '+String(d?.display_name||'บุคคล'),contents:{type:'carousel',contents:cards.slice(0,10)}}]};
 }
 async function replyPersonDashboard(rt:string,u:string,k:string,id:string,t:string,title='👤 ภาพรวมบุคคล'){
@@ -18727,6 +18815,73 @@ if(extraLineReview){
  continue
 }
 const gateIdentity=await iden(u,k,id);
+/* PHMS_LINE_SELF_UNLINK_V1: verified personal-chat + one-time DB confirmation.
+   Detaches only this LINE; never deletes any account, family, member or health record. */
+if(c==='จัดการบัญชี LINE'){
+ if(e.source?.type!=='user'){await reply(e.replyToken,'🔒 กรุณาเปิดแชตส่วนตัวของอิ่มอุ่นเพื่อจัดการบัญชี LINE',t);continue}
+ if(!gateIdentity?.user_id){await reply(e.replyToken,'🔐 กรุณาเชื่อมบัญชีอิ่มอุ่นก่อน',t,[pb('🔐 เชื่อมบัญชี','เชื่อมบัญชีอิ่มอุ่น')]);continue}
+ try{
+  const q=await fetch(u+'/rest/v1/line_identities?user_id=eq.'+encodeURIComponent(String(gateIdentity.user_id))+'&is_active=eq.true&select=line_user_id,display_name&order=created_at.asc',{headers:H(k)});
+  if(!q.ok)throw Error('line_list_failed');
+  const ls=await q.json();
+  if(!Array.isArray(ls))throw Error('line_list_invalid');
+  const names=ls.map((x:any,i:number)=>String(i+1)+'. '+String(x.display_name||'LINE').slice(0,80)+(x.line_user_id===id?' (LINE ที่กำลังใช้)':'')).join('\n');
+  await reply(e.replyToken,'🔗 จัดการบัญชี LINE\n\nLINE ที่เชื่อมอยู่: '+ls.length+' บัญชี\n'+names+'\n\nเลือก “ยกเลิกเชื่อม LINE นี้” หากต้องการนำ LINE ที่กำลังใช้นี้ไปเชื่อมบัญชีอิ่มอุ่นอื่น\nข้อมูลสุขภาพและครอบครัวเดิมจะไม่ถูกลบ',t,[pb('➕ เชื่อม LINE เพิ่ม','เชื่อม LINE เพิ่มอีกบัญชี'),pb('🔓 ยกเลิกเชื่อม LINE นี้','ยกเลิกเชื่อม LINE'),pb('↩️ ตั้งค่า','ตั้งค่า')]);
+ }catch(err){console.error('multi_line_list_failed',String(err));await reply(e.replyToken,'⚠️ ยังเปิดรายการบัญชี LINE ไม่ได้',t,[pb('↩️ ตั้งค่า','ตั้งค่า')])}
+ continue
+}
+if(c==='ยกเลิกเชื่อม LINE'||c==='ยกเลิกการเชื่อม LINE'){
+ if(e.source?.type!=='user'){await reply(e.replyToken,'🔒 ทำรายการนี้ในแชตส่วนตัวเท่านั้น',t);continue}
+ if(!gateIdentity?.user_id){await reply(e.replyToken,'🔐 LINE นี้ยังไม่ได้เชื่อมบัญชีอิ่มอุ่น',t,[pb('↩️ ตั้งค่า','ตั้งค่า')]);continue}
+ try{
+  const q=await fetch(u+'/rest/v1/line_identities?line_user_id=eq.'+encodeURIComponent(id)+'&is_active=eq.true&select=id,account_id,user_id,display_name&limit=1',{headers:H(k)});
+  if(!q.ok)throw Error('unlink_read_failed');
+  const li=(await q.json())?.[0];
+  if(!li?.id||!li?.account_id||!li?.user_id||String(li.user_id)!==String(gateIdentity.user_id))throw Error('unlink_not_linked');
+  const others=await fetch(u+'/rest/v1/line_identities?account_id=eq.'+encodeURIComponent(li.account_id)+'&is_active=eq.true&select=id',{headers:H(k)});
+  const count=others.ok?(await others.json()).filter((x:any)=>x.id!==li.id).length:0;
+  const nonce=crypto.randomUUID();
+  await state(u,k,id,'line_unlink_confirm',{
+   nonce,line_identity_id:li.id,account_id:li.account_id,user_id:li.user_id
+  },10);
+  await reply(e.replyToken,
+   '🔓 ยกเลิกการเชื่อม LINE นี้\n\nLINE: '+String(li.display_name||'LINE ที่กำลังใช้').slice(0,80)+
+   '\n\nสิ่งที่จะเกิดขึ้น\n• LINE นี้จะหยุดเข้าถึงข้อมูลอิ่มอุ่นบัญชีเดิม\n• ข้อมูลผู้ป่วย ครอบครัว ยา และนัดหมายยังอยู่เหมือนเดิม\n• หลังปลดแล้ว สามารถรับคำเชิญจาก LINE บัญชีหลักเพื่อเชื่อมใหม่ได้'+
+   (count===0?'\n\n⚠️ นี่อาจเป็น LINE บัญชีเดียวที่เข้าถึงบัญชีเดิมได้ โปรดตรวจสอบว่ามีช่องทางเข้าถึงอื่นก่อนดำเนินการ':'\n\n✅ ยังมี LINE อื่นเชื่อมบัญชีเดิมอยู่อีก '+count+' บัญชี')+
+   '\n\nหากต้องการปลดจริง กด “ยืนยันยกเลิกเชื่อม” ภายใน 10 นาที',
+   t,[pb('🔓 ยืนยันยกเลิกเชื่อม','ยืนยันยกเลิกเชื่อม LINE'),pb('↩️ ไม่ยกเลิก','ยกเลิกปลด LINE')]);
+ }catch(err){console.error('line_unlink_prepare_failed',String(err));await reply(e.replyToken,'⚠️ ยังเปิดการยกเลิกเชื่อมไม่ได้ กรุณาลองจากเมนูจัดการ LINE อีกครั้ง',t,[pb('↩️ จัดการ LINE','จัดการบัญชี LINE')])}
+ continue
+}
+if(c==='ยกเลิกปลด LINE'){
+ if(e.source?.type!=='user')continue;
+ const pending=await getState(u,k,id);
+ if(pending?.state_key==='line_unlink_confirm')await clear(u,k,id);
+ await reply(e.replyToken,'✅ ยังไม่ได้ยกเลิกการเชื่อม LINE\nข้อมูลและการเชื่อมต่อเดิมไม่เปลี่ยนแปลง',t,[pb('↩️ จัดการ LINE','จัดการบัญชี LINE')]);
+ continue
+}
+if(c==='ยืนยันยกเลิกเชื่อม LINE'){
+ if(e.source?.type!=='user')continue;
+ const pending=await getState(u,k,id),d=pending?.state_data||{};
+ if(pending?.state_key!=='line_unlink_confirm'||!d.nonce||!d.account_id||!d.line_identity_id){
+  await reply(e.replyToken,'⌛ คำยืนยันหมดอายุหรือใช้ไปแล้ว\nเริ่มใหม่จาก “จัดการบัญชี LINE”',t,[pb('↩️ จัดการ LINE','จัดการบัญชี LINE')]);continue
+ }
+ try{
+  const result=one(await rpc(u,k,'phms_unlink_current_line',{
+   p_line_user_id:id,p_expected_line_identity_id:String(d.line_identity_id),
+   p_expected_account_id:String(d.account_id),p_confirmation_nonce:String(d.nonce)
+  }));
+  if(result?.ok!==true)throw Error('unlink_not_completed');
+  try{await forceRichMenu(u,k,t,id,'setup')}catch(err){console.error('line_unlink_setup_menu_sync_failed',String(err))}
+  await reply(e.replyToken,
+   '✅ ยกเลิกการเชื่อม LINE นี้สำเร็จ\n\nข้อมูลสุขภาพและครอบครัวเดิมไม่ถูกลบ\n\nถ้าต้องการใช้ LINE นี้กับบัญชีอิ่มอุ่นหลัก:\n1. เปิด LINE บัญชีหลัก แล้วเข้า “ตั้งค่า → จัดการบัญชี LINE”\n2. กด “เชื่อม LINE เพิ่ม” เพื่อสร้างคำเชิญ\n3. เปิดคำเชิญด้วย LINE นี้และรออนุมัติจากบัญชีหลัก\n\nอย่ากด “เชื่อมบัญชีนี้เลย” หากต้องการรวมเข้าบัญชีหลัก เพราะปุ่มนั้นอาจสร้างบัญชีใหม่',t,[pb('↩️ ตั้งค่า','ตั้งค่า')]);
+ }catch(err){
+  console.error('line_unlink_confirm_failed',String(err));
+  await reply(e.replyToken,'⚠️ ยกเลิกเชื่อมยังไม่สำเร็จ\nข้อมูลเดิมไม่ถูกลบหรือย้าย กรุณาเปิดเมนูจัดการบัญชี LINE เพื่อตรวจสอบสถานะอีกครั้ง',t,[pb('↩️ จัดการ LINE','จัดการบัญชี LINE')])
+ }
+ continue
+}
+
 if(!gateIdentity?.user_id&&requiresLinkedAccount(c)){
  try{await replyAccountRequiredCard(e.replyToken,u,id,t,protectedFeatureLabel(c))}
  catch(err){console.error('account_required_card',String(err));await reply(e.replyToken,'🔐 เชื่อมบัญชีอิ่มอุ่นก่อนใช้งานส่วนนี้',t,[pb('🔐 เชื่อมบัญชี','เชื่อมบัญชีอิ่มอุ่น')])}
@@ -21414,10 +21569,13 @@ if(st?.state_key==='family_person_add_generic'){
  continue
 }
 if(c==='เชื่อม LINE เพิ่มอีกบัญชี'){
+ if(e.source?.type!=='user'||!gateIdentity?.user_id){await reply(e.replyToken,'🔒 กรุณาใช้แชตส่วนตัวที่เชื่อมบัญชีแล้ว',t);continue}
  try{
   const inv=one(await rpc(u,k,'phms_create_additional_line_invite',{p_line_user_id:id}));
-  const fallback=u+'/functions/v1/line-login-start?line_user_id='+encodeURIComponent(id);
-  const link=await lineInviteDeepLink(t,'เชื่อม LINE เพิ่ม '+String(inv?.invite_token||''),fallback);
+  const token=String(inv?.invite_token||'');
+  if(!/^[a-f0-9]{48}$/i.test(token))throw Error('invite_token_invalid');
+  const link=await lineInviteDeepLink(t,'เชื่อม LINE เพิ่ม '+token,'');
+  if(!link.startsWith('https://line.me/R/oaMessage/'))throw Error('invite_link_unavailable');
   const flex:any={type:'flex',altText:'➕ เชื่อม LINE เพิ่ม',contents:{type:'bubble',size:'kilo',
    header:{type:'box',layout:'vertical',backgroundColor:'#EAF4FF',paddingAll:'18px',contents:[
     {type:'text',text:'➕ เชื่อม LINE เพิ่ม',weight:'bold',size:'xl',color:'#1F4B7A'},
@@ -21431,8 +21589,17 @@ if(c==='เชื่อม LINE เพิ่มอีกบัญชี'){
     {type:'button',style:'secondary',action:{type:'postback',label:'↩️ ข้อมูลของฉัน',data:'ข้อมูลของฉัน'}}
    ]}
   }};
-  const textInvite='🔗 เชื่อม LINE อีกบัญชีกับอิ่มอุ่นของฉัน\n\nเปิดลิงก์นี้จาก LINE อีกบัญชีของฉัน แล้วกดส่งข้อความยืนยัน\n\n'+link+'\n\nลิงก์มีอายุ 24 ชั่วโมง และบัญชีหลักต้องกดอนุมัติอีกครั้งก่อนเชื่อมสำเร็จ';
-  await replyMessages(e.replyToken,t,[flex,{type:'text',text:textInvite}])
+  /* PHMS_LINE_INVITE_NATIVE_V1: bypass global text-to-Flex and pagination for shareable URL. */
+  flex.contents.body.contents=[
+    {type:'text',text:'ส่งต่อข้อความลิงก์ด้านล่างไปยัง LINE อีกบัญชีของคุณ แล้วเปิดจากบัญชีนั้นและกดส่งข้อความ',size:'md',wrap:true},
+    {type:'text',text:'กลับมาที่บัญชีหลักเพื่ออนุมัติ • ลิงก์มีอายุ 24 ชั่วโมง • ห้ามส่งให้ผู้อื่น',size:'sm',color:'#667085',wrap:true}
+  ];
+  flex.contents.footer.contents=[
+    {type:'button',style:'primary',color:'#3977A6',action:{type:'uri',label:'เปิดลิงก์เชื่อมบัญชี',uri:link}},
+    {type:'button',style:'secondary',action:{type:'postback',label:'↩️ จัดการ LINE',data:'จัดการบัญชี LINE'}}
+  ];
+  const sent=await fetch('https://api.line.me/v2/bot/message/reply',{method:'POST',headers:{Authorization:'Bearer '+t,'content-type':'application/json'},body:JSON.stringify({replyToken:e.replyToken,messages:[flex,{type:'text',text:link}]})});
+  if(!sent.ok)throw Error('invite_reply_failed_'+sent.status);
  }catch(err){
   console.error('create_extra_line_invite',String(err));
   await reply(e.replyToken,'⚠️ ยังสร้างลิงก์เชื่อม LINE เพิ่มไม่ได้ ลองอีกครั้งนะ',t,[pb('↩️ กลับ','ข้อมูลของฉัน')])
@@ -23737,7 +23904,26 @@ if(c==='เทมเพลตเพิ่มยา'){
  await state(u,k,id,'crud_add_medication',{});
  await replyMessages(e.replyToken,t,[{type:'text',text:'🧾 เทมเพลตเพิ่มยา\n\nคัดลอกข้อความถัดไป แก้ข้อมูลตามฉลากยาจริง แล้วส่งกลับมาในแชต\nช่องที่ไม่มีข้อมูลลบออกได้',quickReply:{items:[pb('❌ ยกเลิก','ยา')]}},{type:'text',text:medicationAddTemplateText()}]);continue
 }
-if(c==='เพิ่มนัด'||c==='เพิ่มนัด จากภาพรวม'){await state(u,k,id,'crud_add_appointment',{person_confirmed:true,origin:c==='เพิ่มนัด จากภาพรวม'?'person_overview':'appointments'});await replyAppointmentTypePicker(e.replyToken,u,k,id,t,await appointmentActivePersonName(u,k,id));continue}
+if(c==='เพิ่มนัด'||c==='เพิ่มนัด จากภาพรวม'||c==='เพิ่มนัดผ่าน LINE'){
+ // Pilot owner: open the canonical v2.4 LIFF form. Without a person-scoped card
+ // select the person INSIDE LIFF using the permission-filtered person_options API.
+ // Never auto-preselect a stale context person for the global Add action.
+ if(c!=='เพิ่มนัดผ่าน LINE'&&sourceType==='user'){
+  try{
+   const ownerInfo=one(await rpc(u,k,'phms_prepare_line_family_management',{p_line_user_id:id}));
+   if(ownerInfo?.flow_state==='ready'&&ownerInfo?.is_owner===true){
+    await reply(e.replyToken,'📅 เพิ่มนัดหมายใหม่\\nเลือกบุคคลในฟอร์มก่อน แล้วเลือกประเภทนัดได้เลย',t,[
+     uri('📅 เปิดฟอร์มเพิ่มนัด','https://liff.line.me/2011619364-D0xazyre?v=2.4.90.46'),
+     pb('＋ เพิ่มผ่าน LINE','เพิ่มนัดผ่าน LINE')
+    ]);
+    continue;
+   }
+  }catch(err){console.error('appointment_pilot_entry_unavailable',String(err).slice(0,120));}
+ }
+ await state(u,k,id,'crud_add_appointment',{person_confirmed:true,origin:c==='เพิ่มนัด จากภาพรวม'?'person_overview':'appointments'});
+ await replyAppointmentTypePicker(e.replyToken,u,k,id,t,await appointmentActivePersonName(u,k,id));
+ continue;
+}
 if(c==='ประวัติอาการก่อนนัด'){
  try{
   const hist=one(await rpc(u,k,'phms_line_person_previsit_health_history',{p_line_user_id:id,p_limit:15}))||{};
