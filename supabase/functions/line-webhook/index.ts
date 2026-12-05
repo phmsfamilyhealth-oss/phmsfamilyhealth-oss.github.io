@@ -12398,7 +12398,7 @@ async function personDashboardMessages(u:string,k:string,id:string,title='👤 �
    body:phmsMedicationSummaryBodyV23(meds), // PHMS_MEDICATION_SUMMARY_CENTRAL_POLICY_V23
    footer:{type:'box',layout:'vertical',spacing:'sm',paddingAll:'10px',contents:[
     ...(Number(meds.count??meds.items?.length??0)>0?[{type:'button',color:PHMS_CATEGORY_THEME.medications.color,style:'primary',height:'md',action:{type:'postback',label:'💊 ดูยาทั้งหมด',data:'ยา'}}]:[]),
-    ...(access?.medications?.create===true?[{type:'button',style:'primary',color:PHMS_CATEGORY_THEME.medications.color,height:'md',action:{type:'uri',label:'＋ เพิ่มยา',uri:'https://phmsfamilyhealth-oss.github.io/phms-v24-pilot/medication/index.html?member='+encodeURIComponent(String(d?.family_person_id||''))+'&v=2.4.42'}}]:[])
+    ...(access?.medications?.create===true?[{type:'button',style:'primary',color:PHMS_CATEGORY_THEME.medications.color,height:'md',action:{type:'uri',label:'＋ เพิ่มยา',uri:'https://liff.line.me/2011619364-D0xazyre?view=medication&member='+encodeURIComponent(String(d?.family_person_id||''))+'&v=2.4.43'}}]:[])
    ]}
   });
  }
@@ -12408,7 +12408,7 @@ async function personDashboardMessages(u:string,k:string,id:string,title='👤 �
  if(access?.appointments?.create===true&&isHouseholdOwner){
   const cardPersonId=String(d?.family_person_id||'');
   if(/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(cardPersonId))
-   appointmentPilotUri='https://liff.line.me/2011619364-D0xazyre?member='+encodeURIComponent(cardPersonId)+'&v=2.4.90.76';
+   appointmentPilotUri='https://liff.line.me/2011619364-D0xazyre?member='+encodeURIComponent(cardPersonId)+'&v=2.4.90.77';
  }
  if(access?.appointments?.view){
   const ap=sum?.appointments||{};
@@ -23901,7 +23901,7 @@ if(c==='เริ่มหลายช่องค่าใช้จ่าย'){
 if(c==='เริ่มส่งเอกสาร'){await reply(e.replyToken,'📄 ส่งรูปหรือ PDF ในแชตนี้ได้เลย\\nระบบจะให้ตรวจสอบก่อนยืนยันบันทึก',t,[pb('📁 รูปและเอกสาร','รูปและเอกสาร'),pb('❌ ยกเลิก','เพิ่มเอกสาร')]);continue}
 if(c==='เพิ่มยา'){
  await reply(e.replyToken,'💊 เพิ่มข้อมูลยา\nเลือกบุคคลในฟอร์ม แล้วกรอกตามฉลากหรือคำสั่งแพทย์ ระบบจะตรวจสิทธิ์และตรวจรายการซ้ำก่อนบันทึก',t,[
-  uri('💊 เปิดฟอร์มเพิ่มยา','https://phmsfamilyhealth-oss.github.io/phms-v24-pilot/medication/index.html?v=2.4.42'),
+  uri('💊 เปิดฟอร์มเพิ่มยา','https://liff.line.me/2011619364-D0xazyre?view=medication&v=2.4.43'),
   pb('✏️ กรอกผ่านแชต','เริ่มเลือกช่องยา')
  ]);
  continue
@@ -23919,7 +23919,7 @@ if(c==='เพิ่มนัด'||c==='เพิ่มนัด จากภา
    const ownerInfo=one(await rpc(u,k,'phms_prepare_line_family_management',{p_line_user_id:id}));
    if(ownerInfo?.flow_state==='ready'&&ownerInfo?.is_owner===true){
     await reply(e.replyToken,'📅 เพิ่มนัดหมายใหม่\\nเลือกบุคคลในฟอร์มก่อน แล้วเลือกประเภทนัดได้เลย',t,[
-     uri('📅 เปิดฟอร์มเพิ่มนัด','https://liff.line.me/2011619364-D0xazyre?v=2.4.90.76'),
+     uri('📅 เปิดฟอร์มเพิ่มนัด','https://liff.line.me/2011619364-D0xazyre?v=2.4.90.77'),
      pb('＋ เพิ่มผ่าน LINE','เพิ่มนัดผ่าน LINE')
     ]);
     continue;

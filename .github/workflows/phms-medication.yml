@@ -25,7 +25,8 @@ jobs:
         run: |
           set -euo pipefail
           page='phms-v24-pilot/medication/index.html'
-          grep -q 'v2.4.42' "$page"
+          grep -q 'v2.4.43' "$page"
+          grep -q "phms.medication.lineBridge.v1" "$page"
           grep -q "canonicalCommit" "$page"
           grep -q 'phms-v24-medication-read' "$page"
           grep -q 'phms-v24-medication-write' "$page"

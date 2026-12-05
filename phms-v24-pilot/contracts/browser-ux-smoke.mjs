@@ -530,6 +530,45 @@ try {
   }
   await context.close();
  }
+ // LIFF gateway must authenticate at the configured endpoint, then hand off the
+ // token inside same-origin sessionStorage without putting credentials in the URL.
+ {
+  const context=await browser.newContext({viewport:{width:390,height:844},locale:'th-TH'});
+  const page=await context.newPage();const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
+  await page.route('https://static.line-scdn.net/liff/edge/2/sdk.js',route=>route.fulfill({
+   status:200,contentType:'text/javascript',
+   body:`window.liff={init:async()=>{},isLoggedIn:()=>true,isInClient:()=>true,getIDToken:()=> 'synthetic-medication-token-abcdefghijklmnopqrstuvwxyz',login:()=>{},logout:()=>{}}`
+  }));
+  await page.route('**/functions/v1/phms-v24-medication-read',async route=>route.fulfill({
+   status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},
+   body:JSON.stringify({ok:true,people:[{id:member,name:'ยายปุ'}],activePersonId:member})
+  }));
+  await page.route('**/functions/v1/phms-v24-medication-write',async route=>{
+   let data={};try{data=JSON.parse(route.request().postData()||'{}')}catch{}
+   const body=data.action==='draft_list'?{ok:true,drafts:[]}:{ok:true};
+   await route.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify(body)});
+  });
+  await page.goto(base+'?view=medication&member='+member,{waitUntil:'load'});
+  await page.waitForURL(/\/phms-v24-pilot\/medication\/index\.html/,{timeout:8000});
+  await page.waitForFunction(id=>document.getElementById('person')?.value===id,member,{timeout:8000});
+  const med=await page.evaluate(()=>({
+   version:document.querySelector('.version')?.textContent?.trim(),
+   person:document.getElementById('person')?.value,
+   lineHint:document.getElementById('lineHint')?.textContent||'',
+   href:location.href,
+   bridge:sessionStorage.getItem('phms.medication.lineBridge.v1')
+  }));
+  assert.equal(errors.length,0,'Medication LIFF gateway must boot without browser errors');
+  assert.equal(med.version,'v2.4.43');
+  assert.equal(med.person,member);
+  assert.match(med.lineHint,/สิทธิ์หมวดยา/);
+  assert.ok(med.bridge&&med.bridge.includes('synthetic-medication-token'),'Gateway token must stay in same-origin sessionStorage');
+  assert.ok(!med.href.includes('synthetic-medication-token'),'Identity token must never be placed in URL');
+  await context.close();
+ }
+ console.log('BROWSER_MEDICATION_GATEWAY_PASS');
  console.log('BROWSER_UI_SMOKE_PASS');
 } finally {
  if(browser) await browser.close();
