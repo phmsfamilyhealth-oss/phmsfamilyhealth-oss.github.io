@@ -173,7 +173,7 @@ try {
    assert.equal(await page.locator('#appointmentRescheduleCountText').textContent(),'3 ครั้ง');
    await page.locator('#appointmentRescheduleMinus').click();
    assert.equal(await page.locator('#appointmentRescheduleCount').inputValue(),'2');
-   assert.match(await page.locator('#appointmentStateNote').textContent(),/ยังไม่ได้เปลี่ยนนัดเดิม/);
+   assert.match(await page.locator('#appointmentStateNote').textContent(),/ไม่ได้สั่งเลื่อนนัด/);
    await page.locator('#appointmentOriginCards [data-choice="new"]').click();
    assert.equal(await page.locator('#appointmentRescheduleCountArea').isVisible(),false);
    await page.locator('#appointmentOriginCards [data-choice="rescheduled"]').click();
