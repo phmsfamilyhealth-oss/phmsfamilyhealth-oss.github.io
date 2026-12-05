@@ -329,7 +329,7 @@ test('booked appointment shows one understandable reschedule-history question an
  for(const caption of ['🔄 ประวัติการเลื่อนนัดนี้','📅 ยังไม่เคยเลื่อนนัดนี้','🔄 เคยเลื่อนนัดนี้','นัดนี้เลื่อนมาแล้วกี่ครั้ง?'])
   assert.ok(script.includes(caption),'Missing elder wording: '+caption);
  assert.ok(script.includes('appointmentHistoryDisclosure.append(appointmentHistorySummary,appointmentStateBox)'));
- assert.ok(script.includes("appointmentStateBox.classList.toggle('hidden',!booked)"));
+ assert.ok(script.includes("appointmentHistoryDisclosure.classList.toggle('hidden',!eligible)"));
  assert.ok(script.includes('appointmentRescheduleCountArea.hidden=!rescheduled'));
  assert.ok(script.includes('Math.max(1,Math.min(99'));
  assert.ok(script.includes("previewField('การเลื่อนนัด'"));
