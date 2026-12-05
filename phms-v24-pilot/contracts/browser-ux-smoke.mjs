@@ -193,7 +193,8 @@ try {
 
    // Hospital picker sets a hidden select programmatically. It must still trigger HN sync.
    const hospitalButtons=page.locator('#hospitalQuickCards .adaptive-provider-choice:not(.adaptive-provider-more)');
-   assert.equal(await hospitalButtons.count(),2,'Synthetic authorized hospital cards must load');
+   await page.waitForFunction(()=>document.querySelectorAll('#hospitalQuickCards .adaptive-provider-choice:not(.adaptive-provider-more)').length===2,null,{timeout:8000});
+   assert.equal(await hospitalButtons.count(),2,'Synthetic authorized hospital cards must load after authorized catalog resolves');
    await hospitalButtons.nth(0).click();
    await page.waitForFunction(()=>document.getElementById('hospital_hn').value==='HN-TEST-A');
    if(!(await page.locator('#providerExtras').evaluate(x=>x.open)))await page.locator('#providerExtras > summary').click();

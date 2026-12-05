@@ -21,3 +21,9 @@
 
 ## Remaining external verification
 A real LINE ID token cannot be fabricated by CI. Final identity-bound smoke requires opening the production form from an authorized LINE account. Server-side unauthorized/permission gates remain fail-closed.
+
+## LINE entrypoints
+- line-webhook v1450 is ACTIVE.
+- Appointment actions keep LIFF v2.4.90.76.
+- Medication actions open Smart Medication v2.4.42; person overview links include the authorized family_person member code and server re-checks medications:view/create.
+- Chat entry remains available as an explicit fallback; the web form is the primary structured medication entry.
