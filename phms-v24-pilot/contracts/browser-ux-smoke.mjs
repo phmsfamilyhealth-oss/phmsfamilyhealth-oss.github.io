@@ -337,8 +337,10 @@ try {
    assert.match(await page.locator('#rescheduleDaysSummary').textContent(),/วันหยุดราชการ/);
    assert.equal(await page.locator('#rescheduleCustomHours').isVisible(),false);
    assert.equal(await page.locator('#familyContactSaveBox').evaluate(el=>el.classList.contains('hidden')),false,'Save option remains discoverable, not conditionally hidden');
+   if(!(await page.locator('#contactRescheduleBox').evaluate(el=>el.open)))await page.locator('#contactRescheduleBox > summary').click();
    await page.waitForFunction(()=>!document.getElementById('familyContactSave').disabled);
    assert.ok(await page.locator('#familyContactSaveHint').textContent().then(t=>t.includes('คนในครอบครัว')),'Explain authorized family saving in plain Thai');
+   assert.ok(await page.locator('#familyContactSave').isVisible(),'Authorized family contact save must be visible when the contact disclosure is open');
    await page.locator('#familyContactSave').click();
    await page.waitForFunction(()=>document.getElementById('familyContactSaveStatus').textContent.includes('บันทึกข้อมูลติดต่อให้ครอบครัวใช้ซ้ำแล้ว'));
    assert.equal(familyContactWrites.length,1);
