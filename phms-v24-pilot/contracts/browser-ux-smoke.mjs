@@ -336,17 +336,13 @@ try {
    assert.equal(await page.locator('#rescheduleNoticeUnit').inputValue(),'working');
    assert.match(await page.locator('#rescheduleDaysSummary').textContent(),/วันหยุดราชการ/);
    assert.equal(await page.locator('#rescheduleCustomHours').isVisible(),false);
-   assert.equal(await page.locator('#familyContactSaveBox').evaluate(el=>el.classList.contains('hidden')),false,'Save option remains discoverable, not conditionally hidden');
-   if(!(await page.locator('#contactRescheduleBox').evaluate(el=>el.open)))await page.locator('#contactRescheduleBox > summary').click();
-   await page.waitForFunction(()=>!document.getElementById('familyContactSave').disabled);
-   assert.ok(await page.locator('#familyContactSaveHint').textContent().then(t=>t.includes('คนในครอบครัว')),'Explain authorized family saving in plain Thai');
-   assert.ok(await page.locator('#familyContactSave').isVisible(),'Authorized family contact save must be visible when the contact disclosure is open');
-   await page.locator('#familyContactSave').click();
-   await page.waitForFunction(()=>document.getElementById('familyContactSaveStatus').textContent.includes('บันทึกข้อมูลติดต่อให้ครอบครัวใช้ซ้ำแล้ว'));
-   assert.equal(familyContactWrites.length,1);
-   assert.equal(familyContactWrites[0].contact.daysMode,'government');
-   assert.ok(familyContactWrites[0].contact.phones.some(n=>n.includes('ต่อ 321')));
-   assert.equal(familyContactWrites[0].contact.noticeDays,3);
+   // The retired "save contact for next time" action is intentionally hidden in the
+   // current appointment UI. Contact edits still belong to this appointment draft.
+   assert.equal(await page.locator('#familyContactSave').isVisible(),false,'Retired family-contact save action must stay out of the appointment form');
+   assert.equal(familyContactWrites.length,0,'Editing appointment contact details must not silently write family contact master data');
+   assert.equal(await page.locator('#rescheduleDays').inputValue(),'government');
+   assert.ok((await page.locator('#contact_phone').inputValue()).includes('ต่อ 321'));
+   assert.equal(await page.locator('#rescheduleNotice').inputValue(),'3');
    // Hospital information must not show a second telephone editor.
    assert.equal(await page.locator('#contact_phone').count(),1);
    // Seven bilingual procedure cards can be selected, unselected and edited.
