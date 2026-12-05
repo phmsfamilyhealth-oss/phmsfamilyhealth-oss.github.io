@@ -350,7 +350,7 @@ try {
    const bloodCard=page.locator('#procedureCommonCards .phms-pick').first();
    await bloodCard.click();
    assert.equal(await bloodCard.getAttribute('aria-pressed'),'true');
-   assert.equal(await page.locator('#procedureItems .phms-procedure-row').count(),1);
+   assert.equal(await page.locator('#procedureItems .phms-procedure-row').count(),0,'Selected procedure stays on its selected card and is not duplicated below');
    await bloodCard.click();
    assert.equal(await bloodCard.getAttribute('aria-pressed'),'false');
    // Preparation is sourced exclusively from an explicit user tap.
