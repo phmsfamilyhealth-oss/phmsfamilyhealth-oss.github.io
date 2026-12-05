@@ -134,7 +134,7 @@ try {
   assert.equal(state.modeChoices,2,'Approved simple/detailed mode cards missing');
   assert.equal(state.originalModeSelectVisible,false,'Legacy plain mode dropdown visible');
   assert.equal(state.rawOldHeaderVisible,false,'Legacy static details heading visible');
-  assert.equal(state.saveDisabled,true,'Pilot must remain read-only');
+  assert.equal(state.saveDisabled,false,'Authorized production account must be allowed to save');
   if(scenario==='line-selected'){
    assert.equal(state.selected,member,'Deep link was not preselected');
    assert.equal(state.header,'👤 เพิ่มนัดให้: ยายปุ','Header person must match authorized selection');

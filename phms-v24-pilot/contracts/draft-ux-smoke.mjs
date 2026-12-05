@@ -29,7 +29,7 @@ try{
  const errors=[];
  page.on('pageerror',e=>errors.push(e.stack||e.message));
  page.on('console',m=>{if(m.text().startsWith('phms_draft_restore_failed'))console.log('DRAFT_STACK',m.text())});
- let stored=null;
+ let stored=null,storedId=null;
  const calls=[];
  await page.route('https://static.line-scdn.net/liff/edge/2/sdk.js',route=>route.fulfill({
   status:200,contentType:'text/javascript',
@@ -52,10 +52,11 @@ try{
   let request={};try{request=JSON.parse(route.request().postData()||'{}')}catch{}
   calls.push(request.action);
   let response;
-  if(request.action==='capabilities')response={ok:true,canSave:false};
-  else if(request.action==='draft_get')response={ok:true,draft:stored,updatedAt:'2026-11-19T01:00:00Z'};
-  else if(request.action==='draft_save'){stored={...request.payload,photos:[]};response={ok:true};}
-  else if(request.action==='draft_delete'){stored=null;response={ok:true};}
+  if(request.action==='capabilities')response={ok:true,canSave:true};
+  else if(request.action==='draft_list')response={ok:true,drafts:stored&&storedId?[{id:storedId,title:stored.fields?.purpose||'ร่างนัดหมาย',updatedAt:'2026-11-19T01:00:00Z'}]:[]};
+  else if(request.action==='draft_get')response=stored&&storedId?{ok:true,draftId:storedId,draft:stored,updatedAt:'2026-11-19T01:00:00Z'}:{ok:false,error:'draft_not_found'};
+  else if(request.action==='draft_save'){storedId=request.draftId;stored={...request.payload,photos:[]};response={ok:true,draftId:storedId};}
+  else if(request.action==='draft_delete'){stored=null;storedId=null;response={ok:true};}
   else response={ok:false,error:'unsupported_action'};
   await route.fulfill({status:response.ok?200:400,contentType:'application/json',
    headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify(response)});
@@ -121,7 +122,7 @@ try{
  assert.equal(stored,null);
  assert.equal(await page.locator('#draftManagement').evaluate(el=>el.hidden),true);
  assert.equal(await page.locator('#purpose').inputValue(),'ตรวจเข่าครั้งแรก','Deleting stored draft must not clear current form');
- assert.ok(calls.includes('draft_get')&&calls.includes('draft_save')&&calls.includes('draft_delete'));
+ assert.ok(calls.includes('draft_list')&&calls.includes('draft_get')&&calls.includes('draft_save')&&calls.includes('draft_delete'));
  console.log('PHMS_DRAFT_UI_OK',JSON.stringify({layout,calls,scriptErrors:errors}));
  await context.close();
 }finally{
