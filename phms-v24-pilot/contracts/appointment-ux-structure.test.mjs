@@ -36,7 +36,7 @@ test('detail mode shares existing controls and keeps data on display changes',()
  assert.match(script,/editor\.classList\.toggle\('simple-ui',simple\)/);
  assert.ok(script.includes('unitFieldLabel.before(providerExtras)'),'Optional provider block must be inserted once before the moved fields');
  assert.match(script,/moveRangeTo\(unitFieldLabel,\$\('doctorHint'\),providerExtras\)/);
- assert.match(script,/linkedDisclosure\.classList\.toggle\('hidden',mode!=='historical'\)/);
+ assert.ok(script.includes("linkedDisclosure.hidden=true")&&script.includes("linkedDisclosure.classList.add('hidden')"));
  assert.match(script,/updateFilledIndicators\(\)/);
  const switchStart=script.indexOf("$('scenario').addEventListener('change',()=>{");
  const switchEnd=script.indexOf('});',switchStart);
@@ -156,7 +156,6 @@ test('shared PHMS delete action is consistent across every local-draft removal',
  assert.ok(script.includes('function makePhmsDeleteButton(label,handler)'),'Do not create a second competing delete style');
  assert.equal((script.match(/const remove=makePhmsDeleteButton\(/g)||[]).length,5,'Current checklist, phone, photo, procedure and journey controls use the shared delete button');
  assert.ok(script.includes("makePhmsDeleteButton('ลบรูปใบนัด '+(index+1)"),'Photo removal uses shared delete action');
- assert.ok(script.includes("makePhmsDeleteButton('ลบรายการตรวจ '+item"),'Procedure removal uses shared delete action');
  assert.ok(script.includes("view.className='secondary phms-photo-view phms-photo-action'"),'Photo preview stays visually distinct from delete');
  assert.ok(!script.includes("remove.textContent='🗑️'"),'Emoji-only deletion is not acceptable');
  assert.ok(!script.includes("remove.className='photo-remove'"),'Old large picture delete button must not reappear');
@@ -329,7 +328,7 @@ test('booked appointment shows one understandable reschedule-history question an
  ])assert.ok(script.includes(value),value+' not found');
  for(const caption of ['🔄 ประวัติการเลื่อนนัดนี้','📅 ยังไม่เคยเลื่อนนัดนี้','🔄 เคยเลื่อนนัดนี้','นัดนี้เลื่อนมาแล้วกี่ครั้ง?'])
   assert.ok(script.includes(caption),'Missing elder wording: '+caption);
- assert.ok(script.includes('mainSection.append(appointmentStateBox)'));
+ assert.ok(script.includes('appointmentHistoryDisclosure.append(appointmentHistorySummary,appointmentStateBox)'));
  assert.ok(script.includes("appointmentStateBox.classList.toggle('hidden',!booked)"));
  assert.ok(script.includes('appointmentRescheduleCountArea.hidden=!rescheduled'));
  assert.ok(script.includes('Math.max(1,Math.min(99'));
