@@ -84,7 +84,7 @@ try{
  assert.equal(layout.deleteFolded,true,'Delete draft must be initially hidden');
  assert.equal(layout.oldControlAbsent,true,'Do not show redundant draft person selector');
  assert.match(layout.saveText,/บันทึกไว้กรอกต่อ/);
- assert.match(layout.openText,/เปิดร่างที่บันทึกไว้/);
+ assert.match(layout.openText,/เปิดร่างเพื่อกรอกต่อ/);
 
  // Nonexistent draft returns actionable text; never erases the form.
  await page.locator('#systemDraftOpen').click();
@@ -106,7 +106,7 @@ try{
  await page.locator('#draftOverwriteDialog .phms-draft-accept').click();
  await page.waitForTimeout(1000);
  console.log('DRAFT_OPEN_DIAGNOSTIC',JSON.stringify({ui:await page.evaluate(()=>({status:document.getElementById('draftOpenStatus')?.textContent,formPurpose:document.getElementById('purpose')?.value,formError:document.getElementById('error')?.textContent,person:document.getElementById('personSelect')?.value})),scriptErrors:errors}));
- await page.waitForFunction(()=>document.getElementById('draftOpenStatus').textContent.includes('เปิดร่างสำเร็จ'),{timeout:5000});
+ await page.waitForFunction(()=>document.getElementById('draftOpenStatus').textContent.includes('เปิดร่างแล้ว'),{timeout:5000});
  assert.equal(await page.locator('#purpose').inputValue(),'ตรวจเข่าครั้งแรก');
  assert.equal(await page.locator('#additionalNote').inputValue(),'หมายเหตุทดสอบ');
  assert.equal(await page.locator('#personSelect').inputValue(),member);
@@ -117,7 +117,7 @@ try{
  await page.waitForFunction(()=>document.getElementById('draftDeleteDialog').open);
  assert.ok(stored,'Delete must require confirmation');
  await page.locator('#draftDeleteDialog .phms-draft-danger').click();
- await page.waitForFunction(()=>document.getElementById('draftOpenStatus').textContent.includes('ลบร่างที่บันทึกไว้แล้ว'));
+ await page.waitForFunction(()=>document.getElementById('draftOpenStatus').textContent.includes('ลบร่างนี้แล้ว'));
  assert.equal(stored,null);
  assert.equal(await page.locator('#draftManagement').evaluate(el=>el.hidden),true);
  assert.equal(await page.locator('#purpose').inputValue(),'ตรวจเข่าครั้งแรก','Deleting stored draft must not clear current form');

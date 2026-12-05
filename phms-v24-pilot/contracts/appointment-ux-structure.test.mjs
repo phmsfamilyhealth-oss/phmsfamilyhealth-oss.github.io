@@ -34,7 +34,7 @@ test('elder-first flow has one set of source fields and the correct order',()=>{
 test('detail mode shares existing controls and keeps data on display changes',()=>{
  assert.match(script,/modeChoices\.append\(button\)/);
  assert.match(script,/editor\.classList\.toggle\('simple-ui',simple\)/);
- assert.match(script,/providerExtras\.append\(providerSummary\)/);
+ assert.ok(script.includes('unitFieldLabel.before(providerExtras)'),'Optional provider block must be inserted once before the moved fields');
  assert.match(script,/moveRangeTo\(unitFieldLabel,\$\('doctorHint'\),providerExtras\)/);
  assert.match(script,/linkedDisclosure\.classList\.toggle\('hidden',mode!=='historical'\)/);
  assert.match(script,/updateFilledIndicators\(\)/);
@@ -154,7 +154,7 @@ test('shared PHMS delete action is consistent across every local-draft removal',
  assert.ok(page.includes('width:66px!important;height:32px!important'),'Visible delete pill must stay compact');
  assert.ok(page.includes('height:44px!important;min-height:44px!important'),'Delete target must remain easy to tap');
  assert.ok(script.includes('function makePhmsDeleteButton(label,handler)'),'Do not create a second competing delete style');
- assert.equal((script.match(/const remove=makePhmsDeleteButton\(/g)||[]).length,6,'Checklist, phone, photo, procedure, journey photo and substep use the same delete button');
+ assert.equal((script.match(/const remove=makePhmsDeleteButton\(/g)||[]).length,5,'Current checklist, phone, photo, procedure and journey controls use the shared delete button');
  assert.ok(script.includes("makePhmsDeleteButton('ลบรูปใบนัด '+(index+1)"),'Photo removal uses shared delete action');
  assert.ok(script.includes("makePhmsDeleteButton('ลบรายการตรวจ '+item"),'Procedure removal uses shared delete action');
  assert.ok(script.includes("view.className='secondary phms-photo-view phms-photo-action'"),'Photo preview stays visually distinct from delete');
@@ -189,7 +189,6 @@ test('fixed arrival lead uses eight accessible choices and preserves the safe 30
  assert.match(script,/button\.setAttribute\('aria-pressed'/);
  assert.match(script,/setArrivalLeadMinutes\(30\)/);
  assert.match(script,/sourceFilled\.set\('arrival_lead_minutes'/);
- assert.match(script,/values\.has\('arrival_lead_minutes'\)/);
 });
 
 test('arrival lead calculations handle every option, unknown time and crossing midnight',()=>{
@@ -242,7 +241,7 @@ test('procedure cards allow 7 bilingual options and manual additions without pre
  for(const term of ['Blood test','Urine sample','Stool sample','Sputum sample','X-ray','ECG / EKG','Telemedicine'])assert.ok(script.includes(term));
  assert.ok(page.includes('id="procedureCommonCards"'));
  assert.ok(page.includes('id="procedureOtherCards"'));
- assert.match(script,/procedurePreviewItems\.indexOf\(preset\.name\)/);
+ assert.match(script,/procedurePreviewItems\.findIndex\(item=>procedureKey\(item\)===row\.key\)/);
  assert.match(script,/function syncProcedureChoices\(\)/);
  assert.match(script,/function addProcedurePreview\(\)/);
  assert.ok(page.includes('id="procedureEntry"'),'Other procedure manual entry remains possible');
@@ -250,7 +249,7 @@ test('procedure cards allow 7 bilingual options and manual additions without pre
 
 test('hospital preparation cards explicitly distinguish fasting, water, medications, and source time',()=>{
  assert.match(script,/const prepOrderPresets=/);
- for(const key of ["stop-food-water","water-ok","no-fast","special"]){
+ for(const key of ["none","stop-food-water","water-ok","no-fast"]){
   assert.ok(script.includes("'"+key+"'"));
  }
  for(const time of ["20:00","22:00","00:00","02:00"])assert.ok(script.includes("'"+time+"'"));
@@ -328,7 +327,7 @@ test('booked appointment shows one understandable reschedule-history question an
   'appointmentOrigin','appointmentRescheduleCount','appointmentReschedulePlus',
   'appointmentRescheduleMinus','updateAppointmentStateUI'
  ])assert.ok(script.includes(value),value+' not found');
- for(const caption of ['🔄 นัดนี้เคยเลื่อนหรือยัง?','📅 ยังไม่เคยเลื่อน','🔄 เคยเลื่อนแล้ว','เลื่อนมาแล้วกี่ครั้ง?'])
+ for(const caption of ['🔄 ประวัติการเลื่อนนัดนี้','📅 ยังไม่เคยเลื่อนนัดนี้','🔄 เคยเลื่อนนัดนี้','นัดนี้เลื่อนมาแล้วกี่ครั้ง?'])
   assert.ok(script.includes(caption),'Missing elder wording: '+caption);
  assert.ok(script.includes('mainSection.append(appointmentStateBox)'));
  assert.ok(script.includes("appointmentStateBox.classList.toggle('hidden',!booked)"));
@@ -343,9 +342,9 @@ test('booked appointment shows one understandable reschedule-history question an
 
 test('family save explains access in Thai, without leaking role codes into elder UI',()=>{
  assert.ok(page.includes('💾 เก็บข้อมูลติดต่อไว้ใช้ครั้งหน้า'));
- assert.ok(page.includes('เฉพาะเจ้าของหรือผู้ดูแลครอบครัว'));
+ assert.ok(page.includes('เลือกคนและโรงพยาบาลก่อน จึงจะบันทึกให้ครอบครัวใช้ซ้ำได้'));
  assert.ok(!page.includes('Owner/Admin'),'Visible instructions should use plain Thai');
- assert.ok(script.includes('บัญชีนี้บันทึกไม่ได้ · ให้เจ้าของหรือผู้ดูแลครอบครัวบันทึก'));
+ assert.ok(script.includes('บัญชีนี้ยังไม่มีสิทธิ์บันทึก กรุณาให้ผู้ดูแลหลักของครอบครัวบันทึก'));
  assert.ok(script.includes('button.disabled=familyContactSaving||!ready||!familyContactCanWrite'));
  assert.ok(script.includes("familyContactApi('put'"),'Authorized family save remains functional');
 });

@@ -66,6 +66,11 @@ try {
       :{ok:true,items:[]};
    await route.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify(body)});
   });
+  await page.route('**/functions/v1/phms-v24-appointment-confirm',async route=>{
+   let data={};try{data=JSON.parse(route.request().postData()||'{}')}catch{}
+   const body=data.action==='capabilities'?{ok:true,canSave:true}:data.action==='draft_list'?{ok:true,drafts:[]}:{ok:true};
+   await route.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify(body)});
+  });
   let familyContactRecord=null;
   const familyContactWrites=[];
   await page.route('**/functions/v1/phms-v24-family-reschedule-contact',async route=>{
@@ -114,7 +119,7 @@ try {
     flowVisible:visible('appointmentFlow'),
     scenarioVisible:visible('scenarioFlow'),
     cards:document.querySelectorAll('#scenarioFlow .scenario-option').length,
-    modeChoices:document.querySelectorAll('.appointment-mode-bar .mode-choice').length,
+    modeChoices:document.querySelectorAll('.appointment-mode-bar .phms-mode-segment').length,
     simpleMode: id('editor')?.classList.contains('simple-ui'),
     originalModeSelectVisible:visible('detail')&&!id('detail')?.classList.contains('visually-hidden-form'),
     rawOldHeaderVisible:!!document.querySelector('#editor>h2')&&!document.querySelector('#editor>h2').classList.contains('visually-hidden'),
@@ -215,7 +220,7 @@ try {
    assert.equal(await page.locator('#hospital_vn').inputValue(),'','Returning to a hospital must not restore a stale VN');
    // No hospital workflow is prefilled. A caregiver may add and order multiple stops.
    assert.equal(await page.locator('#visitStepsList .visit-stop-card').count(),0);
-   await page.locator('.mode-choice[data-mode="full"]').click();
+   await page.locator('.phms-mode-segment[data-mode="full"]').click();
 
    // Contact is loaded when the section opens: no redundant second button.
    assert.equal(await page.locator('#contactLoad').count(),0);
@@ -415,7 +420,7 @@ try {
    assert.equal(await page.locator('#showJourneyElderPreview').count(),0,'Redundant detailed-mode viewer button is removed');
    assert.equal((await page.locator('#primaryLocationDetails > summary .phms-summary-label').textContent()).trim(),'📍 จุดติดต่อ','Primary point summary is concise without optional suffix');
    assert.equal((await page.locator('#visitStepsDetails > summary .phms-summary-label').textContent()).trim(),'🧭 ขั้นตอนวันนัด','Journey steps summary is concise without optional suffix');
-   await page.locator('.mode-choice[data-mode="simple"]').click();
+   await page.locator('.phms-mode-segment[data-mode="simple"]').click();
    assert.ok(await page.locator('#details').evaluate(x=>x.classList.contains('hidden')),'Journey editing stays hidden in simple mode');
    assert.equal(await page.locator('#primaryJourneyPhotoCount').textContent(),'4/5 รูป','Switching modes preserves detailed photo draft');
    assert.ok(await page.locator('#simpleJourneyGuide').isVisible(),'Elder route guide is visible in Simple mode without exposing editing fields');
@@ -503,8 +508,8 @@ try {
    await page.locator('#prepEntry').fill('💊 ยาประจำตัว');
    await page.locator('#prepAdd').click();
    assert.deepEqual(await checklistValues(),['📅 ใบนัด (ตรวจสอบวันเวลาอีกครั้ง)','💊 ยาประจำตัว']);
-   await page.locator('.appointment-mode-bar .mode-choice[data-mode="full"]').click();
-   await page.locator('.appointment-mode-bar .mode-choice[data-mode="simple"]').click();
+   await page.locator('.appointment-mode-bar .phms-mode-segment[data-mode="full"]').click();
+   await page.locator('.appointment-mode-bar .phms-mode-segment[data-mode="simple"]').click();
    await page.locator('#scenarioFlow .scenario-option[data-scenario="walk_in"]').click();
    await page.locator('#scenarioFlow .scenario-option[data-scenario="booked"]').click();
    assert.deepEqual(await checklistValues(),['📅 ใบนัด (ตรวจสอบวันเวลาอีกครั้ง)','💊 ยาประจำตัว'],'Mode/type changes must not re-seed deleted defaults');
