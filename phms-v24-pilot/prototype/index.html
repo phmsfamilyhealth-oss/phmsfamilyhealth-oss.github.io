@@ -3519,7 +3519,7 @@ html body #editor#editor #appointmentDateButton[aria-invalid=true]{border-color:
 #appointmentDateCalendar .appointment-calendar-footer button,#appointmentDateCalendar #closeAppointmentCalendar{background:#f4e9d9;color:#76532f;border:1px solid #d9c0a1;border-radius:12px;padding:6px 9px}
 body:has(#appointmentDateCalendar[open]){overflow:hidden}
 </style></head><body><main>
-<header class="phms-appointment-header" aria-label="เพิ่มนัดหมายใหม่"><div class="phms-appointment-header-top"><div class="phms-header-identity"><h1>📅 เพิ่มนัดหมาย</h1><p id="appointmentHeaderPerson">ยังไม่ได้เลือกบุคคล</p></div><div class="phms-font-tools"><span id="phmsUiVersion" class="phms-ui-version">v2.4.90.76</span><button id="phmsFontToggle" type="button" aria-label="ปรับขนาดตัวอักษร" aria-pressed="true"><span class="font-symbol" aria-hidden="true">กก</span><span data-font-label>ตัวใหญ่</span></button></div></div></header><p class="notice phms-connection-status" id="connectionStatus" role="status" aria-live="polite">กำลังเปิด LINE…</p>
+<header class="phms-appointment-header" aria-label="เพิ่มนัดหมายใหม่"><div class="phms-appointment-header-top"><div class="phms-header-identity"><h1>📅 เพิ่มนัดหมาย</h1><p id="appointmentHeaderPerson">ยังไม่ได้เลือกบุคคล</p></div><div class="phms-font-tools"><span id="phmsUiVersion" class="phms-ui-version">v2.4.90.77</span><button id="phmsFontToggle" type="button" aria-label="ปรับขนาดตัวอักษร" aria-pressed="true"><span class="font-symbol" aria-hidden="true">กก</span><span data-font-label>ตัวใหญ่</span></button></div></div></header><p class="notice phms-connection-status" id="connectionStatus" role="status" aria-live="polite">กำลังเปิด LINE…</p>
 <section id="personPicker" class="box hidden"><h2></h2><label for="personSelect">👤 เพิ่มนัดให้ใคร <span class="required-star" aria-label="จำเป็นต้องเลือก">*</span></label><select id="personSelect"><option value="">เลือกบุคคล</option></select><p class="error" id="personStatus" role="status"></p></section>
 <section id="editor" class="box simple-ui"><h2>รายละเอียดการนัด</h2><p class="help" id="requiredLegend"><span class="required-star" aria-hidden="true">*</span> ช่องที่มีดอกจันจำเป็นต้องกรอก</p><p id="selectedPersonLabel" role="status">ยังไม่ได้เลือกบุคคล</p>
 <label for="detail">วิธีกรอกข้อมูล</label><select id="detail"><option value="simple">แบบง่าย</option><option value="full">แบบละเอียด</option></select>
@@ -3730,15 +3730,28 @@ let confirmClient=null;let reviewedDraft=null;let memberId='';let authorizedPers
 // Explicit temporary UI-only preview. Never treat this flag as authentication.
 const APPOINTMENT_PREVIEW_ENABLED=true;
 const appointmentPreview=APPOINTMENT_PREVIEW_ENABLED&&new URLSearchParams(location.search).get('preview')==='1';
-function resolveAppointmentMemberDeepLink(){
+function resolveLiffEntryParam(name){
  const params=new URLSearchParams(location.search);
- let candidate=params.get('member')||'';
- if(!candidate){
+ let value=params.get(name)||'';
+ if(!value){
   const state=params.get('liff.state')||'';
   const query=state.includes('?')?state.slice(state.indexOf('?')+1):state.replace(/^\/?\?/,'');
-  candidate=new URLSearchParams(query).get('member')||'';
+  value=new URLSearchParams(query).get(name)||'';
  }
+ return value;
+}
+function resolveAppointmentMemberDeepLink(){
+ const candidate=resolveLiffEntryParam('member');
  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(candidate)?candidate:'';
+}
+function handoffMedicationAfterLiff(){
+ if(resolveLiffEntryParam('view')!=='medication')return false;
+ const token=window.liff?.getIDToken?.();if(!token)return false;
+ try{sessionStorage.setItem('phms.medication.lineBridge.v1',JSON.stringify({token,createdAt:Date.now()}))}catch{return false}
+ const target=new URL('../medication/index.html',location.href),member=resolveAppointmentMemberDeepLink();
+ if(member)target.searchParams.set('member',member);
+ target.searchParams.set('v','2.4.43');target.searchParams.set('from','liff');
+ location.replace(target.href);return true;
 }
 
 /* Non-sensitive LIFF startup diagnostics. No identity token, patient, or URL is logged. */
@@ -3794,7 +3807,7 @@ async function checkSaveCapability(){
  }catch{document.getElementById('saveStatus').textContent='ตรวจสอบสิทธิ์บันทึกนัดไม่สำเร็จ กรุณาลองเปิดผ่าน LINE อีกครั้ง';return false;}
 }
 async function loadSelectedCatalog(liff,endpoint){if(!memberId)return;const chosen=memberId;showLineLoading('catalog','กำลังโหลดข้อมูลโรงพยาบาล…');document.getElementById('personStatus').textContent='';const catalogResult=await makeLiffProviderCatalogClient({liff,endpoint})(chosen);if(chosen!==memberId)return;stopLineLoading();void loadRelatedAppointments();if(catalogResult.ok&&catalogResult.catalog.organizations.length){authorizedCatalog=catalogResult.catalog;refreshProviderPicker();syncProviderNames();document.getElementById('connectionStatus').textContent='เชื่อมต่อ LINE สำเร็จ — กรุณาเลือกโรงพยาบาล';document.getElementById('review').disabled=false;document.getElementById('save').disabled=true;document.getElementById('save').textContent='บันทึกนัด (ยังไม่เปิด)';void checkSaveCapability();}else{document.getElementById('connectionStatus').textContent='ยังไม่พร้อมบันทึก';document.getElementById('personStatus').textContent='ยังโหลดทะเบียนโรงพยาบาลไม่ได้ ('+(catalogResult.error||'no_organizations')+')';}}
-async function initializeLiff(){const id=document.querySelector('meta[name="phms-liff-id"]')?.content;const endpoint=document.querySelector('meta[name="phms-confirm-api"]')?.content;const readEndpoint=document.querySelector('meta[name="phms-read-api"]')?.content;if(!id||!endpoint||!readEndpoint){document.getElementById('connectionStatus').textContent='ยังไม่ได้ตั้งค่าการเชื่อมต่อ LINE';document.getElementById('error').textContent='โปรดติดต่อผู้ดูแลระบบ';return;}try{showLineLoading('sdk','กำลังเปิด LINE… (ขั้นที่ 1/3)');const sdk=document.createElement('script');sdk.src='https://static.line-scdn.net/liff/edge/2/sdk.js';await new Promise((resolve,reject)=>{sdk.onload=resolve;sdk.onerror=reject;document.head.append(sdk)});showLineLoading('login','กำลังยืนยันตัวตนกับ LINE… (ขั้นที่ 2/3)');await window.liff.init({liffId:id});memberId=resolveAppointmentMemberDeepLink();if(!window.liff.isLoggedIn()){stopLineLoading();window.liff.login();return;}if(!window.liff.getIDToken()){document.getElementById('connectionStatus').textContent='ยืนยันตัวตนไม่สำเร็จ';document.getElementById('error').textContent='ยังยืนยันตัวตนกับ LINE ไม่สำเร็จ กรุณาเปิดฟอร์มผ่าน LINE แล้วลองใหม่';stopLineLoading();return;}showLineLoading('people','กำลังตรวจสิทธิ์และรายชื่อบุคคล… (ขั้นที่ 3/3)');confirmClient=makeLiffConfirmClient({liff:window.liff,endpoint});const people=await loadAuthorizedPeople(window.liff,readEndpoint);stopLineLoading();if(people.ok){try{sessionStorage.removeItem('phms-v24-line-reauth-once')}catch{}}
+async function initializeLiff(){const id=document.querySelector('meta[name="phms-liff-id"]')?.content;const endpoint=document.querySelector('meta[name="phms-confirm-api"]')?.content;const readEndpoint=document.querySelector('meta[name="phms-read-api"]')?.content;if(!id||!endpoint||!readEndpoint){document.getElementById('connectionStatus').textContent='ยังไม่ได้ตั้งค่าการเชื่อมต่อ LINE';document.getElementById('error').textContent='โปรดติดต่อผู้ดูแลระบบ';return;}try{showLineLoading('sdk','กำลังเปิด LINE… (ขั้นที่ 1/3)');const sdk=document.createElement('script');sdk.src='https://static.line-scdn.net/liff/edge/2/sdk.js';await new Promise((resolve,reject)=>{sdk.onload=resolve;sdk.onerror=reject;document.head.append(sdk)});showLineLoading('login','กำลังยืนยันตัวตนกับ LINE… (ขั้นที่ 2/3)');await window.liff.init({liffId:id});memberId=resolveAppointmentMemberDeepLink();if(!window.liff.isLoggedIn()){stopLineLoading();window.liff.login();return;}if(!window.liff.getIDToken()){document.getElementById('connectionStatus').textContent='ยืนยันตัวตนไม่สำเร็จ';document.getElementById('error').textContent='ยังยืนยันตัวตนกับ LINE ไม่สำเร็จ กรุณาเปิดฟอร์มผ่าน LINE แล้วลองใหม่';stopLineLoading();return;}if(handoffMedicationAfterLiff()){stopLineLoading();return;}showLineLoading('people','กำลังตรวจสิทธิ์และรายชื่อบุคคล… (ขั้นที่ 3/3)');confirmClient=makeLiffConfirmClient({liff:window.liff,endpoint});const people=await loadAuthorizedPeople(window.liff,readEndpoint);stopLineLoading();if(people.ok){try{sessionStorage.removeItem('phms-v24-line-reauth-once')}catch{}}
 if(!people.ok&&people.error==='unauthenticated'){
  let canRetry=false;
  try{canRetry=sessionStorage.getItem('phms-v24-line-reauth-once')!=='1';if(canRetry)sessionStorage.setItem('phms-v24-line-reauth-once','1')}catch{}
