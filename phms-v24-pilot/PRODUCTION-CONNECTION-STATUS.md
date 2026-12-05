@@ -1,5 +1,23 @@
-# PHMS production connection status — 2026-11-30
+# PHMS Production Connection Status — 2026-12-05
 
-Appointment v2.4.90.76 canonical index is already published (Pages deployment succeeded). Existing LIFF entry and appointment confirm/read APIs remain intact. Browser UI and draft CI are failing, so full production cutover is not certified; existing LINE link version query still 2.4.90.46. Do not change or bypass these gates based on Pages alone.
+## Appointment
+- Canonical UI: v2.4.90.76.
+- Production confirm/read/contact/journey APIs are active.
+- LINE webhook deployed version already points global and person-scoped appointment actions to v2.4.90.76.
+- GitHub Pages is published. Browser smoke must mock production APIs when run from localhost because production CORS intentionally allows the GitHub Pages origin only.
 
-Medication v2.4.40 connects authorized LINE person options to isolated production Edge Function phms-v24-medication-read v1. Server verifies LINE ID token and linked active identity; permission must be medications:view AND medications:create for each family person. No use of appointment permissions; no public patient data. Mock permission separation and unauthenticated rejection passed. Actual authorized LINE session not tested. Medication writes, persistent drafts, photos, inventory, refill linking and canonical clinical mapping remain disabled until end-to-end contract, privacy and safety tests pass. Existing LINE medication workflow remains available. No real clinical records written, no database schema or webhook changes.
+## Medication
+- Canonical UI: v2.4.42.
+- Production read API: phms-v24-medication-read v1, LINE identity + medications:view/create per selected family person.
+- Production write API: phms-v24-medication-write v2.
+- Persistent drafts: enabled.
+- Private image upload/read/delete: enabled using phms-medical-sources; signed read URLs only.
+- Final submit creates an intake session/candidate and runs existing validation + duplicate/conflict reconciliation.
+- New/current medication without blocking conflicts may canonical-commit through phms_commit_confirmed_intake and provenance.
+- Duplicate/conflicting medication and refill/intake that cannot be safely linked are stored as PENDING_REVIEW; no duplicate clinical medication or inferred inventory adjustment is created.
+- Successful canonical medication photos are linked to medication_media and medical_documents provenance.
+- Real-data gate remains enforced; no service-role key is exposed to browser.
+- Smart schema release_state remains unchanged; this LIFF form uses the generic canonical intake path and existing real-data commit gate.
+
+## Remaining external verification
+A real LINE ID token cannot be fabricated by CI. Final identity-bound smoke requires opening the production form from an authorized LINE account. Server-side unauthorized/permission gates remain fail-closed.
