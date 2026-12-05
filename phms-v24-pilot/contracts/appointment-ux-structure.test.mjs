@@ -332,7 +332,7 @@ test('booked appointment shows one understandable reschedule-history question an
  assert.ok(script.includes("appointmentHistoryDisclosure.classList.toggle('hidden',!eligible)"));
  assert.ok(script.includes('appointmentRescheduleCountArea.hidden=!rescheduled'));
  assert.ok(script.includes('Math.max(1,Math.min(99'));
- assert.ok(script.includes("previewField('การเลื่อนนัด'"));
+ assert.ok(script.includes("previewField('ประวัติการเลื่อนนัด'"));
  assert.ok(!script.includes('appointmentLifecycle'),'Creation UI must not contain unrelated cancellation/completion states');
  assert.ok(!script.includes('reschedulePhase'),'Remove duplicate contact progress status');
  assert.ok(!page.includes('ความคืบหน้าการติดต่อเพื่อเลื่อนนัด'));
