@@ -104,5 +104,5 @@ jobs:
           forbidden=$(curl --silent --show-error --max-time 20 -o /tmp/phms-journey-response -w '%{http_code}' -X OPTIONS -H 'origin: https://attacker.invalid' "$url")
           test "$forbidden" = '403'
           fake=$(curl --silent --show-error --max-time 20 -o /tmp/phms-journey-response -w '%{http_code}' -X POST -H 'content-type: application/json' -H 'authorization: Bearer fake-id-token' -d '{"action":"template_save"}' "$url")
-          test "$fake" = '404'
-          grep -q 'feature_not_released' /tmp/phms-journey-response
+          test "$fake" = '401'
+          grep -q 'unauthenticated' /tmp/phms-journey-response

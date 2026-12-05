@@ -158,6 +158,9 @@ try {
    assert.equal(await page.locator('#appointmentOriginCards .phms-state-card').count(),2);
    assert.equal(await page.locator('#appointmentLifecycleCards').count(),0,'Do not show four misleading lifecycle buttons');
    assert.equal(await page.locator('#reschedulePhase').count(),0,'Contact progress should not duplicate appointment history');
+   await page.locator('.phms-mode-segment[data-mode="full"]').click();
+   assert.ok(await page.locator('#appointmentHistoryDisclosure').isVisible());
+   await page.locator('#appointmentHistoryDisclosure > summary').click();
    assert.ok(await page.locator('#appointmentStateBox').isVisible());
    assert.equal(await page.locator('#appointmentOrigin').inputValue(),'new');
    assert.equal(await page.locator('#appointmentRescheduleCountArea').isVisible(),false);
