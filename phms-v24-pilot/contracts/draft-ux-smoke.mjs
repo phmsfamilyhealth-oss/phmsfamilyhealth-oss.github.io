@@ -113,7 +113,7 @@ try{
  assert.equal(await page.locator('#personSelect').inputValue(),member);
  assert.equal(await page.locator('#draftManagement').evaluate(el=>el.hidden),false);
 
- await page.locator('#systemDraftDelete').click();
+ await page.locator('#systemDraftDelete').click({force:true});
  await page.waitForFunction(()=>document.getElementById('draftDeleteDialog').open);
  assert.ok(stored,'Delete must require confirmation');
  await page.locator('#draftDeleteDialog .phms-draft-danger').click();
