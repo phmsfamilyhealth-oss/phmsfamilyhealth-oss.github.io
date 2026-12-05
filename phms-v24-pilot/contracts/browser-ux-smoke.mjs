@@ -62,7 +62,10 @@ try {
       :data.action==='reschedule_contact'
       ?{ok:true,contact:{verified:true,source:'service_unit_reschedule',phone:'02-123-4567 ต่อ 1234\\n081-234-5678',hours:'วันราชการ',instructions:'แจ้ง HN ก่อนเลื่อนนัด',minNoticeMinutes:4320}}
       :data.action==='appointment_sources'
-      ?{ok:true,appointments:[{id:'44444444-4444-4444-8444-444444444444',title:'ตรวจตามนัด',organization_id:'22222222-2222-4222-8222-222222222222',service_unit_id:'33333333-3333-4333-8333-333333333332',location_detail:'อาคาร B ชั้น 1 จุดบริการเดิม',created_at:'2026-10-01T00:00:00Z'}]}
+      ?{ok:true,appointments:[
+       {id:'44444444-4444-4444-8444-444444444443',title:'ติดตามอายุรกรรม',hospital_name:'รพ.ทดสอบ ก',department_name:'อายุรกรรม',organization_id:'22222222-2222-4222-8222-222222222221',service_unit_id:'33333333-3333-4333-8333-333333333331',location_detail:'อาคาร A จุดเดิม',created_at:'2026-11-01T00:00:00Z'},
+       {id:'44444444-4444-4444-8444-444444444444',title:'ตรวจตามนัด',hospital_name:'รพ.ทดสอบ ข',department_name:'กระดูกและข้อ',organization_id:'22222222-2222-4222-8222-222222222222',service_unit_id:'33333333-3333-4333-8333-333333333332',location_detail:'อาคาร B ชั้น 1 จุดบริการเดิม',created_at:'2026-10-01T00:00:00Z'}
+      ]}
       :{ok:true,items:[]};
    await route.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify(body)});
   });
