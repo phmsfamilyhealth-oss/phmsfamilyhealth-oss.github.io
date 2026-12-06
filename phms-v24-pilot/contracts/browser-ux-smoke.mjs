@@ -420,15 +420,11 @@ try {
    await page.locator('.phms-mode-segment[data-mode="simple"]').click();
    assert.ok(await page.locator('#details').evaluate(x=>x.classList.contains('hidden')),'Journey editing stays hidden in simple mode');
    assert.equal(await page.locator('#primaryJourneyPhotoCount').textContent(),'4/5 รูป','Switching modes preserves detailed photo draft');
-   assert.ok(await page.locator('#simpleJourneyGuide').isVisible(),'Elder route guide is visible in Simple mode without exposing editing fields');
-   await page.locator('#simpleJourneyOpen').click();
-   assert.ok(await page.locator('#journeyElderPreviewDialog').isVisible(),'Simple mode opens the same read-only guide');
-   assert.equal(await page.locator('#journeyElderPreviewDialog .phms-journey-elder-card').count(),2,'The main point and one remaining step are visible');
-   assert.equal(await page.locator('#journeyElderPreviewDialog button.phms-delete-button').count(),0,'No editing controls in the Simple guide');
-   const progress=page.locator('#journeyElderPreviewDialog input[type="checkbox"]').first();
-   await progress.check();
-   assert.ok(await progress.isChecked(),'Progress may be marked independently of template');
-   await page.locator('#journeyElderPreviewDialog .phms-journey-elder-close').click();
+   // The day-of-visit route viewer was intentionally removed from the NEW appointment editor.
+   // In Simple mode no pre-confirmation route viewer or editing controls may be exposed.
+   assert.ok(!(await page.locator('#simpleJourneyGuide').isVisible()),'No day-of-visit route viewer before appointment confirmation');
+   assert.ok(!(await page.locator('#journeyElderPreviewDialog').isVisible()),'The read-only journey dialog remains closed in the new-appointment form');
+   assert.equal(await page.locator('#visitStepsList .visit-stop-card').count(),1,'Mode switch preserves the reviewed route draft for confirmation');
    const getSummaryGeometry=async()=>page.locator('#prepDisclosure-things>summary').evaluate(summary=>{
     const label=summary.querySelector(':scope > .phms-summary-label');
     const badge=summary.querySelector(':scope > .filled-indicator');
