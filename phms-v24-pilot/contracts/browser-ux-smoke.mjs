@@ -578,16 +578,21 @@ try {
    await route.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify(body)});
   });
   await page.goto(base+'?view=medication&member='+member,{waitUntil:'load'});
-  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.44\.html/,{timeout:8000});
-  await page.waitForFunction(id=>document.getElementById('person')?.value===id,member,{timeout:8000});
+  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.45\.html/,{timeout:8000});
+  await page.waitForFunction(id=>document.getElementById('selectedMedicationPerson')?.textContent?.trim()==='ยายปุ'&&!document.getElementById('person'),member,{timeout:8000});
   const med=await page.evaluate(()=>({
    version:document.querySelector('.version')?.textContent?.trim(),
-   person:document.getElementById('person')?.value,
+   personBanner:document.getElementById('selectedMedicationPerson')?.textContent?.trim(),
+   personPicker:!!document.getElementById('person'),
    lineHint:document.getElementById('lineHint')?.textContent||'',
    href:location.href,
-   bridge:sessionStorage.getItem('phms.medication.lineBridge.v1')
+   bridge:sessionStorage.getItem('phms.medication.lineBridge.v1'),
+   font:document.documentElement.style.fontFamily||getComputedStyle(document.documentElement).fontFamily
   }));
   assert.equal(errors.length,0,'Medication LIFF gateway must boot without browser errors');
+  assert.equal(med.version,'v2.4.45','Medication UI must load released version');
+  assert.equal(med.personBanner,'ยายปุ','LINE-selected patient must be displayed in locked banner');
+  assert.equal(med.personPicker,false,'LINE-selected patient must not be changeable in this form');
   assert.equal(med.version,'v2.4.44');
   assert.equal(med.person,member);
   assert.match(med.lineHint,/สิทธิ์หมวดยา/);
