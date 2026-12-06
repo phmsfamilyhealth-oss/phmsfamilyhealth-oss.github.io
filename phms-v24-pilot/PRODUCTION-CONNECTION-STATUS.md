@@ -24,3 +24,8 @@
 - Live unauthenticated endpoint smoke must fail closed with HTTP 401.
 - GitHub browser smoke includes LIFF medication gateway handoff with a synthetic token and no real health data.
 - An authorized human LINE session is the only part that CI cannot fabricate; production endpoints validate it at runtime.
+
+## 2026-12-06 release follow-up
+- Medication v2.4.44: prevent patient changes during persistence, ignore stale draft-list responses, preserve active draft ID on list failure, require exact selected patient when reopening a draft, correct real vs demo review notice.
+- Appointment browser regression tests now target the current separate preparation disclosures, retaining checklist, badge, and geometry checks. Previous run failed because the retired parent summary no longer exists.
+- Prior Pages, HTTPS, medication release gates and appointment draft CI passed. New browser run and authenticated human acceptance not yet verified. No new clinical writes or permission changes in this patch.

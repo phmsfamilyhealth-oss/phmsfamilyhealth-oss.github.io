@@ -354,9 +354,8 @@ try {
    await bloodCard.click();
    assert.equal(await bloodCard.getAttribute('aria-pressed'),'false');
    // Preparation is sourced exclusively from an explicit user tap.
-   const preparationGroup=page.locator('#simpleExtras');
+   const preparationGroup=page.locator('#prepDisclosure-instructions');
    if(!(await preparationGroup.evaluate(x=>x.open)))await preparationGroup.locator(':scope > summary').click();
-   await page.locator('#prepChoiceGrid .prep-choice-card').nth(2).click();
    await page.locator('#prepOrderGrid .phms-pick').nth(2).click();
    await page.locator('#prepTimeSelect').selectOption('22:00');
    assert.equal(await page.locator('#examPrepChoice').inputValue(),'fasting');
@@ -437,7 +436,7 @@ try {
    await progress.check();
    assert.ok(await progress.isChecked(),'Progress may be marked independently of template');
    await page.locator('#journeyElderPreviewDialog .phms-journey-elder-close').click();
-   const getSummaryGeometry=async()=>page.locator('#simpleExtras>summary').evaluate(summary=>{
+   const getSummaryGeometry=async()=>page.locator('#prepDisclosure-things>summary').evaluate(summary=>{
     const label=summary.querySelector(':scope > .phms-summary-label');
     const badge=summary.querySelector(':scope > .filled-indicator');
     const header=summary.getBoundingClientRect(),l=label?.getBoundingClientRect(),b=badge?.getBoundingClientRect();
@@ -449,7 +448,7 @@ try {
      badgeLeft:b?.left,labelRight:l?.right};
    });
    let statusLine=await getSummaryGeometry();
-   assert.equal(statusLine.labelText,'📋 เตรียมก่อนพบหมอ','Preparation heading uses the short, consistent Thai name');
+   assert.equal(statusLine.labelText,'🎒 สิ่งที่ต้องนำไป','Preparation heading uses the short, consistent Thai name');
    assert.ok(statusLine.labelFits,'Preparation heading must be fully visible next to its badge on iPhone');
    assert.equal(statusLine.status,'มีข้อมูล','All disclosure badges use one exact label');
    assert.ok(statusLine.shown&&statusLine.flex==='flex'&&statusLine.badgeWithin&&statusLine.sameRow,'Status stays on the title line');
@@ -459,8 +458,8 @@ try {
    assert.ok(statusLine.badgeWithin&&statusLine.sameRow&&statusLine.headerHeight<=70,'At 320px the badge stays on the same title row');
    assert.ok(statusLine.labelFits,'At 320px preparation title must not be clipped');
    await page.setViewportSize({width:390,height:844});
-   await page.locator('#simpleExtras summary').click();
-   await page.locator('#prepChoiceGrid .prep-choice-card').nth(1).click();
+   const things=page.locator('#prepDisclosure-things');
+   if(!(await things.evaluate(x=>x.open)))await things.locator(':scope > summary').click();
    const statuses=await page.locator('#editor .filled-indicator:not([hidden]), #editor .prep-choice-filled:not(.hidden)').evaluateAll(nodes=>nodes.map(el=>el.textContent.trim()));
    assert.ok(statuses.length>0&&statuses.every(text=>text==='มีข้อมูล'),'All populated disclosures and prep choices say มีข้อมูล');
    await page.locator('#prepItems .checklist-row textarea[aria-label^="แก้ไขรายการ"]').first().fill('🪪 บัตรประชาชน (ตัวจริง)');
@@ -510,6 +509,7 @@ try {
    assert.equal(await page.locator('#appointmentPhotoList .appointment-photo-item').count(),0,'Delete immediately removes the draft photo');
    assert.equal(await page.locator('#checklistUndoNotice').count(),0,'No undo banner should return');
 
+   if(!(await things.evaluate(x=>x.open)))await things.locator(':scope > summary').click();
    await page.locator('#prepEntry').fill('💊 ยาประจำตัว');
    await page.locator('#prepAdd').click();
    assert.deepEqual(await checklistValues(),['📅 ใบนัด (ตรวจสอบวันเวลาอีกครั้ง)','💊 ยาประจำตัว']);
@@ -559,7 +559,7 @@ try {
    bridge:sessionStorage.getItem('phms.medication.lineBridge.v1')
   }));
   assert.equal(errors.length,0,'Medication LIFF gateway must boot without browser errors');
-  assert.equal(med.version,'v2.4.43');
+  assert.equal(med.version,'v2.4.44');
   assert.equal(med.person,member);
   assert.match(med.lineHint,/สิทธิ์หมวดยา/);
   assert.ok(med.bridge&&med.bridge.includes('synthetic-medication-token'),'Gateway token must stay in same-origin sessionStorage');
