@@ -18748,8 +18748,19 @@ if(editMasterUnit){
  continue
 }
 if(['ตั้งค่า','การตั้งค่า','settings'].includes(c.toLowerCase())){
- try{await clear(u,k,id);await replySettingsCard(e.replyToken,u,k,id,t)}
- catch(err){console.error('settings_card',String(err));await reply(e.replyToken,'⚠️ ยังเปิดการตั้งค่าไม่ได้ ลองอีกครั้งนะ',t)}
+ try{
+  await clear(u,k,id);
+  const currentIdentity=await iden(u,k,id);
+  if(!currentIdentity?.user_id){
+   await reply(e.replyToken,'🔐 LINE นี้ยังไม่ได้เชื่อมกับบัญชีอิ่มอุ่น\n\nหากต้องการเชื่อมเข้าบัญชีหลัก ให้เปิดคำเชิญจาก LINE หลัก ไม่ควรกดสร้างบัญชีใหม่\n\nถ้าต้องการใช้ LINE นี้เป็นบัญชีหลักจริง ๆ ให้กดเชื่อม LINE นี้เลย',t,[
+    pb('🔗 เชื่อมบัญชีอิ่มอุ่น','เชื่อมบัญชีอิ่มอุ่น'),
+    pb('✅ เชื่อม LINE นี้เลย','เชื่อมบัญชีนี้เลย'),
+    pb('↩️ หน้าเริ่มต้น','กลับหน้าเริ่มต้น')
+   ]);
+  }else{
+   await replySettingsCard(e.replyToken,u,k,id,t)
+  }
+ }catch(err){console.error('settings_card',String(err));await reply(e.replyToken,'⚠️ ยังเปิดการตั้งค่าไม่ได้ ลองอีกครั้งนะ',t,[pb('🏡 หน้าเริ่มต้น','กลับหน้าเริ่มต้น')])}
  continue
 }
 
