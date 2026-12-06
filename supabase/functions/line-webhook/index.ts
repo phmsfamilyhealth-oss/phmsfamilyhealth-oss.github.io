@@ -3778,7 +3778,7 @@ async function replyHomeManagement(rt:string,u:string,k:string,id:string,t:strin
   }
  }catch{}
  if((await phmsVisibleFamilyCount(u,k,id))>1)items.push({label:'🔄 เปลี่ยนบ้านที่ดู',target:'เปลี่ยนครอบครัว'});
- items.push({label:'⚙️ ตั้งค่าบัญชีของฉัน',target:'ตั้งค่า'});
+ items.push({label:'🔗 จัดการบัญชี LINE',target:'จัดการบัญชี LINE'});
  const rows=items.map((x:any)=>({type:'box',layout:'horizontal',paddingAll:'12px',backgroundColor:'#F1F6F9',cornerRadius:'md',
   action:{type:'postback',label:x.label,data:x.target},
   contents:[{type:'text',text:x.label,flex:9,size:'md',weight:'bold',color:'#315B72',wrap:true},
