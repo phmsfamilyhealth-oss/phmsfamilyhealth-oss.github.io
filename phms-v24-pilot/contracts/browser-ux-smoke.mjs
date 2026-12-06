@@ -69,9 +69,11 @@ try {
       :{ok:true,items:[]};
    await route.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify(body)});
   });
+  const appointmentWrites=[];
   await page.route('**/functions/v1/phms-v24-appointment-confirm',async route=>{
    let data={};try{data=JSON.parse(route.request().postData()||'{}')}catch{}
-   const body=data.action==='capabilities'?{ok:true,canSave:true}:data.action==='draft_list'?{ok:true,drafts:[]}:{ok:true};
+   if(data.draft||data.action==='appointment_photo_put')appointmentWrites.push(data);
+   const body=data.action==='capabilities'?{ok:true,canSave:true}:data.action==='draft_list'?{ok:true,drafts:[]}:data.action==='appointment_photo_put'?{ok:true,documentId:'77777777-7777-4777-8777-777777777777'}:data.draft?{ok:true,appointmentId:'66666666-6666-4666-8666-666666666666'}:{ok:true};
    await route.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify(body)});
   });
   let familyContactRecord=null;
@@ -409,18 +411,9 @@ try {
    await page.locator('#journeyKeepAfterReview').click();
    await page.locator('#visitStepsList .visit-stop-card').first().locator('.visit-stop-heading button.phms-delete-button').click();
    assert.equal(await page.locator('#visitStepsList .visit-stop-card').count(),1,'One stop is removable without deleting the other');
-   await page.waitForFunction(()=>!document.getElementById('journeySavePanel').hidden);
-   if(await page.locator('#journeyContextWarning').isVisible()){
-    await page.locator('#journeyKeepAfterReview').click();
-   }
-   await page.locator('#journeySaveTemplate').click();
-   await page.waitForTimeout(1200);
-   const saveStatus=await page.locator('#journeySaveStatus').textContent();
-   assert.match(saveStatus,/บันทึกเส้นทางประจำของครอบครัวแล้ว/,'Unexpected journey save status: '+saveStatus+'; actions='+journeyActions.map(x=>x.action).join(','));
-   assert.equal(journeyActions.filter(x=>x.action==='template_save').length,1,'Authorized family route save is explicit');
-   assert.equal(journeyActions.filter(x=>x.action==='photo_put').length,6,'Each of the six point photos uploaded individually');
-   assert.equal(journeyActions.filter(x=>x.action==='photo_reorder').length,2,'Image ordering is rechecked before and after upload');
-   assert.equal(journeyActions.filter(x=>x.action==='template_save')[0].template.steps[0].time,'','A reusable route never copies appointment-specific time');
+   if(await page.locator('#journeyContextWarning').isVisible())await page.locator('#journeyKeepAfterReview').click();
+   assert.ok(await page.locator('#journeySavePanel').evaluate(el=>el.hidden),'Standalone route save is retired; route is persisted only after appointment confirmation');
+   assert.equal(journeyActions.filter(x=>x.action==='template_save').length,0,'No silent family route write before confirming the appointment');
    assert.equal(await page.locator('#showJourneyElderPreview').count(),0,'Redundant detailed-mode viewer button is removed');
    assert.equal((await page.locator('#primaryLocationDetails > summary .phms-summary-label').textContent()).trim(),'📍 จุดติดต่อ','Primary point summary is concise without optional suffix');
    assert.equal((await page.locator('#visitStepsDetails > summary .phms-summary-label').textContent()).trim(),'🧭 ขั้นตอนวันนัด','Journey steps summary is concise without optional suffix');
@@ -518,6 +511,33 @@ try {
    await page.locator('#scenarioFlow .scenario-option[data-scenario="walk_in"]').click();
    await page.locator('#scenarioFlow .scenario-option[data-scenario="booked"]').click();
    assert.deepEqual(await checklistValues(),['📅 ใบนัด (ตรวจสอบวันเวลาอีกครั้ง)','💊 ยาประจำตัว'],'Mode/type changes must not re-seed deleted defaults');
+   // Exercise the current authenticated confirmation path, including both photo kinds.
+   await page.locator('.appointment-mode-bar .phms-mode-segment[data-mode="full"]').click();
+   if(await page.locator('#journeyContextWarning').isVisible())await page.locator('#journeyKeepAfterReview').click();
+   await page.locator('#appointmentDateButton').click();
+   await page.locator('#todayAppointmentCalendar').click();
+   await page.locator('#time').evaluate(node=>{node.value='09:00';node.dispatchEvent(new Event('input',{bubbles:true}));node.dispatchEvent(new Event('change',{bubbles:true}));});
+   await page.locator('#purpose').fill('นัดทดสอบระบบ');
+   await page.locator('#documents').setInputFiles({name:'appointment-test.png',mimeType:'image/png',buffer:png});
+   await page.locator('#review').click();
+   assert.ok(await page.locator('#confirmation').isVisible(),'Review failed: '+await page.locator('#error').textContent());
+   await page.locator('#save').click();
+   await page.locator('#appointmentSuccess').waitFor({state:'visible',timeout:15000});
+   assert.equal(appointmentWrites.filter(x=>x.draft).length,1,'One canonical appointment confirmation');
+   assert.equal(appointmentWrites.find(x=>x.draft).selectedPersonCode,member,'Save uses the authorized selected person');
+   assert.equal(appointmentWrites.filter(x=>x.action==='appointment_photo_put').length,1,'Appointment notice photo uploaded after confirmation');
+   assert.equal(journeyActions.filter(x=>x.action==='template_save').length,1,'One authorized family route save after confirmation');
+   assert.equal(journeyActions.filter(x=>x.action==='photo_put').length,6,'Each of the six route photos uploaded individually');
+   assert.equal(journeyActions.filter(x=>x.action==='photo_reorder').length,2,'Image ordering rechecked before and after upload');
+   assert.equal(journeyActions.find(x=>x.action==='template_save').template.steps[0].time,'','Reusable route never copies appointment-specific time');
+   // A fresh entry after success is used to exercise explicit reset independently.
+   await page.goto(url,{waitUntil:'load'});
+   await page.waitForFunction(()=>document.getElementById('personSelect')?.value==="11111111-1111-4111-8111-111111111111");
+   await page.locator('#scenarioFlow .scenario-option[data-scenario="booked"]').click();
+   const resetThings=page.locator('#prepDisclosure-things');
+   if(!(await resetThings.evaluate(x=>x.open)))await resetThings.locator(':scope > summary').click();
+   await page.locator('#prepItems .checklist-row button.phms-delete-button').first().click();
+   assert.equal((await checklistValues()).length,1);
    await page.locator('#resetAppointmentDraft').click();
    await page.locator('#confirmAppointmentReset').click();
    assert.deepEqual(await checklistValues(),[
