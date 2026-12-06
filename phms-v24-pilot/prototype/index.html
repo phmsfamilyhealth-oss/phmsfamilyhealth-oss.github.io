@@ -6848,7 +6848,9 @@ for(const choice of prepChoices){
  disclosure.dataset.prepKey=choice.key;
  const summary=document.createElement('summary');
  summary.className='phms-summary-status-line';
- summary.textContent=choice.icon+' '+choice.title;
+ const label=document.createElement('span');
+ label.className='phms-summary-label';label.textContent=choice.icon+' '+choice.title;
+ summary.append(label);
  const badge=document.createElement('span');
  badge.className='filled-indicator';badge.textContent='มีข้อมูล';badge.hidden=true;
  summary.append(badge);disclosure.append(summary);
