@@ -593,9 +593,8 @@ try {
   assert.equal(med.version,'v2.4.45','Medication UI must load released version');
   assert.equal(med.personBanner,'ยายปุ','LINE-selected patient must be displayed in locked banner');
   assert.equal(med.personPicker,false,'LINE-selected patient must not be changeable in this form');
-  assert.equal(med.version,'v2.4.44');
-  assert.equal(med.person,member);
   assert.match(med.lineHint,/สิทธิ์หมวดยา/);
+  assert.match(med.href,/member=11111111-1111-4111-8111-111111111111/);
   assert.ok(med.bridge&&med.bridge.includes('synthetic-medication-token'),'Gateway token must stay in same-origin sessionStorage');
   assert.ok(!med.href.includes('synthetic-medication-token'),'Identity token must never be placed in URL');
   await context.close();
