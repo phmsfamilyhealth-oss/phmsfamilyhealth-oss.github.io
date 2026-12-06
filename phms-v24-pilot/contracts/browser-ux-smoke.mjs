@@ -371,7 +371,7 @@ try {
    const detailInitiallyOpen=await hospitalDetail.evaluate(el=>el.open);
    if(!detailInitiallyOpen)await hospitalDetail.locator(':scope > summary').click();
    assert.ok(await page.locator('#primaryJourneyPhotos').isVisible(),'The detailed photo editor wrapper must be visible');
-   const journeyPng=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9VFYDj8AAAAASUVORK5CYII=','base64');
+   const journeyPng=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAIAAAAmkwkpAAAAFElEQVR4nGMUiWpigAEmBiSAmwMAL3YA+JxkA3AAAAAASUVORK5CYII=','base64');
    const journeyFile=(name)=>({name,mimeType:'image/png',buffer:journeyPng});
    await page.locator('#primaryJourneyFileInput').setInputFiles(
     Array.from({length:6},(_,i)=>journeyFile('point-'+i+'.png')));
@@ -467,7 +467,7 @@ try {
    assert.ok(buttonDimensions.hit>=44,'Delete touch target must be at least 44px high');
    assert.ok(buttonDimensions.pill<=34,'Visible delete pill should be compact');
    assert.ok(['rgb(255, 242, 243)','rgb(252, 227, 231)'].includes(buttonDimensions.bg),'Delete pill uses the standard pink or its hovered shade');
-   const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9VFYDj8AAAAASUVORK5CYII=','base64');
+   const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAIAAAAmkwkpAAAAFElEQVR4nGMUiWpigAEmBiSAmwMAL3YA+JxkA3AAAAAASUVORK5CYII=','base64');
    await page.locator('#documents').setInputFiles({name:'appointment-test.png',mimeType:'image/png',buffer:png});
    assert.equal(await page.locator('#appointmentPhotoList .appointment-photo-item').count(),1,'Photo is visible after selecting it');
    assert.equal((await page.locator('#appointmentPhotoList .phms-delete-face').first().textContent()).trim(),'ลบ');
