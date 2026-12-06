@@ -3748,9 +3748,11 @@ function handoffMedicationAfterLiff(){
  if(resolveLiffEntryParam('view')!=='medication')return false;
  const token=window.liff?.getIDToken?.();if(!token)return false;
  try{sessionStorage.setItem('phms.medication.lineBridge.v1',JSON.stringify({token,createdAt:Date.now()}))}catch{return false}
- const target=new URL('../medication/index.html',location.href),member=resolveAppointmentMemberDeepLink();
+ // Open the explicitly released medication form, not the legacy alias.
+ // Keep the selected family-person UUID and the authenticated LINE bridge.
+ const target=new URL('../medication/v2.4.44.html',location.href),member=resolveAppointmentMemberDeepLink();
  if(member)target.searchParams.set('member',member);
- target.searchParams.set('v','2.4.43');target.searchParams.set('from','liff');
+ target.searchParams.set('v','2.4.44');target.searchParams.set('from','liff');
  location.replace(target.href);return true;
 }
 
