@@ -12398,7 +12398,7 @@ async function personDashboardMessages(u:string,k:string,id:string,title='👤 �
    body:phmsMedicationSummaryBodyV23(meds), // PHMS_MEDICATION_SUMMARY_CENTRAL_POLICY_V23
    footer:{type:'box',layout:'vertical',spacing:'sm',paddingAll:'10px',contents:[
     ...(Number(meds.count??meds.items?.length??0)>0?[{type:'button',color:PHMS_CATEGORY_THEME.medications.color,style:'primary',height:'md',action:{type:'postback',label:'💊 ดูยาทั้งหมด',data:'ยา'}}]:[]),
-    ...(access?.medications?.create===true?[{type:'button',style:'primary',color:PHMS_CATEGORY_THEME.medications.color,height:'md',action:{type:'uri',label:'＋ เพิ่มยา',uri:'https://liff.line.me/2011619364-D0xazyre?view=medication&member='+encodeURIComponent(String(d?.family_person_id||''))+'&v=2.4.43'}}]:[])
+    ...(access?.medications?.create===true?[{type:'button',style:'primary',color:PHMS_CATEGORY_THEME.medications.color,height:'md',action:{type:'uri',label:'＋ เพิ่มยา',uri:'https://liff.line.me/2011619364-D0xazyre?view=medication&member='+encodeURIComponent(String(d?.family_person_id||''))+'&v=2.4.44'}}]:[])
    ]}
   });
  }
@@ -18815,6 +18815,12 @@ if(extraLineReview){
  continue
 }
 const gateIdentity=await iden(u,k,id);
+/* PHMS_SETTINGS_COMMAND_ALIAS_V1: accept the plain Thai command shown to users. */
+if(['ตั้งค่า','การตั้งค่า','ตั้งค่าอิ่มอุ่น','settings'].includes(c)){
+ try{await clear(u,k,id);await replySettingsCard(e.replyToken,u,k,id,t)}
+ catch(err){console.error('settings_command_alias',String(err));await reply(e.replyToken,'⚠️ ยังเปิดหน้าตั้งค่าไม่ได้ กรุณาลองใหม่อีกครั้ง',t,[pb('🏡 หน้าเริ่มต้น','กลับหน้าเริ่มต้น')])}
+ continue
+}
 /* PHMS_LINE_SELF_UNLINK_V1: verified personal-chat + one-time DB confirmation.
    Detaches only this LINE; never deletes any account, family, member or health record. */
 if(c==='จัดการบัญชี LINE'){
@@ -23901,7 +23907,7 @@ if(c==='เริ่มหลายช่องค่าใช้จ่าย'){
 if(c==='เริ่มส่งเอกสาร'){await reply(e.replyToken,'📄 ส่งรูปหรือ PDF ในแชตนี้ได้เลย\\nระบบจะให้ตรวจสอบก่อนยืนยันบันทึก',t,[pb('📁 รูปและเอกสาร','รูปและเอกสาร'),pb('❌ ยกเลิก','เพิ่มเอกสาร')]);continue}
 if(c==='เพิ่มยา'){
  await reply(e.replyToken,'💊 เพิ่มข้อมูลยา\nเลือกบุคคลในฟอร์ม แล้วกรอกตามฉลากหรือคำสั่งแพทย์ ระบบจะตรวจสิทธิ์และตรวจรายการซ้ำก่อนบันทึก',t,[
-  uri('💊 เปิดฟอร์มเพิ่มยา','https://liff.line.me/2011619364-D0xazyre?view=medication&v=2.4.43'),
+  uri('💊 เปิดฟอร์มเพิ่มยา','https://liff.line.me/2011619364-D0xazyre?view=medication&v=2.4.44'),
   pb('✏️ กรอกผ่านแชต','เริ่มเลือกช่องยา')
  ]);
  continue
