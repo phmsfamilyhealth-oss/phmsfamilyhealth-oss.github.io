@@ -578,7 +578,7 @@ try {
    await route.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify(body)});
   });
   await page.goto(base+'?view=medication&member='+member,{waitUntil:'load'});
-  await page.waitForURL(/\/phms-v24-pilot\/medication\/index\.html/,{timeout:8000});
+  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.44\.html/,{timeout:8000});
   await page.waitForFunction(id=>document.getElementById('person')?.value===id,member,{timeout:8000});
   const med=await page.evaluate(()=>({
    version:document.querySelector('.version')?.textContent?.trim(),
