@@ -518,7 +518,20 @@ try {
    await page.locator('#review').click();
    assert.ok(await page.locator('#confirmation').isVisible(),'Review failed: '+await page.locator('#error').textContent());
    await page.locator('#save').click();
-   await page.locator('#appointmentSuccess').waitFor({state:'visible',timeout:15000});
+   await page.waitForTimeout(2500);
+   const saveDiag=await page.evaluate(()=>({
+     saveStatus:document.querySelector('#saveStatus')?.textContent,
+     journeySaveStatus:document.querySelector('#journeySaveStatus')?.textContent,
+     saveText:document.querySelector('#save')?.textContent,
+     saveDisabled:document.querySelector('#save')?.disabled,
+     providerOrg:document.querySelector('#providerOrg')?.value,
+     providerUnit:document.querySelector('#providerUnit')?.value,
+     person:document.querySelector('#personSelect')?.value,
+     successHidden:document.querySelector('#appointmentSuccess')?.hidden,
+     confirmationHidden:document.querySelector('#confirmation')?.classList.contains('hidden')
+   }));
+   console.log('BROWSER_SAVE_DIAGNOSTICS',JSON.stringify({saveDiag,journeyActions:journeyActions.map(x=>x.action),appointmentWrites:appointmentWrites.map(x=>x.action||(x.draft?'confirm':'unknown')),errors}));
+   await page.locator('#appointmentSuccess').waitFor({state:'visible',timeout:10000});
    assert.equal(appointmentWrites.filter(x=>x.draft).length,1,'One canonical appointment confirmation');
    assert.equal(appointmentWrites.find(x=>x.draft).selectedPersonCode,member,'Save uses the authorized selected person');
    assert.equal(appointmentWrites.filter(x=>x.action==='appointment_photo_put').length,1,'Appointment notice photo uploaded after confirmation');
