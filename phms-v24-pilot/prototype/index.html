@@ -3567,7 +3567,7 @@ body:has(#appointmentDateCalendar[open]){overflow:hidden}
  #editor #appointmentFlow .adaptive-provider-cards[data-provider-kind="unit"] > button.adaptive-provider-choice:not(.adaptive-provider-more){padding:9px 5px!important}
 }
 </style></head><body><main>
-<header class="phms-appointment-header" aria-label="เพิ่มนัดหมายใหม่"><div class="phms-appointment-header-top"><div class="phms-header-identity"><h1>📅 เพิ่มนัดหมาย</h1><p id="appointmentHeaderPerson">ยังไม่ได้เลือกบุคคล</p></div><div class="phms-font-tools"><span id="phmsUiVersion" class="phms-ui-version">v2.4.90.80</span><button id="phmsFontToggle" type="button" aria-label="ปรับขนาดตัวอักษร" aria-pressed="true"><span class="font-symbol" aria-hidden="true">กก</span><span data-font-label>ตัวใหญ่</span></button></div></div></header><p class="notice phms-connection-status" id="connectionStatus" role="status" aria-live="polite">กำลังเปิด LINE…</p>
+<header class="phms-appointment-header" aria-label="เพิ่มนัดหมายใหม่"><div class="phms-appointment-header-top"><div class="phms-header-identity"><h1>📅 เพิ่มนัดหมาย</h1><p id="appointmentHeaderPerson">ยังไม่ได้เลือกบุคคล</p></div><div class="phms-font-tools"><span id="phmsUiVersion" class="phms-ui-version">v2.4.90.81</span><button id="phmsFontToggle" type="button" aria-label="ปรับขนาดตัวอักษร" aria-pressed="true"><span class="font-symbol" aria-hidden="true">กก</span><span data-font-label>ตัวใหญ่</span></button></div></div></header><p class="notice phms-connection-status" id="connectionStatus" role="status" aria-live="polite">กำลังเปิด LINE…</p>
 <section id="personPicker" class="box hidden"><h2></h2><label for="personSelect">👤 เพิ่มนัดให้ใคร <span class="required-star" aria-label="จำเป็นต้องเลือก">*</span></label><select id="personSelect"><option value="">เลือกบุคคล</option></select><p class="error" id="personStatus" role="status"></p></section>
 <section id="editor" class="box simple-ui"><h2>รายละเอียดการนัด</h2><p class="help" id="requiredLegend"><span class="required-star" aria-hidden="true">*</span> ช่องที่มีดอกจันจำเป็นต้องกรอก</p><p id="selectedPersonLabel" role="status">ยังไม่ได้เลือกบุคคล</p>
 <label for="detail">วิธีกรอกข้อมูล</label><select id="detail"><option value="simple">แบบง่าย</option><option value="full">แบบละเอียด</option></select>
@@ -3979,16 +3979,16 @@ for(const kind of ['hospital','unit']){
  adaptivePickers[kind]={cards,search,expanded:false};
 }
 
-function providerQuickChoices(kind,entries,selectedId=''){
+function providerQuickChoices(kind,entries){
  const limit=kind==='unit'?4:3,result=[],seen=new Set();
  const add=item=>{
-  if(!item||!item.value||item.value===selectedId||seen.has(item.value)||result.length>=limit)return;
+  if(!item||!item.value||seen.has(item.value)||result.length>=limit)return;
   seen.add(item.value);result.push(item);
  };
- // Keep the person's recent choices first, then fill any remaining cards from the
- // real authorized catalog in Thai alphabetical order (never call them "popular").
- for(const item of rankedCatalogChoices(kind,entries,selectedId))add(item);
- const fallback=(entries||[]).filter(x=>x.value!==selectedId).slice()
+ // Keep the person's recent choices in their original order, then fill any
+ // remaining cards from the authorized catalog in Thai alphabetical order.
+ for(const item of rankedCatalogChoices(kind,entries,''))add(item);
+ const fallback=(entries||[]).slice()
   .sort((a,b)=>String(a.label||'').localeCompare(String(b.label||''),'th'));
  for(const item of fallback)add(item);
  return result;
@@ -4004,9 +4004,12 @@ function drawAdaptiveProviderCards(kind,choices){
  const chosen=registryItem
   ?{...registryItem,selectedKind:'registry'}
   :draft?{label:draft.label,isDraft:true}:null;
- const suggestions=providerQuickChoices(kind,entries,selectedId);
+ const suggestions=providerQuickChoices(kind,entries);
  const limit=kind==='unit'?4:3;
- const visible=chosen
+ if(registryItem&&!suggestions.some(x=>x.value===selectedId)){
+  if(suggestions.length>=limit)suggestions[suggestions.length-1]=registryItem;else suggestions.push(registryItem);
+ }
+ const visible=chosen?.isDraft
   ?[chosen,...suggestions.filter(x=>normalizedMasterName(x.label)!==normalizedMasterName(chosen.label)).slice(0,limit-1)]
   :suggestions;
  ui.cards.replaceChildren();
@@ -4156,9 +4159,11 @@ function drawRecentDoctorCards(choices){
    add(item.label,item,null,'แพทย์ในทะเบียน');
   }
  }
- const visible=chosen
+ const visible=chosen?.draft
   ?[chosen,...suggestions.filter(x=>normalizedDoctorName(x.name)!==normalizedDoctorName(chosen.name)).slice(0,2)]
-  :suggestions;
+  :suggestions.some(x=>chosen&&normalizedDoctorName(x.name)===normalizedDoctorName(chosen.name))
+   ?suggestions
+   :chosen?[...suggestions.slice(0,2),chosen]:suggestions;
  const caption=document.createElement('p');caption.className='provider-choice-caption';
  caption.textContent=chosen?'แพทย์ที่เลือกและตัวเลือกอื่น':'เลือกแพทย์ที่เคยพบ หรือค้นหาจากทะเบียน';
  doctorQuickCards.append(caption);
