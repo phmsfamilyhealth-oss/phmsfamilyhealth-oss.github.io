@@ -274,13 +274,13 @@ body:has(#photoPreviewDialog[open]){overflow:hidden}
 @media(max-width:360px){#edit #fields .period-options>button{font-size:18px}#edit #fields .thai-date-display{font-size:18px}#edit #fields .medication-period label{font-size:18px}}
 
 /* PHMS Adaptive Typography Standard — shared visual preference, independent from form data. */
-:root{--phms-type-title:26px;--phms-type-section:24px;--phms-type-label:20px;--phms-type-control:19px;--phms-type-date:20px;--phms-type-help:16px;--phms-type-result:30px;--phms-control-height:56px;--phms-date-height:64px;--phms-choice-height:64px}
-:root[data-phms-type="normal"]{--phms-type-title:22px;--phms-type-section:18px;--phms-type-label:16px;--phms-type-control:16px;--phms-type-date:16px;--phms-type-help:14px;--phms-type-result:24px;--phms-control-height:48px;--phms-date-height:52px;--phms-choice-height:54px}
+/* shared form layout token */
+/* shared form layout token */
 .phms-font-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex:0 0 auto;max-width:100%}
 .phms-font-tools #phmsFontToggle{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:44px;min-height:44px;height:auto;width:auto;flex:none;border:1px solid var(--phms-font-border,#c9a9b1);border-radius:10px;background:var(--phms-font-bg,#fffafb);color:var(--phms-font-ink,#742b3b);font-size:14px;line-height:1.35;font-weight:700;padding:6px 9px;margin:0;white-space:nowrap;box-shadow:none}
 .phms-font-tools #phmsFontToggle:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 .phms-font-tools .font-symbol{font-size:18px;font-weight:750}
-@media(max-width:360px){:root:not([data-phms-type="normal"]){--phms-type-control:18px;--phms-type-date:18px}}
+/* shared form layout token */
 
 #edit .header-top{flex-wrap:wrap;gap:6px}
 #edit .header-top h1{font-size:var(--phms-type-title);line-height:1.35}
@@ -318,7 +318,7 @@ html body .phms-font-tools #phmsFontToggle[aria-pressed="true"]::before{backgrou
 html body .phms-font-tools #phmsFontToggle .font-symbol{font-size:13px!important}
 
 /* PHMS shared rounded header and radius tokens. */
-:root{--phms-radius-form:17px;--phms-radius-mode:16px;--phms-radius-heading:12px;--phms-radius-choice:14px;--phms-radius-input:12px;--phms-radius-disclosure:14px;--phms-radius-pill:999px}
+/* shared form layout token */
 html body #editor .phms-appointment-header .phms-appointment-header-top,html body #edit .header-top,html body .phms-appointment-header-top{display:grid!important;grid-template-columns:minmax(0,1fr) 82px!important;align-items:center!important;gap:8px!important;width:100%!important;min-width:0!important;margin:0!important}
 html body .phms-header-identity{display:flex;flex-direction:column;justify-content:center;gap:7px;min-width:0}
 html body #editor .phms-appointment-header .phms-header-identity h1,html body #edit .phms-header-identity h1,html body .phms-appointment-header .phms-header-identity h1{font-size:var(--phms-type-title)!important;line-height:1.35!important;font-weight:750!important;margin:0!important;min-width:0;overflow-wrap:anywhere;white-space:normal!important}
@@ -401,9 +401,9 @@ html body #edit #fields .med-date-empty{color:#78646a}
 #periodCalendar .period-calendar-footer button{padding:6px 9px}
 #periodCalendar .period-calendar-footer button:disabled{background:#f2f1f1;color:#a19a9c;border-color:transparent;opacity:1}
 #periodCalendarTitle:focus{outline:none}
-.production-save-success{display:flex;flex-direction:column;gap:5px;margin:0 0 14px;padding:14px;border:1.5px solid #b97b8a;border-radius:14px;background:#f5e9ed;color:#742b3b;text-align:center}.production-save-success strong{font-size:var(--phms-type-label);line-height:1.45}.production-save-success span{font-size:var(--phms-type-help);line-height:1.5}</style><link rel="stylesheet" href="../shared/form-required-legend.css?v=1"><link rel="stylesheet" href="../shared/person-picker.css?v=2"><script src="../shared/person-picker.mjs?v=2"></script><link rel="stylesheet" href="../shared/connection-status.css?v=3"><script src="../shared/connection-status.mjs?v=2"></script></head><body><main><p class="notice phms-connection-status" id="lineHint" role="status" aria-live="polite" data-state="loading" data-theme="medication">⏳ กำลังเปิด LINE… (ขั้นที่ 1/3)</p><button id="connectLine" class="secondary line-connect" type="button" hidden>เชื่อมข้อมูลจาก LINE</button>
+.production-save-success{display:flex;flex-direction:column;gap:5px;margin:0 0 14px;padding:14px;border:1.5px solid #b97b8a;border-radius:14px;background:#f5e9ed;color:#742b3b;text-align:center}.production-save-success strong{font-size:var(--phms-type-label);line-height:1.45}.production-save-success span{font-size:var(--phms-type-help);line-height:1.5}</style><link rel="stylesheet" href="../shared/form-required-legend.css?v=1"><link rel="stylesheet" href="../shared/person-picker.css?v=2"><script src="../shared/person-picker.mjs?v=2"></script><link rel="stylesheet" href="../shared/connection-status.css?v=3"><script src="../shared/connection-status.mjs?v=2"></script><link rel="stylesheet" href="../shared/form-layout.css?v=1"></head><body><main><p class="notice phms-connection-status" id="lineHint" role="status" aria-live="polite" data-state="loading" data-theme="medication">⏳ กำลังเปิด LINE… (ขั้นที่ 1/3)</p><button id="connectLine" class="secondary line-connect" type="button" hidden>เชื่อมข้อมูลจาก LINE</button>
 <div class="panel top" id="edit">
-<header class="phms-medication-header"><div class="header-top"><div class="phms-header-identity"><h1>💊 เพิ่มข้อมูลยา</h1><p id="headerPerson">ยังไม่ได้เลือกบุคคล</p></div><div class="phms-font-tools"><span class="version">v2.4.54</span><button id="phmsFontToggle" type="button" aria-label="ปรับขนาดตัวอักษร" aria-pressed="true"><span class="font-symbol" aria-hidden="true">กก</span><span data-font-label>ตัวใหญ่</span></button></div></div><div class="seg" id="mode"><button type="button" data-mode="simple" aria-pressed="true">✨ แบบง่าย</button><button type="button" data-mode="detail" aria-pressed="false">🛠️ แบบละเอียด</button></div></header>
+<header class="phms-medication-header"><div class="header-top"><div class="phms-header-identity"><h1>💊 เพิ่มข้อมูลยา</h1><p id="headerPerson">ยังไม่ได้เลือกบุคคล</p></div><div class="phms-font-tools"><span class="version">v2.4.55</span><button id="phmsFontToggle" type="button" aria-label="ปรับขนาดตัวอักษร" aria-pressed="true"><span class="font-symbol" aria-hidden="true">กก</span><span data-font-label>ตัวใหญ่</span></button></div></div><div class="seg" id="mode"><button type="button" data-mode="simple" aria-pressed="true">✨ แบบง่าย</button><button type="button" data-mode="detail" aria-pressed="false">🛠️ แบบละเอียด</button></div></header>
 <p id="requiredLegend" class="phms-required-legend"><span class="phms-required-mark" aria-hidden="true">*</span> <span>จำเป็นต้องกรอก</span></p>
 <div id="personArea"></div><div id="draftOpenArea" hidden><div id="draftStart"><strong>📂 ร่างข้อมูลยา</strong><p class="muted">เคยกรอกค้างไว้? เปิดร่างเพื่อกรอกต่อได้</p><button class="full" id="openDraft">📂 เปิดร่างเพื่อกรอกต่อ</button></div><div id="draftResume" hidden><div class="draft-resume-title"><strong>📂 กำลังกรอกต่อจากร่าง</strong><button type="button" class="draft-link" id="switchDraft">เลือกร่างอื่น</button></div><p id="draftResumeName"></p><p id="draftResumeTime" class="muted"></p><p class="muted">ข้อมูลเดิมถูกนำกลับมาแล้ว</p></div><div id="draftChoiceList" hidden></div><p id="draftFeedback" role="status" aria-live="polite" hidden></p></div>
 <div id="fields"></div><div id="errors" role="alert" class="error"></div><p class="muted" id="saveHint">เปิดผ่าน LINE เพื่อบันทึกร่าง รูป และข้อมูลยาจริง · ระบบตรวจสิทธิ์ก่อนบันทึก</p><button class="secondary full" id="saveDraft">บันทึกร่าง</button><button class="full" id="reviewBtn">ตรวจทานข้อมูลยา</button>
@@ -454,7 +454,7 @@ function reconnectMedicationLine(){
  const url=new URL('https://liff.line.me/2011619364-D0xazyre');url.searchParams.set('view','medication');
  const requested=medicationEntryParams.get('member');
  if(requested&&/^[0-9a-f-]{36}$/i.test(requested))url.searchParams.set('member',requested);
- url.searchParams.set('v','2.4.54');location.assign(url.href);
+ url.searchParams.set('v','2.4.55');location.assign(url.href);
 }
 const medicationConnection=window.phmsConnection.controller($('lineHint'));
 function showMedicationConnectionFailure(message){window.phmsConnection.gate('blocked');medicationConnection.fail(message+' · ยังไม่เปิดให้บันทึกจริง');

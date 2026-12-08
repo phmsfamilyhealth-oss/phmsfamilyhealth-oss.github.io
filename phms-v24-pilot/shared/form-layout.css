@@ -1,0 +1,97 @@
+/* PHMS Shared Form Layout & Typography v1.0. Common geometry, category-specific palette.
+   Use semantic roles, not individual form-specific font sizes. */
+:root{--phms-type-title:26px;--phms-type-section:24px;--phms-type-label:20px;--phms-type-control:19px;--phms-type-date:20px;--phms-type-help:16px;--phms-type-result:30px;--phms-control-height:56px;--phms-date-height:64px;--phms-choice-height:64px}
+:root[data-phms-type="normal"]{--phms-type-title:22px;--phms-type-section:18px;--phms-type-label:16px;--phms-type-control:16px;--phms-type-date:16px;--phms-type-help:14px;--phms-type-result:24px;--phms-control-height:48px;--phms-date-height:52px;--phms-choice-height:54px}
+@media(max-width:360px){:root:not([data-phms-type="normal"]){--phms-type-control:18px;--phms-type-date:18px}}
+:root{--phms-radius-form:17px;--phms-radius-mode:16px;--phms-radius-heading:12px;--phms-radius-choice:14px;--phms-radius-input:12px;--phms-radius-disclosure:14px;--phms-radius-pill:999px}
+:root{
+ --phms-font-family:system-ui,"Noto Sans Thai",sans-serif;
+ --phms-page-width:680px;--phms-page-side:14px;--phms-page-top:18px;
+ --phms-form-side:16px;--phms-form-bottom:18px;--phms-form-margin:14px;
+ --phms-header-body-gap:14px;--phms-section-gap:16px;--phms-heading-gap:12px;
+ --phms-heading-py:11px;--phms-heading-px:13px;--phms-grid-gap:8px;
+ --phms-label-top:14px;--phms-label-bottom:6px;--phms-input-padding:10px;
+ --phms-font-heading-weight:750;--phms-font-label-weight:650;
+ --phms-font-choice-weight:700;
+ font-family:var(--phms-font-family)!important;
+}
+@media(max-width:390px){:root{--phms-form-side:12px}}
+html body{margin:0}
+html body main{box-sizing:border-box;width:100%;max-width:var(--phms-page-width)!important;margin:0 auto!important;padding:var(--phms-page-top) var(--phms-page-side) 52px!important}
+html body main #edit#edit.panel,html body main #editor#editor.unified-appointment-editor{
+ box-sizing:border-box;width:100%;margin:var(--phms-form-margin) 0!important;
+ padding:0 var(--phms-form-side) var(--phms-form-bottom)!important;
+ border-radius:var(--phms-radius-form)!important;overflow:hidden;
+}
+html body main #edit#edit .phms-medication-header,html body main #editor#editor .phms-appointment-header{
+ margin:0 calc(-1 * var(--phms-form-side)) var(--phms-header-body-gap)!important;
+ padding:15px 18px 17px!important;border-radius:0!important;
+}
+html body main #edit#edit #requiredLegend.phms-required-legend,
+html body main #editor#editor #requiredLegend.phms-required-legend{
+ margin:0 0 var(--phms-heading-gap)!important;padding:0!important;
+}
+html body main #edit#edit #personArea,html body main #editor#editor #personPicker.embedded-person-picker{
+ margin:0 0 var(--phms-section-gap)!important;padding:0!important;
+ border:0!important;box-shadow:none!important;
+}
+html body main #edit#edit #personArea .main-section{
+ display:flow-root;margin:0!important;padding:0!important;border:0!important;
+}
+html body main #edit#edit #personArea .section-content{padding:0!important;margin:0!important}
+html body main #edit#edit #personArea .section-content > label[for="person"]{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0!important;padding:0!important}
+html body main #edit#edit #personArea .phms-person-heading,
+html body main #editor#editor #personPicker.embedded-person-picker label[for="personSelect"],
+html body main #edit#edit #fields .main-section > h3,
+html body main #editor#editor #appointmentFlow .appointment-section-title{
+ box-sizing:border-box;display:block!important;width:100%;margin:0 0 var(--phms-heading-gap)!important;
+ padding:var(--phms-heading-py) var(--phms-heading-px)!important;
+ border-radius:var(--phms-radius-heading)!important;
+ font-family:inherit!important;font-size:var(--phms-type-section)!important;
+ font-weight:var(--phms-font-heading-weight)!important;line-height:1.5!important;
+ letter-spacing:normal!important;color:#292529!important;
+}
+html body main #edit#edit #personArea .phms-person-heading .required,
+html body main #editor#editor #personPicker label[for="personSelect"] .required-star{
+ font:inherit!important;color:var(--phms-required-legend-color,#b42318)!important;margin:0!important;padding:0!important;
+}
+html body main #edit#edit #personArea .phms-person-grid,
+html body main #editor#editor #personPicker .phms-person-grid{
+ margin:0!important;padding:0!important;gap:var(--phms-grid-gap)!important;
+}
+html body main #edit#edit #personArea .phms-person-grid > button.phms-person-option,
+html body main #editor#editor #personPicker .phms-person-grid > button.phms-person-option{
+ box-sizing:border-box;min-height:var(--phms-choice-height)!important;height:auto!important;
+ padding:10px 8px!important;font-family:inherit!important;font-size:var(--phms-type-control)!important;
+ font-weight:var(--phms-font-choice-weight)!important;line-height:1.4!important;letter-spacing:normal!important;
+ border-radius:var(--phms-radius-choice)!important;
+}
+@media(max-width:360px){
+ html body main #edit#edit #personArea .phms-person-grid > button.phms-person-option,
+ html body main #editor#editor #personPicker .phms-person-grid > button.phms-person-option{padding:10px 5px!important}
+}
+html body main #edit#edit #fields .section.main-section,
+html body main #editor#editor #appointmentFlow .appointment-flow-section{
+ margin:0 0 var(--phms-section-gap)!important;
+}
+html body main #edit#edit #fields .main-section > .section-content{padding:0!important}
+html body main #edit#edit #fields label,
+html body main #editor#editor #appointmentFlow label:not(.mode-label){
+ font-family:inherit!important;font-size:var(--phms-type-label)!important;
+ font-weight:var(--phms-font-label-weight)!important;line-height:1.45!important;letter-spacing:normal!important;
+}
+html body main #edit#edit #fields input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]):not([type=date]):not([type=time]),
+html body main #edit#edit #fields select,html body main #edit#edit #fields textarea,
+html body main #editor#editor #appointmentFlow input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]):not([type=date]):not([type=time]),
+html body main #editor#editor #appointmentFlow select,html body main #editor#editor #appointmentFlow textarea{
+ font-family:inherit!important;font-size:var(--phms-type-control)!important;line-height:1.4!important;
+ border-radius:var(--phms-radius-input)!important;
+}
+html body main #edit#edit #fields .muted,html body main #editor#editor #appointmentFlow .help{
+ font-family:inherit!important;font-size:var(--phms-type-help)!important;line-height:1.5!important;
+}
+/* Preserve the header-only access gate. These selectors follow the geometry rules. */
+html:is([data-phms-access="pending"],[data-phms-access="blocked"]) body main #edit#edit.panel,
+html:is([data-phms-access="pending"],[data-phms-access="blocked"]) body main #editor#editor.unified-appointment-editor{padding-bottom:0!important}
+html:is([data-phms-access="pending"],[data-phms-access="blocked"]) body main #edit#edit .phms-medication-header,
+html:is([data-phms-access="pending"],[data-phms-access="blocked"]) body main #editor#editor .phms-appointment-header{margin-bottom:0!important}

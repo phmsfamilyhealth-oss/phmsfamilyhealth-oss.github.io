@@ -148,6 +148,33 @@ try {
   } else {
    // The fresh direct entry still requires choosing a person.
    assert.equal(state.pickerVisible,true);
+   // Compare actual geometry of two authorized, unselected forms, not screenshots
+   // with different viewport sizes, banners or account preferences.
+   const layoutPage=await context.newPage();
+   await layoutPage.route('https://static.line-scdn.net/liff/edge/2/sdk.js',route=>route.fulfill({status:200,contentType:'text/javascript',body:"window.liff={init:async()=>{},isLoggedIn:()=>true,getIDToken:()=> 'synthetic-layout-token',isInClient:()=>true}"}));
+   await layoutPage.route('**/functions/v1/phms-v24-medication-read',route=>route.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify({ok:true,people:[{id:member,name:'ยายปุ'}]})}));
+   await layoutPage.goto(base.replace('/prototype/index.html','/medication/index.html'),{waitUntil:'load'});
+   await layoutPage.waitForFunction(()=>document.documentElement.dataset.phmsAccess==='ready');
+   const layoutMetrics=(p,isMed)=>p.evaluate(m=>{
+    const q=s=>document.querySelector(s),rect=e=>e.getBoundingClientRect();
+    const h=q(m?'.phms-medication-header':'.phms-appointment-header'),l=q('#requiredLegend');
+    const title=q(m?'#personArea .phms-person-heading':'#personPicker label[for="personSelect"]');
+    const grid=q(m?'#medPersonCards':'#personSelectionCard'),card=grid.querySelector('button');
+    const props=(e,keys)=>Object.fromEntries(keys.map(k=>[k,getComputedStyle(e)[k]]));
+    return {headerGap:Math.round(rect(l).top-rect(h).bottom),legendGap:Math.round(rect(title).top-rect(l).bottom),headingGap:Math.round(rect(grid).top-rect(title).bottom),headingWidth:Math.round(rect(title).width),headingHeight:Math.round(rect(title).height),gridGap:getComputedStyle(grid).gap,cardHeight:Math.round(rect(card).height),heading:props(title,['fontFamily','fontSize','fontWeight','lineHeight','paddingTop','paddingLeft','borderRadius']),choice:props(card,['fontFamily','fontSize','fontWeight','lineHeight','borderRadius','paddingTop','paddingLeft'])};
+   },isMed);
+   for(const width of [360,390,680]){
+    await page.setViewportSize({width,height:844});await layoutPage.setViewportSize({width,height:844});
+    for(const size of ['normal','large']){
+     for(const p of [page,layoutPage])if(await p.locator('html').getAttribute('data-phms-type')!==size)await p.locator('#phmsFontToggle').click();
+     const actual=await layoutMetrics(page,false),other=await layoutMetrics(layoutPage,true);
+     assert.deepEqual(actual,other,'Shared form body geometry must match at '+width+'px '+size);
+     assert.equal(actual.headerGap,14);assert.equal(actual.legendGap,12);assert.equal(actual.headingGap,12);assert.equal(actual.gridGap,'8px');
+    }
+   }
+   await page.setViewportSize({width:390,height:844});await layoutPage.close();
+   console.log('BROWSER_SHARED_FORM_LAYOUT_PARITY_PASS');
+
   }
   // The font toggle is a compact visual pill inside a 44px hit target, not a choice card.
   const fontToggle=page.locator('#phmsFontToggle');
@@ -661,7 +688,7 @@ try {
    await route.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify(body)});
   });
   await page.goto(base+'?view=medication&member='+member,{waitUntil:'load'});
-  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.54\.html/,{timeout:8000});
+  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.55\.html/,{timeout:8000});
   await page.waitForFunction(()=>document.getElementById('headerPerson')?.textContent==='👤 เพิ่มยาให้: ยายปุ'&&document.getElementById('personArea')?.hidden===true&&!document.getElementById('person'),null,{timeout:8000});
   const med=await page.evaluate(()=>({
    version:document.querySelector('.version')?.textContent?.trim(),
@@ -673,7 +700,7 @@ try {
    font:document.documentElement.style.fontFamily||getComputedStyle(document.documentElement).fontFamily
   }));
   assert.equal(errors.length,0,'Medication LIFF gateway must boot without browser errors');
-  assert.equal(med.version,'v2.4.54','Medication UI must load released version');
+  assert.equal(med.version,'v2.4.55','Medication UI must load released version');
   assert.equal(med.personBanner,'👤 เพิ่มยาให้: ยายปุ','LINE-selected patient must appear only in header');
   assert.equal(await page.locator('#headerPerson').textContent(),'👤 เพิ่มยาให้: ยายปุ','Medication header must follow shared selected-person wording');
   const medCorner=await page.locator('#edit').evaluate(el=>({radius:getComputedStyle(el).borderTopLeftRadius,otherRadius:getComputedStyle(el).borderTopRightRadius,stripe:getComputedStyle(el).borderTopWidth,pseudo:getComputedStyle(el,'::before').content}));
@@ -709,7 +736,7 @@ try {
    body:JSON.stringify({ok:true,people:many,activePersonId:member})
   }));
   await page.goto(base+'?view=medication',{waitUntil:'load'});
-  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.54\.html/,{timeout:8000});
+  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.55\.html/,{timeout:8000});
   await page.locator('#medPersonCards .phms-person-more').waitFor({state:'visible'});
   assert.equal(await page.locator('#person').inputValue(),'');
   assert.equal(await page.locator('#headerPerson').textContent(),'ยังไม่ได้เลือกบุคคล');
@@ -743,7 +770,7 @@ try {
    body:JSON.stringify({ok:false,error:'unauthenticated'})
   }));
   await page.goto(base+'?view=medication&member='+member,{waitUntil:'load'});
-  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.54\.html/,{timeout:8000});
+  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.55\.html/,{timeout:8000});
   await page.waitForFunction(()=>document.getElementById('connectLine')?.hidden===false,{timeout:8000});
   assert.equal(await page.locator('#person').count(),0,'Production failure cannot show sample patient picker');
   assert.equal(await page.locator('#saveDraft').isDisabled(),true,'Production failure must disable draft save');

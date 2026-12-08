@@ -1,5 +1,5 @@
 # PHMS Shared Header UI Standard
-Reference: medication v2.4.54 / appointment v2.4.90.91.
+Reference: medication v2.4.55 / appointment v2.4.90.92.
 - Selected member: `👤 เพิ่ม[ประเภทข้อมูล]ให้: [ชื่อบุคคล]`, derived from the selected authorized member (not URL display text). Medication: `👤 เพิ่มยาให้: …`; appointment: `👤 เพิ่มนัดให้: …`.
 - No selection: `ยังไม่ได้เลือกบุคคล`.
 - Preserve this wording on LINE entry and direct member selection.
@@ -42,3 +42,9 @@ Reference: medication v2.4.54 / appointment v2.4.90.91.
 - Every form starts with data-phms-access=pending in HTML. CSS hides all editor content except header (title, selected-person line, version, typography and mode controls). Show only category-themed top status and actionable retry/reconnect controls. No sample names, drafts, required legend or inputs during startup.
 - Only explicit successful authorization and required initialization calls gate('ready'); status text alone cannot unlock. Generic authorized entry unlocks to the person picker, without selecting a patient. Selected medication entry awaits initial draft list; selected appointment entry awaits provider catalog. Existing save-capability checks remain separate, and cannot be bypassed by the gate.
 - Failed startup remains header-only; preserve error and retry. Preview must be explicit (?preview=1), never a fallback for authorization failures; never enable actual writes in preview. Future form modules use the same gate.
+
+## Shared Form Layout & Typography v1.0
+- All new forms import shared/form-layout.css. Shared semantic typography and geometry tokens are authoritative; do not create competing category-local sizes. Preserve per-form font preferences, access gate and category colors.
+- Page max 680px, horizontal page padding 14px, top 18px; form side 16px (12px at viewport <=390px), bottom 18px, outer margin 14px; radius 17px. Header padding 15/18/17px, header-to-body 14px. Required legend bottom 12px. Section gap 16px, heading-to-content 12px, heading padding 11px vertical and 13px horizontal, heading radius 12px, choice grid gap 8px and radius 14px.
+- Large/normal typography (px): title 26/22; section 24/18; label 20/16; control 19/16; help 16/14; date 20/16; required legend 18/16. Heading weight 750, label 650, choice 700. Narrow viewport adapts large control/date to 18px. Specialized UI (calendar, photos, review and other purpose-specific controls) retains its own functional geometry but uses the shared type roles where applicable.
+- Person selection uses identical wrapper geometry, heading, grid and label typography. Match rendered bounding-box gaps, not merely declarations. Regression tests compare equivalent visible states at multiple viewport widths and both font modes.
