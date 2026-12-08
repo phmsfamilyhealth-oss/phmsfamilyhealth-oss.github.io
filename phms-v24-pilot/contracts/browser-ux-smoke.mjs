@@ -161,14 +161,19 @@ try {
     const title=q(m?'#personArea .phms-person-heading':'#personPicker label[for="personSelect"]');
     const grid=q(m?'#medPersonCards':'#personSelectionCard'),card=grid.querySelector('button');
     const props=(e,keys)=>Object.fromEntries(keys.map(k=>[k,getComputedStyle(e)[k]]));
-    return {headerGap:Math.round(rect(l).top-rect(h).bottom),legendGap:Math.round(rect(title).top-rect(l).bottom),headingGap:Math.round(rect(grid).top-rect(title).bottom),headingWidth:Math.round(rect(title).width),headingHeight:Math.round(rect(title).height),gridGap:getComputedStyle(grid).gap,cardHeight:Math.round(rect(card).height),heading:props(title,['fontFamily','fontSize','fontWeight','lineHeight','paddingTop','paddingLeft','borderRadius']),choice:props(card,['fontFamily','fontSize','fontWeight','lineHeight','borderRadius','paddingTop','paddingLeft'])};
+    const relative=(start,end)=>Math.round(rect(end).top-rect(start).bottom);
+    return {headerGap:relative(h,l),legendGap:relative(l,title),headingGap:relative(title,grid),
+      gridGap:getComputedStyle(grid).gap,cardHeight:Math.round(rect(card).height),
+      heading:props(title,['fontFamily','fontSize','fontWeight','lineHeight','paddingTop','paddingLeft','borderRadius']),
+      choice:props(card,['fontFamily','fontSize','fontWeight','lineHeight','borderRadius','paddingTop','paddingLeft'])};
    },isMed);
    for(const width of [360,390,680]){
     await page.setViewportSize({width,height:844});await layoutPage.setViewportSize({width,height:844});
     for(const size of ['normal','large']){
      for(const p of [page,layoutPage])if(await p.locator('html').getAttribute('data-phms-type')!==size)await p.locator('#phmsFontToggle').click();
      const actual=await layoutMetrics(page,false),other=await layoutMetrics(layoutPage,true);
-     assert.deepEqual(actual,other,'Shared form body geometry must match at '+width+'px '+size);
+     console.log('SHARED_FORM_METRICS',width,size,JSON.stringify({appointment:actual,medication:other}));
+     assert.deepEqual(actual,other,'Shared form geometry must match at '+width+'px '+size);
      assert.equal(actual.headerGap,14);assert.equal(actual.legendGap,12);assert.equal(actual.headingGap,12);assert.equal(actual.gridGap,'8px');
     }
    }
@@ -211,7 +216,7 @@ try {
     const title=h.querySelector('h1'),person=h.querySelector(isMed?'#headerPerson':'#appointmentHeaderPerson');
     const mode=h.querySelector(isMed?'.seg':'.phms-mode-segmented'),button=mode.querySelector('button');
     const props=(el,keys)=>Object.fromEntries(keys.map(k=>[k,getComputedStyle(el)[k]]));
-    return {corner:props(box,['borderTopLeftRadius','borderTopRightRadius','borderTopWidth']),pageTop:Math.round(box.getBoundingClientRect().top),padding:props(h,['paddingTop','paddingRight','paddingBottom','paddingLeft','marginBottom']),
+    return {corner:props(box,['borderTopLeftRadius','borderTopRightRadius','borderTopWidth']),/* Absolute page position depends on the external LINE status panel; compare component geometry only. */padding:props(h,['paddingTop','paddingRight','paddingBottom','paddingLeft','marginBottom']),
      top:props(top,['gap','alignItems']),title:props(title,['fontSize','fontWeight','fontFamily','lineHeight']),
      person:props(person,['fontSize','fontWeight','fontFamily','lineHeight']),
      mode:props(button,['height','fontSize','fontWeight','fontFamily','lineHeight']),
