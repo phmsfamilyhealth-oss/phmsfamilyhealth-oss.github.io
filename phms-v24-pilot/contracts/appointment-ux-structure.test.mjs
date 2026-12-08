@@ -287,10 +287,12 @@ test('LINE boot uses shared phase controller and bounded authorized member read'
  const shared=readFileSync(new URL('../shared/connection-status.mjs',import.meta.url),'utf8');
  const med=readFileSync(new URL('../medication/index.html',import.meta.url),'utf8');
  for(const form of [page,med]){
-  assert.ok(form.includes('../shared/connection-status.mjs?v=1'));
-  assert.ok(form.includes('../shared/connection-status.css?v=2'));
+  assert.ok(form.includes('../shared/connection-status.mjs?v=2'));
+  assert.ok(form.includes('../shared/connection-status.css?v=3'));
   assert.ok(form.includes('window.phmsConnection.openLine'));
   assert.ok(form.includes('window.phmsConnection.readPeople'));
+  assert.ok(form.includes('data-phms-access="pending"'));
+  assert.ok(form.includes("window.phmsConnection.gate('ready')"));
  }
  for(const phrase of ['กำลังเปิด LINE','กำลังยืนยันตัวตน','กำลังตรวจสิทธิ์และรายชื่อบุคคล'])assert.ok(shared.includes(phrase));
  assert.ok(shared.includes('controller.abort(),12000'));

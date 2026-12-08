@@ -1,5 +1,5 @@
 # PHMS Shared Header UI Standard
-Reference: medication v2.4.53 / appointment v2.4.90.90.
+Reference: medication v2.4.54 / appointment v2.4.90.91.
 - Selected member: `👤 เพิ่ม[ประเภทข้อมูล]ให้: [ชื่อบุคคล]`, derived from the selected authorized member (not URL display text). Medication: `👤 เพิ่มยาให้: …`; appointment: `👤 เพิ่มนัดให้: …`.
 - No selection: `ยังไม่ได้เลือกบุคคล`.
 - Preserve this wording on LINE entry and direct member selection.
@@ -37,3 +37,8 @@ Reference: medication v2.4.53 / appointment v2.4.90.90.
 - Three real startup phases: open LINE SDK, establish LINE session, check access and load authorized member options. A valid gateway handoff starts at step 3, not fake earlier progress. Category-specific loading may follow without changing the common three-step count.
 - Shared SDK initialization (8s SDK load, 12s initialization), shared bearer-authenticated person_options read with 12s timeout, 3.5s slow warning and 9s retry control; no identity token in URL. Shared failure copy, no automatic patient selection, fail closed on invalid explicit member or empty authorized list. Appointment retains existing bounded re-auth; medication reconnects through the same LINE gateway. Preview cannot write production data.
 - Category-specific backend permissions and canonical writes remain independent; the shared client never grants access or bypasses authorization.
+
+## Shared Header-Only Access Gate (Connection & Access v1.2)
+- Every form starts with data-phms-access=pending in HTML. CSS hides all editor content except header (title, selected-person line, version, typography and mode controls). Show only category-themed top status and actionable retry/reconnect controls. No sample names, drafts, required legend or inputs during startup.
+- Only explicit successful authorization and required initialization calls gate('ready'); status text alone cannot unlock. Generic authorized entry unlocks to the person picker, without selecting a patient. Selected medication entry awaits initial draft list; selected appointment entry awaits provider catalog. Existing save-capability checks remain separate, and cannot be bypassed by the gate.
+- Failed startup remains header-only; preserve error and retry. Preview must be explicit (?preview=1), never a fallback for authorization failures; never enable actual writes in preview. Future form modules use the same gate.

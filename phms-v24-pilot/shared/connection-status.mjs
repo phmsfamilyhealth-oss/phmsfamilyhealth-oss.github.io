@@ -48,5 +48,12 @@
   }catch(error){return {ok:false,error:error?.name==='AbortError'?'members_timeout':'members_unavailable'};}
   finally{clearTimeout(deadline);}
  }
- window.phmsConnection={controller,openLine,readPeople,errorMessage:code=>errors[code]||errors.members_unavailable};
+ // Access gate is separate from banner state. Only explicit successful initialization
+ // (or intentional, non-production preview) may reveal the form body.
+ function gate(state){
+  if(!['pending','ready','preview','blocked'].includes(state))return;
+  document.documentElement.dataset.phmsAccess=state;
+ }
+ function retry(status){const button=document.createElement('button');button.type='button';button.className='secondary phms-loading-retry';button.textContent='🔄 ลองเปิดใหม่';button.addEventListener('click',()=>location.reload());status.append(button);}
+ window.phmsConnection={controller,openLine,readPeople,gate,retry,errorMessage:code=>errors[code]||errors.members_unavailable};
 })();

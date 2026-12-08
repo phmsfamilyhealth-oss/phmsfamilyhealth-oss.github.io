@@ -19,3 +19,19 @@ main > .phms-connection-status[data-state="error"]{background:#fff1ee!important;
 .phms-connection-status .phms-loading-retry{display:block;margin-top:10px;width:100%;min-height:44px}
 main > .phms-connection-status[data-state="preview"],main > .phms-connection-status.phms-preview-banner{background:#fff4dc!important;border-color:#dfb166!important;color:#493820!important}
 main > .phms-connection-status[data-state="loading"] .phms-loading-retry{background:var(--phms-connection-bg,#f3f4f6)!important;border:1px solid var(--phms-connection-border,#cbd5e1)!important;color:var(--phms-connection-ink,#374151)!important}
+
+/* Shared initial access gate v1.2: header-only, before JS or network completion.
+ * A banner changing text alone cannot reveal any protected form content. */
+html:is([data-phms-access="pending"],[data-phms-access="blocked"]) body main #edit#edit > :not(.phms-medication-header),
+html:is([data-phms-access="pending"],[data-phms-access="blocked"]) body main #editor#editor > :not(.phms-appointment-header),
+html:is([data-phms-access="pending"],[data-phms-access="blocked"]) body main > :is(#personPicker,#reviewPanel,#done,#confirmation,#appointmentSuccess){
+ display:none!important;
+}
+html:is([data-phms-access="pending"],[data-phms-access="blocked"]) body main #edit#edit.panel,
+html:is([data-phms-access="pending"],[data-phms-access="blocked"]) body main #editor#editor.unified-appointment-editor{
+ padding-bottom:0!important;
+}
+html:is([data-phms-access="pending"],[data-phms-access="blocked"]) body main #edit#edit .phms-medication-header,
+html:is([data-phms-access="pending"],[data-phms-access="blocked"]) body main #editor#editor .phms-appointment-header{
+ margin-bottom:0!important;
+}

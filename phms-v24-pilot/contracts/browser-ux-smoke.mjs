@@ -177,7 +177,7 @@ try {
    await medPage.route('https://static.line-scdn.net/liff/edge/2/sdk.js',route=>route.fulfill({
     status:200,contentType:'text/javascript',body:'window.liff={init:async()=>{},isLoggedIn:()=>false,getIDToken:()=>null}'
    }));
-   await medPage.goto(base.replace('/prototype/index.html','/medication/index.html'),{waitUntil:'load'});
+   await medPage.goto(base.replace('/prototype/index.html','/medication/index.html')+'?preview=1',{waitUntil:'load'});
    const headerMetrics=async (p,med)=>p.evaluate(isMed=>{
     const h=document.querySelector(isMed?'.phms-medication-header':'.phms-appointment-header');
     const box=h.closest(isMed?'#edit':'#editor'),top=h.querySelector(isMed?'.header-top':'.phms-appointment-header-top');
@@ -661,7 +661,7 @@ try {
    await route.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify(body)});
   });
   await page.goto(base+'?view=medication&member='+member,{waitUntil:'load'});
-  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.53\.html/,{timeout:8000});
+  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.54\.html/,{timeout:8000});
   await page.waitForFunction(()=>document.getElementById('headerPerson')?.textContent==='👤 เพิ่มยาให้: ยายปุ'&&document.getElementById('personArea')?.hidden===true&&!document.getElementById('person'),null,{timeout:8000});
   const med=await page.evaluate(()=>({
    version:document.querySelector('.version')?.textContent?.trim(),
@@ -673,7 +673,7 @@ try {
    font:document.documentElement.style.fontFamily||getComputedStyle(document.documentElement).fontFamily
   }));
   assert.equal(errors.length,0,'Medication LIFF gateway must boot without browser errors');
-  assert.equal(med.version,'v2.4.53','Medication UI must load released version');
+  assert.equal(med.version,'v2.4.54','Medication UI must load released version');
   assert.equal(med.personBanner,'👤 เพิ่มยาให้: ยายปุ','LINE-selected patient must appear only in header');
   assert.equal(await page.locator('#headerPerson').textContent(),'👤 เพิ่มยาให้: ยายปุ','Medication header must follow shared selected-person wording');
   const medCorner=await page.locator('#edit').evaluate(el=>({radius:getComputedStyle(el).borderTopLeftRadius,otherRadius:getComputedStyle(el).borderTopRightRadius,stripe:getComputedStyle(el).borderTopWidth,pseudo:getComputedStyle(el,'::before').content}));
@@ -682,7 +682,9 @@ try {
 
   assert.equal(med.personPicker,false,'LINE-selected patient must not be changeable in this form');
   assert.match(med.lineHint,/สิทธิ์หมวดยา/);
+  await page.waitForFunction(()=>document.documentElement.dataset.phmsAccess==='ready');
   assert.equal(await page.locator('#lineHint').isVisible(),false,'Successful medication connection banner must disappear');
+  assert.equal(await page.locator('#requiredLegend').isVisible(),true);
   const palettes=await page.locator('#lineHint').evaluate(el=>{
    const box=el.cloneNode();box.removeAttribute('id');box.hidden=false;el.after(box);
    const read=()=>({color:getComputedStyle(box).color,bg:getComputedStyle(box).backgroundColor});
@@ -707,7 +709,7 @@ try {
    body:JSON.stringify({ok:true,people:many,activePersonId:member})
   }));
   await page.goto(base+'?view=medication',{waitUntil:'load'});
-  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.53\.html/,{timeout:8000});
+  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.54\.html/,{timeout:8000});
   await page.locator('#medPersonCards .phms-person-more').waitFor({state:'visible'});
   assert.equal(await page.locator('#person').inputValue(),'');
   assert.equal(await page.locator('#headerPerson').textContent(),'ยังไม่ได้เลือกบุคคล');
@@ -741,13 +743,16 @@ try {
    body:JSON.stringify({ok:false,error:'unauthenticated'})
   }));
   await page.goto(base+'?view=medication&member='+member,{waitUntil:'load'});
-  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.53\.html/,{timeout:8000});
+  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.54\.html/,{timeout:8000});
   await page.waitForFunction(()=>document.getElementById('connectLine')?.hidden===false,{timeout:8000});
   assert.equal(await page.locator('#person').count(),0,'Production failure cannot show sample patient picker');
   assert.equal(await page.locator('#saveDraft').isDisabled(),true,'Production failure must disable draft save');
   assert.match(await page.locator('#lineHint').textContent(),/ยังไม่เปิดให้บันทึกจริง/);
   assert.equal(await page.locator('#lineHint').getAttribute('data-state'),'error');
   assert.equal(await page.locator('#lineHint').isVisible(),true);
+  assert.equal(await page.locator('#requiredLegend').isVisible(),false);
+  assert.equal(await page.locator('#edit > header').isVisible(),true);
+  assert.equal(await page.locator('html').getAttribute('data-phms-access'),'blocked');
   await context.close();
  }
  console.log('BROWSER_MEDICATION_GATEWAY_PASS');
