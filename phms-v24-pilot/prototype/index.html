@@ -208,7 +208,7 @@
 #editor #appointmentHeaderPerson{font-size:.94rem;margin-top:5px!important;font-weight:550;color:#654e30}
 #editor #personPicker.embedded-person-picker h2:empty{display:none!important}
 #editor .visually-hidden{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-#connectionStatus.phms-connection-status:not([data-state="error"]):not([data-state="loading"]){display:none!important}
+#connectionStatus.phms-connection-status[data-state="ready"]{display:none!important}
 /* Consistent subordinate, readable optional wording throughout appointment form. */
 #editor .optional-hint,#personPicker .optional-hint{font-size:.84em!important;font-weight:400!important;color:#80766A!important;letter-spacing:normal!important}
 #editor summary .optional-hint,#editor label .optional-hint{display:inline!important;white-space:nowrap!important}
@@ -3932,7 +3932,7 @@ if(people.error==='unauthenticated'){
  status.append(document.createElement('br'),retry);
 }
 return;}const picker=document.getElementById('personPicker'),select=document.getElementById('personSelect');window.phmsSetPersonProfiles?.(people.people);select.replaceChildren(new Option('เลือกบุคคล',''),...people.people.map(x=>new Option(x.name,x.id)));picker.classList.remove('hidden');const requestedMember=memberId;
-if(memberId&&!people.people.some(x=>x.id===memberId)){memberId='';picker.classList.add('hidden');appointmentConnection.fail(window.phmsConnection.errorMessage('invalid_member'));document.getElementById('error').textContent=window.phmsConnection.errorMessage('invalid_member');return;}
+if(memberId&&!people.people.some(x=>x.id===memberId)){memberId='';select.replaceChildren(new Option('เลือกบุคคล',''));picker.hidden=true;picker.classList.add('hidden');appointmentConnection.fail(window.phmsConnection.errorMessage('invalid_member'));document.getElementById('error').textContent=window.phmsConnection.errorMessage('invalid_member');return;}
 // Only explicit authorized deep links may preselect a patient.
 authorizedPersonFromLine=!!memberId&&memberId===requestedMember;
 if(memberId)select.value=memberId;
