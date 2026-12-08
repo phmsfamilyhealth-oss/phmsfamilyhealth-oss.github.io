@@ -632,7 +632,7 @@ try {
    await route.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify(body)});
   });
   await page.goto(base+'?view=medication&member='+member,{waitUntil:'load'});
-  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.46\.html/,{timeout:8000});
+  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.47\.html/,{timeout:8000});
   await page.waitForFunction(id=>document.getElementById('selectedMedicationPerson')?.textContent?.trim()==='ยายปุ'&&!document.getElementById('person'),member,{timeout:8000});
   const med=await page.evaluate(()=>({
    version:document.querySelector('.version')?.textContent?.trim(),
@@ -644,8 +644,13 @@ try {
    font:document.documentElement.style.fontFamily||getComputedStyle(document.documentElement).fontFamily
   }));
   assert.equal(errors.length,0,'Medication LIFF gateway must boot without browser errors');
-  assert.equal(med.version,'v2.4.46','Medication UI must load released version');
+  assert.equal(med.version,'v2.4.47','Medication UI must load released version');
   assert.equal(med.personBanner,'ยายปุ','LINE-selected patient must be displayed in locked banner');
+  assert.equal(await page.locator('#headerPerson').textContent(),'👤 เพิ่มยาให้: ยายปุ','Medication header must follow shared selected-person wording');
+  const medCorner=await page.locator('#edit').evaluate(el=>({radius:getComputedStyle(el).borderTopLeftRadius,otherRadius:getComputedStyle(el).borderTopRightRadius,stripe:getComputedStyle(el).borderTopWidth,pseudo:getComputedStyle(el,'::before').content}));
+  assert.equal(medCorner.radius,'24px');assert.equal(medCorner.otherRadius,'24px');
+  assert.equal(medCorner.stripe,'6px');assert.equal(medCorner.pseudo,'none');
+
   assert.equal(med.personPicker,false,'LINE-selected patient must not be changeable in this form');
   assert.match(med.lineHint,/สิทธิ์หมวดยา/);
   assert.match(med.href,/member=11111111-1111-4111-8111-111111111111/);
@@ -658,7 +663,7 @@ try {
    body:JSON.stringify({ok:false,error:'unauthenticated'})
   }));
   await page.goto(base+'?view=medication&member='+member,{waitUntil:'load'});
-  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.46\.html/,{timeout:8000});
+  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.47\.html/,{timeout:8000});
   await page.waitForFunction(()=>document.getElementById('connectLine')?.hidden===false,{timeout:8000});
   assert.equal(await page.locator('#person').count(),0,'Production failure cannot show sample patient picker');
   assert.equal(await page.locator('#saveDraft').isDisabled(),true,'Production failure must disable draft save');
