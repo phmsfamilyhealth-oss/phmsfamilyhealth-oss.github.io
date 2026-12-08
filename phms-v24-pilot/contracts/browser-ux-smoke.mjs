@@ -578,7 +578,7 @@ try {
    await route.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify(body)});
   });
   await page.goto(base+'?view=medication&member='+member,{waitUntil:'load'});
-  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.45\.html/,{timeout:8000});
+  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.46\.html/,{timeout:8000});
   await page.waitForFunction(id=>document.getElementById('selectedMedicationPerson')?.textContent?.trim()==='ยายปุ'&&!document.getElementById('person'),member,{timeout:8000});
   const med=await page.evaluate(()=>({
    version:document.querySelector('.version')?.textContent?.trim(),
@@ -590,13 +590,25 @@ try {
    font:document.documentElement.style.fontFamily||getComputedStyle(document.documentElement).fontFamily
   }));
   assert.equal(errors.length,0,'Medication LIFF gateway must boot without browser errors');
-  assert.equal(med.version,'v2.4.45','Medication UI must load released version');
+  assert.equal(med.version,'v2.4.46','Medication UI must load released version');
   assert.equal(med.personBanner,'ยายปุ','LINE-selected patient must be displayed in locked banner');
   assert.equal(med.personPicker,false,'LINE-selected patient must not be changeable in this form');
   assert.match(med.lineHint,/สิทธิ์หมวดยา/);
   assert.match(med.href,/member=11111111-1111-4111-8111-111111111111/);
   assert.ok(med.bridge&&med.bridge.includes('synthetic-medication-token'),'Gateway token must stay in same-origin sessionStorage');
   assert.ok(!med.href.includes('synthetic-medication-token'),'Identity token must never be placed in URL');
+  // A failed authenticated handoff must not fall through to sample patients.
+  await page.unroute('**/functions/v1/phms-v24-medication-read');
+  await page.route('**/functions/v1/phms-v24-medication-read',route=>route.fulfill({
+   status:401,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},
+   body:JSON.stringify({ok:false,error:'unauthenticated'})
+  }));
+  await page.goto(base+'?view=medication&member='+member,{waitUntil:'load'});
+  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.46\.html/,{timeout:8000});
+  await page.waitForFunction(()=>document.getElementById('connectLine')?.hidden===false,{timeout:8000});
+  assert.equal(await page.locator('#person').count(),0,'Production failure cannot show sample patient picker');
+  assert.equal(await page.locator('#saveDraft').isDisabled(),true,'Production failure must disable draft save');
+  assert.match(await page.locator('#lineHint').textContent(),/ยังไม่เปิดให้บันทึกจริง/);
   await context.close();
  }
  console.log('BROWSER_MEDICATION_GATEWAY_PASS');
