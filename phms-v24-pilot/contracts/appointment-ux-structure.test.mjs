@@ -281,20 +281,24 @@ test('required label is explicitly readable red without changing field validatio
  assert.ok(requiredCss.includes('--phms-type-required-legend:16px'));
  assert.ok(requiredCss.includes('--phms-required-legend-color:#b42318'));
  assert.ok(!script.includes("requiredLegend').innerHTML="));
- assert.match(page, /<p class="notice phms-connection-status" id="connectionStatus" role="status" aria-live="polite" data-state="loading">/);
+ assert.match(page, /<p class="notice phms-connection-status" id="connectionStatus" role="status" aria-live="polite" data-state="loading" data-theme="appointment">/);
 });
 test('LINE boot uses shared phase controller and bounded authorized member read',()=>{
  const shared=readFileSync(new URL('../shared/connection-status.mjs',import.meta.url),'utf8');
  const med=readFileSync(new URL('../medication/index.html',import.meta.url),'utf8');
  for(const form of [page,med]){
   assert.ok(form.includes('../shared/connection-status.mjs?v=1'));
-  assert.ok(form.includes('../shared/connection-status.css?v=1'));
+  assert.ok(form.includes('../shared/connection-status.css?v=2'));
   assert.ok(form.includes('window.phmsConnection.openLine'));
   assert.ok(form.includes('window.phmsConnection.readPeople'));
  }
  for(const phrase of ['กำลังเปิด LINE','กำลังยืนยันตัวตน','กำลังตรวจสิทธิ์และรายชื่อบุคคล'])assert.ok(shared.includes(phrase));
  assert.ok(shared.includes('controller.abort(),12000'));
  assert.ok(shared.includes('3500'));assert.ok(shared.includes('9000'));
+ const palette=readFileSync(new URL('../shared/connection-status.css',import.meta.url),'utf8');
+ for(const form of ['medication','appointment'])assert.ok(palette.includes('[data-theme="'+form+'"]'));
+ assert.ok(palette.includes('var(--phms-connection-ink'));
+ assert.ok(palette.includes('[data-state="error"]'));
  assert.ok(shared.includes("state==='ready'"));
  assert.ok(script.includes("people.error==='members_timeout'"));
  assert.ok(script.includes("appointmentConnection.observeLegacy()"));

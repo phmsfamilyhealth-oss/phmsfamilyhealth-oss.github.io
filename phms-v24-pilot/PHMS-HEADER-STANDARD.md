@@ -1,5 +1,5 @@
 # PHMS Shared Header UI Standard
-Reference: medication v2.4.52 / appointment v2.4.90.89.
+Reference: medication v2.4.53 / appointment v2.4.90.90.
 - Selected member: `👤 เพิ่ม[ประเภทข้อมูล]ให้: [ชื่อบุคคล]`, derived from the selected authorized member (not URL display text). Medication: `👤 เพิ่มยาให้: …`; appointment: `👤 เพิ่มนัดให้: …`.
 - No selection: `ยังไม่ได้เลือกบุคคล`.
 - Preserve this wording on LINE entry and direct member selection.
@@ -32,8 +32,8 @@ Reference: medication v2.4.52 / appointment v2.4.90.89.
 - Both read APIs enrich the permission-filtered list with cardColor and avatarUrl, after additional persons/view permission. Use existing person_ui_preferences and per-viewer selected photo, then shared default; restrict active photos to same family/person and shared or uploader-owned visibility. Private bucket signed URLs expire in 900 seconds. No public bucket or permission change.
 - Circular avatar 40px on picker, 32px in header; person color on avatar ring only. Missing color uses neutral gray; missing/expired photo uses 👤. Category theme retained; selected member has dark category background and checkmark. Existing selected-person wording and locking remain unchanged.
 
-## Shared Connection & Access Standard v1
-- All forms import shared/connection-status.css and shared/connection-status.mjs. Place the status above the editor card; same neutral amber progress, red errors, responsive help typography. Hide successful status entirely; preserve actionable errors and explicit preview warnings.
+## Shared Connection & Access Standard v1.1
+- All forms import shared/connection-status.css and shared/connection-status.mjs. Place the status above the editor card; same geometry and responsive help typography; progress text, border, background and retry button use category palette (medication pink/burgundy, appointment cream/brown). Use semantic red for failures and amber for explicit preview warnings. New forms declare their theme and shared color tokens; unregistered themes use neutral gray. Do not override state semantics. Hide successful status entirely; preserve actionable errors and explicit preview warnings.
 - Three real startup phases: open LINE SDK, establish LINE session, check access and load authorized member options. A valid gateway handoff starts at step 3, not fake earlier progress. Category-specific loading may follow without changing the common three-step count.
 - Shared SDK initialization (8s SDK load, 12s initialization), shared bearer-authenticated person_options read with 12s timeout, 3.5s slow warning and 9s retry control; no identity token in URL. Shared failure copy, no automatic patient selection, fail closed on invalid explicit member or empty authorized list. Appointment retains existing bounded re-auth; medication reconnects through the same LINE gateway. Preview cannot write production data.
 - Category-specific backend permissions and canonical writes remain independent; the shared client never grants access or bypasses authorization.

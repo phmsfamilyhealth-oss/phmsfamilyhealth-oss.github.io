@@ -1,8 +1,15 @@
-/* Shared top connection banner; independent of category theme. */
+/* PHMS Shared Connection & Access v1.1 — category palette for progress;
+   semantic red for errors, amber for non-production preview. */
+.phms-connection-status[data-theme="medication"]{
+ --phms-connection-bg:#fff4f6;--phms-connection-border:#d9a5b1;--phms-connection-ink:#823548;
+}
+.phms-connection-status[data-theme="appointment"]{
+ --phms-connection-bg:#fff8ec;--phms-connection-border:#d9c0a1;--phms-connection-ink:#76532f;
+}
 main > .phms-connection-status{
  display:block!important;box-sizing:border-box!important;width:100%!important;
- margin:8px 0!important;padding:9px 12px!important;border:1px solid #dfb166!important;
- border-radius:10px!important;background:#fff4dc!important;color:#342b21!important;
+ margin:8px 0!important;padding:9px 12px!important;border:1px solid var(--phms-connection-border,#cbd5e1)!important;
+ border-radius:10px!important;background:var(--phms-connection-bg,#f3f4f6)!important;color:var(--phms-connection-ink,#374151)!important;
  font-family:inherit!important;font-size:var(--phms-type-help,16px)!important;
  font-weight:500!important;line-height:1.45!important;overflow-wrap:anywhere!important;
 }
@@ -10,3 +17,5 @@ main > .phms-connection-status[data-state="ready"],main > .phms-connection-statu
 main > .phms-connection-status[data-state="error"]{background:#fff1ee!important;border-color:#df9d91!important;color:#9b241a!important}
 .phms-connection-status .phms-loading-advice{display:block;margin-top:5px;font-size:.86em;font-weight:500}
 .phms-connection-status .phms-loading-retry{display:block;margin-top:10px;width:100%;min-height:44px}
+main > .phms-connection-status[data-state="preview"],main > .phms-connection-status.phms-preview-banner{background:#fff4dc!important;border-color:#dfb166!important;color:#493820!important}
+main > .phms-connection-status[data-state="loading"] .phms-loading-retry{background:var(--phms-connection-bg,#f3f4f6)!important;border:1px solid var(--phms-connection-border,#cbd5e1)!important;color:var(--phms-connection-ink,#374151)!important}
