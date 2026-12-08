@@ -3520,7 +3520,6 @@ html body #editor#editor #appointmentDateButton[aria-invalid=true]{border-color:
 body:has(#appointmentDateCalendar[open]){overflow:hidden}
 
 /* PHMS v2.4.90.78 — medication-style provider choice cards, adapted for long names. */
-#editor #appointmentFlow .adaptive-provider-cards[data-provider-kind="hospital"],
 #editor #appointmentFlow .adaptive-provider-cards[data-provider-kind="clinician"]{
  display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:9px!important;align-items:stretch!important
 }
@@ -3566,8 +3565,36 @@ body:has(#appointmentDateCalendar[open]){overflow:hidden}
  #editor #appointmentFlow .adaptive-provider-cards[data-provider-kind="unit"]{gap:6px!important}
  #editor #appointmentFlow .adaptive-provider-cards[data-provider-kind="unit"] > button.adaptive-provider-choice:not(.adaptive-provider-more){padding:9px 5px!important}
 }
+/* PHMS v2.4.90.82 — hospital cards: two columns, like medication form.
+   Three suggestions + search form a balanced 2 x 2 grid. */
+#editor #appointmentFlow #hospitalQuickCards.adaptive-provider-cards{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:9px!important;align-items:stretch!important;min-width:0!important
+}
+#editor #appointmentFlow #hospitalQuickCards.adaptive-provider-cards.hidden{display:none!important}
+#editor #appointmentFlow #hospitalQuickCards > button.adaptive-provider-choice:not(.adaptive-provider-more){
+ align-items:center!important;text-align:center!important;padding:10px 8px!important;
+ min-width:0!important;max-width:100%!important;white-space:normal!important;
+ overflow-wrap:break-word!important;word-break:normal!important
+}
+#editor #appointmentFlow #hospitalQuickCards .adaptive-choice-th,
+#editor #appointmentFlow #hospitalQuickCards .adaptive-choice-code,
+#editor #appointmentFlow #hospitalQuickCards .phms-hospital-name-part{
+ max-width:100%;white-space:normal!important;word-break:normal!important;overflow-wrap:break-word!important
+}
+#editor #appointmentFlow #hospitalQuickCards > button.adaptive-provider-more{
+ grid-column:auto!important;min-width:0!important;padding:10px 8px!important
+}
+/* With zero or two suggestions, the search button fills the remaining row. */
+#editor #appointmentFlow #hospitalQuickCards > button.adaptive-provider-more:nth-of-type(odd){
+ grid-column:1/-1!important
+}
+@media(max-width:360px){
+ #editor #appointmentFlow #hospitalQuickCards.adaptive-provider-cards{gap:6px!important}
+ #editor #appointmentFlow #hospitalQuickCards > button.adaptive-provider-choice{padding:9px 5px!important}
+}
 </style></head><body><main>
-<header class="phms-appointment-header" aria-label="เพิ่มนัดหมายใหม่"><div class="phms-appointment-header-top"><div class="phms-header-identity"><h1>📅 เพิ่มนัดหมาย</h1><p id="appointmentHeaderPerson">ยังไม่ได้เลือกบุคคล</p></div><div class="phms-font-tools"><span id="phmsUiVersion" class="phms-ui-version">v2.4.90.81</span><button id="phmsFontToggle" type="button" aria-label="ปรับขนาดตัวอักษร" aria-pressed="true"><span class="font-symbol" aria-hidden="true">กก</span><span data-font-label>ตัวใหญ่</span></button></div></div></header><p class="notice phms-connection-status" id="connectionStatus" role="status" aria-live="polite">กำลังเปิด LINE…</p>
+<header class="phms-appointment-header" aria-label="เพิ่มนัดหมายใหม่"><div class="phms-appointment-header-top"><div class="phms-header-identity"><h1>📅 เพิ่มนัดหมาย</h1><p id="appointmentHeaderPerson">ยังไม่ได้เลือกบุคคล</p></div><div class="phms-font-tools"><span id="phmsUiVersion" class="phms-ui-version">v2.4.90.82</span><button id="phmsFontToggle" type="button" aria-label="ปรับขนาดตัวอักษร" aria-pressed="true"><span class="font-symbol" aria-hidden="true">กก</span><span data-font-label>ตัวใหญ่</span></button></div></div></header><p class="notice phms-connection-status" id="connectionStatus" role="status" aria-live="polite">กำลังเปิด LINE…</p>
 <section id="personPicker" class="box hidden"><h2></h2><label for="personSelect">👤 เพิ่มนัดให้ใคร <span class="required-star" aria-label="จำเป็นต้องเลือก">*</span></label><select id="personSelect"><option value="">เลือกบุคคล</option></select><p class="error" id="personStatus" role="status"></p></section>
 <section id="editor" class="box simple-ui"><h2>รายละเอียดการนัด</h2><p class="help" id="requiredLegend"><span class="required-star" aria-hidden="true">*</span> ช่องที่มีดอกจันจำเป็นต้องกรอก</p><p id="selectedPersonLabel" role="status">ยังไม่ได้เลือกบุคคล</p>
 <label for="detail">วิธีกรอกข้อมูล</label><select id="detail"><option value="simple">แบบง่าย</option><option value="full">แบบละเอียด</option></select>
