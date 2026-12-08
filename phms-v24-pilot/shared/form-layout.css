@@ -95,3 +95,13 @@ html:is([data-phms-access="pending"],[data-phms-access="blocked"]) body main #ed
 html:is([data-phms-access="pending"],[data-phms-access="blocked"]) body main #editor#editor.unified-appointment-editor{padding-bottom:0!important}
 html:is([data-phms-access="pending"],[data-phms-access="blocked"]) body main #edit#edit .phms-medication-header,
 html:is([data-phms-access="pending"],[data-phms-access="blocked"]) body main #editor#editor .phms-appointment-header{margin-bottom:0!important}
+
+/* v1.1: enforce equivalent layout against the actual unified form DOM. */
+html body main #editor#editor.unified-appointment-editor > .phms-appointment-header,
+html body main #edit#edit.panel > .phms-medication-header{margin-bottom:var(--phms-header-body-gap)!important}
+html body main #editor#editor.unified-appointment-editor > #requiredLegend.phms-required-legend,
+html body main #edit#edit.panel > #requiredLegend.phms-required-legend{margin-bottom:var(--phms-heading-gap)!important}
+html body main #editor#editor.unified-appointment-editor #personPicker.embedded-person-picker > label[for="personSelect"],
+html body main #edit#edit.panel #personArea .phms-person-heading{margin-top:0!important}
+html body main #editor#editor.unified-appointment-editor > .phms-appointment-header .phms-header-identity h1,
+html body main #edit#edit.panel > .phms-medication-header .phms-header-identity h1{font-size:var(--phms-type-title)!important;line-height:1.35!important}
