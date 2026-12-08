@@ -1,9 +1,16 @@
 # PHMS Shared Header UI Standard
-Reference: medication v2.4.47 / appointment v2.4.90.84.
+Reference: medication v2.4.48 / appointment v2.4.90.85.
 - Selected member: `👤 เพิ่ม[ประเภทข้อมูล]ให้: [ชื่อบุคคล]`, derived from the selected authorized member (not URL display text). Medication: `👤 เพิ่มยาให้: …`; appointment: `👤 เพิ่มนัดให้: …`.
 - No selection: `ยังไม่ได้เลือกบุคคล`.
 - Preserve this wording on LINE entry and direct member selection.
-- Card outer radius 24px; one physical 6px category-colored top border following the rounded corners; no square pseudo-element stripe.
+- Card outer radius 17px (appointment visual baseline; mandatory for all new forms); one physical 6px category-colored top border following the rounded corners; no square pseudo-element stripe.
 - Use medication header geometry as baseline: identity gap 7px; heading 26/22px, selected member 20/16px (large/normal); 15px 18px 17px header padding; 10px mode gap; 48px mode controls; 16px mode radius; 44px font-toggle hit target and compact visible pill.
 - Category colors remain independent. Keep authentication, member locking, record saving, and database behavior unchanged.
 - Future PHMS forms should apply this wording and geometry, and add browser regression checks for selected/unselected states.
+
+## PHMS Independent UI Preferences (v3)
+- Shared typography sizes and header geometry; separate settings per form, browser/device and verified LINE account (not the patient).
+- Use localStorage key prefix `phms.ui.typography.v3.<form>.` and a SHA-256 hash of the verified LINE audience and subject. No raw tokens, patient names, or patient IDs in preference keys.
+- Bind account preference only after the read API accepts LINE identity; decoded claims are for display preference namespacing only, never authorization. Invalid identity scope falls back to non-persistent defaults. Guest preview uses its own form-local guest key.
+- Default large; remember the last selection in each scope; no cross-device sync and no migration from the previous shared key.
+- Only matching storage keys may trigger updates. Form changes never affect another form. No clinical database writes.

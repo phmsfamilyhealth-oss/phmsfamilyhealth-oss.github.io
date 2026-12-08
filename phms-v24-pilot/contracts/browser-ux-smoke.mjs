@@ -184,7 +184,7 @@ try {
     const title=h.querySelector('h1'),person=h.querySelector(isMed?'#headerPerson':'#appointmentHeaderPerson');
     const mode=h.querySelector(isMed?'.seg':'.phms-mode-segmented'),button=mode.querySelector('button');
     const props=(el,keys)=>Object.fromEntries(keys.map(k=>[k,getComputedStyle(el)[k]]));
-    return {pageTop:Math.round(box.getBoundingClientRect().top),padding:props(h,['paddingTop','paddingRight','paddingBottom','paddingLeft','marginBottom']),
+    return {corner:props(box,['borderTopLeftRadius','borderTopRightRadius','borderTopWidth']),pageTop:Math.round(box.getBoundingClientRect().top),padding:props(h,['paddingTop','paddingRight','paddingBottom','paddingLeft','marginBottom']),
      top:props(top,['gap','alignItems']),title:props(title,['fontSize','fontWeight','fontFamily','lineHeight']),
      person:props(person,['fontSize','fontWeight','fontFamily','lineHeight']),
      mode:props(button,['height','fontSize','fontWeight','fontFamily','lineHeight']),
@@ -194,13 +194,31 @@ try {
    for(const width of [390,360,680]){
     await page.setViewportSize({width,height:844});await medPage.setViewportSize({width,height:844});
     for(const size of ['large','normal']){
-     for(const p of [page,medPage])await p.evaluate(s=>{localStorage.setItem('phms.ui.typography.v2',s);window.dispatchEvent(new Event('pageshow'))},size);
+     for(const p of [page,medPage]){if(await p.locator('html').getAttribute('data-phms-type')!==size)await p.locator('#phmsFontToggle').click();}
      assert.deepEqual(await headerMetrics(page,false),await headerMetrics(medPage,true),'Appointment header must match medication metrics at '+width+'px '+size);
     }
    }
    await page.setViewportSize({width:390,height:844});
-   await page.evaluate(()=>{localStorage.setItem('phms.ui.typography.v2','large');window.dispatchEvent(new Event('pageshow'))});
+   if(await page.locator('html').getAttribute('data-phms-type')!=='large')await page.locator('#phmsFontToggle').click();
+   // Isolate form settings and account settings without production credentials.
+   const prefToken=(subject)=>'test.'+Buffer.from(JSON.stringify({aud:'2011619364',sub:subject})).toString('base64url')+'.test';
+   const accountA=prefToken('U'+'a'.repeat(32)),accountB=prefToken('U'+'b'.repeat(32));
+   const account=async (p,token)=>p.evaluate(token=>window.phmsSetTypographyAccount(token),token);
+   const font=async p=>p.locator('html').getAttribute('data-phms-type');
+   await account(page,accountA);await account(medPage,accountA);
+   assert.equal(await font(page),'large');assert.equal(await font(medPage),'large');
+   await medPage.locator('#phmsFontToggle').click();
+   assert.equal(await font(medPage),'normal');assert.equal(await font(page),'large','Medication must not alter appointment');
+   await account(medPage,accountB);assert.equal(await font(medPage),'large','New account must default to large');
+   await account(medPage,accountA);assert.equal(await font(medPage),'normal','Account A preference must persist');
+   await page.locator('#phmsFontToggle').click();
+   await medPage.locator('#phmsFontToggle').click();
+   assert.equal(await font(page),'normal');assert.equal(await font(medPage),'large','Appointment must not follow medication');
+   await account(page,accountB);assert.equal(await font(page),'large');
+   await account(page,accountA);assert.equal(await font(page),'normal');
+   await page.locator('#phmsFontToggle').click();
    await medPage.close();
+   console.log('BROWSER_INDEPENDENT_UI_PREFERENCES_PASS');
    console.log('BROWSER_SHARED_HEADER_PARITY_PASS');
   }
   // Default preparation items belong to every NEW appointment, not to the UI
@@ -632,7 +650,7 @@ try {
    await route.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify(body)});
   });
   await page.goto(base+'?view=medication&member='+member,{waitUntil:'load'});
-  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.47\.html/,{timeout:8000});
+  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.48\.html/,{timeout:8000});
   await page.waitForFunction(id=>document.getElementById('selectedMedicationPerson')?.textContent?.trim()==='ยายปุ'&&!document.getElementById('person'),member,{timeout:8000});
   const med=await page.evaluate(()=>({
    version:document.querySelector('.version')?.textContent?.trim(),
@@ -644,11 +662,11 @@ try {
    font:document.documentElement.style.fontFamily||getComputedStyle(document.documentElement).fontFamily
   }));
   assert.equal(errors.length,0,'Medication LIFF gateway must boot without browser errors');
-  assert.equal(med.version,'v2.4.47','Medication UI must load released version');
+  assert.equal(med.version,'v2.4.48','Medication UI must load released version');
   assert.equal(med.personBanner,'ยายปุ','LINE-selected patient must be displayed in locked banner');
   assert.equal(await page.locator('#headerPerson').textContent(),'👤 เพิ่มยาให้: ยายปุ','Medication header must follow shared selected-person wording');
   const medCorner=await page.locator('#edit').evaluate(el=>({radius:getComputedStyle(el).borderTopLeftRadius,otherRadius:getComputedStyle(el).borderTopRightRadius,stripe:getComputedStyle(el).borderTopWidth,pseudo:getComputedStyle(el,'::before').content}));
-  assert.equal(medCorner.radius,'24px');assert.equal(medCorner.otherRadius,'24px');
+  assert.equal(medCorner.radius,'17px');assert.equal(medCorner.otherRadius,'17px');
   assert.equal(medCorner.stripe,'6px');assert.equal(medCorner.pseudo,'none');
 
   assert.equal(med.personPicker,false,'LINE-selected patient must not be changeable in this form');
@@ -663,7 +681,7 @@ try {
    body:JSON.stringify({ok:false,error:'unauthenticated'})
   }));
   await page.goto(base+'?view=medication&member='+member,{waitUntil:'load'});
-  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.47\.html/,{timeout:8000});
+  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.48\.html/,{timeout:8000});
   await page.waitForFunction(()=>document.getElementById('connectLine')?.hidden===false,{timeout:8000});
   assert.equal(await page.locator('#person').count(),0,'Production failure cannot show sample patient picker');
   assert.equal(await page.locator('#saveDraft').isDisabled(),true,'Production failure must disable draft save');
