@@ -89,7 +89,7 @@ test('LINE login or active context never preselects a patient without an explici
  assert.ok(script.includes("if(memberId&&!people.people.some(x=>x.id===memberId))memberId=''"));
  assert.ok(script.includes("authorizedPersonFromLine=false;select.dataset.phmsLinePerson='0'"));
  assert.ok(script.includes("!!requested&&selected===requested&&authorizedPersonFromLine&&selected===memberId"));
- assert.ok(page.includes('../shared/person-picker.mjs?v=1'));
+ assert.ok(page.includes('../shared/person-picker.mjs?v=2'));
  assert.ok(page.includes('id="save" disabled'));
 });
 test('real person-header fallback execution hides repeated selection only when LINE person is already chosen',()=>{

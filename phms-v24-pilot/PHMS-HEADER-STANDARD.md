@@ -1,5 +1,5 @@
 # PHMS Shared Header UI Standard
-Reference: medication v2.4.50 / appointment v2.4.90.87.
+Reference: medication v2.4.51 / appointment v2.4.90.88.
 - Selected member: `👤 เพิ่ม[ประเภทข้อมูล]ให้: [ชื่อบุคคล]`, derived from the selected authorized member (not URL display text). Medication: `👤 เพิ่มยาให้: …`; appointment: `👤 เพิ่มนัดให้: …`.
 - No selection: `ยังไม่ได้เลือกบุคคล`.
 - Preserve this wording on LINE entry and direct member selection.
@@ -25,3 +25,9 @@ Reference: medication v2.4.50 / appointment v2.4.90.87.
 - Locked LINE selection is shown once in the Header; hide redundant picker and success text. Preserve error messages. To change a LINE-selected person, return to LINE and select again.
 - Both forms use shared/person-picker.mjs and shared/person-picker.css with permission-filtered select options. Two-column cards, 14px radius, typography tokens and category palette. Show first three authorized members; if more exist, show dashed “＋ ดูสมาชิกทั้งหมด”. Expand to all authorized options; no invented real patients.
 - Manual selection stays editable via dashed “＋ เปลี่ยนบุคคล”; confirm before changing, start a fresh form, never transfer the old patient's draft or photos. Backend authorization and draft ownership remain mandatory.
+
+## Shared Person Picker v1.1 — Smart & Visual Identity
+- Retain all v1 rules. Rank by latest explicitly accepted selection first, then most frequent selections (ties: recency), then authorized source order. No automatic selection. Display three then dashed full list.
+- Local selection history scoped to verified LINE account hash, form and browser/device. Stores only authorized opaque member IDs, counts and timestamps, at most 100 entries. No names, photos, health records or cross-device synchronization. Re-filter against current authorized list. Unverified scope never persists.
+- Both read APIs enrich the permission-filtered list with cardColor and avatarUrl, after additional persons/view permission. Use existing person_ui_preferences and per-viewer selected photo, then shared default; restrict active photos to same family/person and shared or uploader-owned visibility. Private bucket signed URLs expire in 900 seconds. No public bucket or permission change.
+- Circular avatar 40px on picker, 32px in header; person color on avatar ring only. Missing color uses neutral gray; missing/expired photo uses 👤. Category theme retained; selected member has dark category background and checkmark. Existing selected-person wording and locking remain unchanged.

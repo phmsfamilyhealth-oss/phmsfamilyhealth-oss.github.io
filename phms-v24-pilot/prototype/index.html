@@ -3631,8 +3631,8 @@ html body #editor .phms-appointment-header .phms-header-person-mode-row{
 html body #editor .phms-appointment-header .phms-header-person-mode-row .appointment-mode-bar.phms-header-mode-switch{
  display:block!important;width:100%!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important
 }
-</style><link rel="stylesheet" href="../shared/form-required-legend.css?v=1"><link rel="stylesheet" href="../shared/person-picker.css?v=1"><script src="../shared/person-picker.mjs?v=1"></script></head><body><main>
-<header class="phms-appointment-header" aria-label="เพิ่มนัดหมายใหม่"><div class="phms-appointment-header-top"><div class="phms-header-identity"><h1>📅 เพิ่มนัดหมาย</h1><p id="appointmentHeaderPerson">ยังไม่ได้เลือกบุคคล</p></div><div class="phms-font-tools"><span id="phmsUiVersion" class="phms-ui-version">v2.4.90.87</span><button id="phmsFontToggle" type="button" aria-label="ปรับขนาดตัวอักษร" aria-pressed="true"><span class="font-symbol" aria-hidden="true">กก</span><span data-font-label>ตัวใหญ่</span></button></div></div></header><p class="notice phms-connection-status" id="connectionStatus" role="status" aria-live="polite">กำลังเปิด LINE…</p>
+</style><link rel="stylesheet" href="../shared/form-required-legend.css?v=1"><link rel="stylesheet" href="../shared/person-picker.css?v=2"><script src="../shared/person-picker.mjs?v=2"></script></head><body><main>
+<header class="phms-appointment-header" aria-label="เพิ่มนัดหมายใหม่"><div class="phms-appointment-header-top"><div class="phms-header-identity"><h1>📅 เพิ่มนัดหมาย</h1><p id="appointmentHeaderPerson">ยังไม่ได้เลือกบุคคล</p></div><div class="phms-font-tools"><span id="phmsUiVersion" class="phms-ui-version">v2.4.90.88</span><button id="phmsFontToggle" type="button" aria-label="ปรับขนาดตัวอักษร" aria-pressed="true"><span class="font-symbol" aria-hidden="true">กก</span><span data-font-label>ตัวใหญ่</span></button></div></div></header><p class="notice phms-connection-status" id="connectionStatus" role="status" aria-live="polite">กำลังเปิด LINE…</p>
 <section id="personPicker" class="box hidden"><h2></h2><label for="personSelect">👤 เพิ่มนัดให้ใคร <span class="required-star" aria-label="จำเป็นต้องเลือก">*</span></label><select id="personSelect"><option value="">เลือกบุคคล</option></select><p class="error" id="personStatus" role="status"></p></section>
 <section id="editor" class="box simple-ui"><h2>รายละเอียดการนัด</h2><p id="requiredLegend" class="phms-required-legend"><span class="phms-required-mark" aria-hidden="true">*</span> <span>จำเป็นต้องกรอก</span></p><p id="selectedPersonLabel" role="status">ยังไม่ได้เลือกบุคคล</p>
 <label for="detail">วิธีกรอกข้อมูล</label><select id="detail"><option value="simple">แบบง่าย</option><option value="full">แบบละเอียด</option></select>
@@ -3835,8 +3835,8 @@ html body #editor .phms-appointment-header .phms-header-person-mode-row .appoint
    if(!/^U[0-9a-f]{32}$/i.test(claims.sub)||String(claims.aud)!=='2011619364')throw Error('invalid_subject');
    const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('PHMS-display-v3:'+claims.aud+':'+claims.sub));
    if(epoch!==scopeEpoch)return;
-   key=prefix+Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('');
-  }catch{if(epoch!==scopeEpoch)return;key=null;}
+   const scope=Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('');key=prefix+scope;window.phmsSetPersonPickerScope?.('appointment',scope);
+  }catch{if(epoch!==scopeEpoch)return;key=null;window.phmsSetPersonPickerScope?.('appointment',null);}
   read();apply();
  };
  read();apply();
@@ -3877,9 +3877,9 @@ function handoffMedicationAfterLiff(){
  try{sessionStorage.setItem('phms.medication.lineBridge.v1',JSON.stringify({token,createdAt:Date.now()}))}catch{return false}
  // Open the explicitly released medication form, not the legacy alias.
  // Keep the selected family-person UUID and the authenticated LINE bridge.
- const target=new URL('../medication/v2.4.50.html',location.href),member=resolveAppointmentMemberDeepLink();
+ const target=new URL('../medication/v2.4.51.html',location.href),member=resolveAppointmentMemberDeepLink();
  if(member)target.searchParams.set('member',member);
- target.searchParams.set('v','2.4.50');target.searchParams.set('from','liff');
+ target.searchParams.set('v','2.4.51');target.searchParams.set('from','liff');
  location.replace(target.href);return true;
 }
 
@@ -3958,13 +3958,14 @@ if(people.error==='unauthenticated'){
  retry.style.marginTop='12px';retry.addEventListener('click',()=>{window.liff.logout();window.liff.login({redirectUri:location.href});});
  status.append(document.createElement('br'),retry);
 }
-return;}const picker=document.getElementById('personPicker'),select=document.getElementById('personSelect');select.replaceChildren(new Option('เลือกบุคคล',''),...people.people.map(x=>new Option(x.name,x.id)));picker.classList.remove('hidden');const requestedMember=memberId;
+return;}const picker=document.getElementById('personPicker'),select=document.getElementById('personSelect');window.phmsSetPersonProfiles?.(people.people);select.replaceChildren(new Option('เลือกบุคคล',''),...people.people.map(x=>new Option(x.name,x.id)));picker.classList.remove('hidden');const requestedMember=memberId;
 if(memberId&&!people.people.some(x=>x.id===memberId))memberId='';
 // Only explicit authorized deep links may preselect a patient.
 authorizedPersonFromLine=!!memberId&&memberId===requestedMember;
 if(memberId)select.value=memberId;
+if(authorizedPersonFromLine)window.phmsRememberPerson?.(memberId);
 select.dataset.phmsLinePerson=authorizedPersonFromLine?'1':'0';
-picker.classList.remove('hidden');syncPersonSelectionCard();syncAppointmentHeader();updateProgressiveLayout();document.getElementById('selectedPersonLabel').textContent=memberId?select.selectedOptions[0].textContent:'ยังไม่ได้เลือกบุคคล';if(requestedMember&&!memberId){document.getElementById('personStatus').textContent='ไม่พบสิทธิ์เพิ่มนัดให้บุคคลที่เปิดมา กรุณาเลือกบุคคลที่มีสิทธิ์';}select.addEventListener('change',()=>{authorizedPersonFromLine=false;select.dataset.phmsLinePerson='0';memberId=select.value;picker.classList.remove('hidden');document.getElementById('selectedPersonLabel').textContent=memberId?select.selectedOptions[0].textContent:'ยังไม่ได้เลือกบุคคล';clearSourceFilled({personChanged:true});linkedVisitState.appointmentId='';linkedVisitState.personId='';$('linkedCareVisit').replaceChildren(new Option('เลือกนัดที่บันทึกไว้แล้ว',''));$('linkedCareVisitActions').classList.add('hidden');$('linkedCareVisitStatus').textContent='กำลังตรวจประวัตินัดของบุคคลนี้';clearAppointmentPhotos();$('hasAppointmentPhotos').value='';authorizedCatalog=null;relatedAllItems=[];sourceAppointments=new Map();relatedLoadGeneration++;$('relatedAppointmentBox').hidden=true;$('relatedCards').replaceChildren();$('relatedClear').classList.add('hidden');document.getElementById('review').disabled=true;document.getElementById('save').disabled=true;if(memberId){void loadSelectedCatalog(window.liff,readEndpoint);}else{refreshProviderPicker();document.getElementById('connectionStatus').textContent='เชื่อมต่อ LINE สำเร็จ — กรุณาเลือกบุคคล';}});if(!memberId){document.getElementById('connectionStatus').textContent='เชื่อมต่อ LINE สำเร็จ — กรุณาเลือกบุคคล';return;}showLineLoading('catalog','กำลังโหลดข้อมูลโรงพยาบาล…');const catalogResult=await makeLiffProviderCatalogClient({liff:window.liff,endpoint:readEndpoint})(memberId);stopLineLoading();void loadRelatedAppointments();if(catalogResult.ok&&catalogResult.catalog.organizations.length){authorizedCatalog=catalogResult.catalog;refreshProviderPicker();syncProviderNames();document.getElementById('connectionStatus').textContent='เชื่อมต่อ LINE สำเร็จ — กรุณาเลือกโรงพยาบาลและตรวจทานนัด';document.getElementById('review').disabled=false;document.getElementById('save').disabled=true;document.getElementById('save').textContent='บันทึกนัด (ยังไม่เปิด)';void checkSaveCapability();}else{document.getElementById('connectionStatus').textContent='ยังไม่พร้อมบันทึก';document.getElementById('error').textContent='ยังโหลดทะเบียนโรงพยาบาลไม่ได้ กรุณาลองใหม่เมื่อระบบพร้อม';document.getElementById('save').disabled=true;}}catch{stopLineLoading();confirmClient=null;document.getElementById('connectionStatus').textContent='เชื่อมต่อ LINE ไม่สำเร็จ';document.getElementById('error').textContent='ไม่สามารถเชื่อมต่อ LINE ได้ กรุณาเปิดจาก LINE แล้วลองอีกครั้ง';}}
+picker.classList.remove('hidden');syncPersonSelectionCard();syncAppointmentHeader();updateProgressiveLayout();document.getElementById('selectedPersonLabel').textContent=memberId?select.selectedOptions[0].textContent:'ยังไม่ได้เลือกบุคคล';if(requestedMember&&!memberId){document.getElementById('personStatus').textContent='ไม่พบสิทธิ์เพิ่มนัดให้บุคคลที่เปิดมา กรุณาเลือกบุคคลที่มีสิทธิ์';}select.addEventListener('change',()=>{authorizedPersonFromLine=false;select.dataset.phmsLinePerson='0';memberId=select.value;if(memberId)window.phmsRememberPerson?.(memberId);picker.classList.remove('hidden');document.getElementById('selectedPersonLabel').textContent=memberId?select.selectedOptions[0].textContent:'ยังไม่ได้เลือกบุคคล';clearSourceFilled({personChanged:true});linkedVisitState.appointmentId='';linkedVisitState.personId='';$('linkedCareVisit').replaceChildren(new Option('เลือกนัดที่บันทึกไว้แล้ว',''));$('linkedCareVisitActions').classList.add('hidden');$('linkedCareVisitStatus').textContent='กำลังตรวจประวัตินัดของบุคคลนี้';clearAppointmentPhotos();$('hasAppointmentPhotos').value='';authorizedCatalog=null;relatedAllItems=[];sourceAppointments=new Map();relatedLoadGeneration++;$('relatedAppointmentBox').hidden=true;$('relatedCards').replaceChildren();$('relatedClear').classList.add('hidden');document.getElementById('review').disabled=true;document.getElementById('save').disabled=true;if(memberId){void loadSelectedCatalog(window.liff,readEndpoint);}else{refreshProviderPicker();document.getElementById('connectionStatus').textContent='เชื่อมต่อ LINE สำเร็จ — กรุณาเลือกบุคคล';}});if(!memberId){document.getElementById('connectionStatus').textContent='เชื่อมต่อ LINE สำเร็จ — กรุณาเลือกบุคคล';return;}showLineLoading('catalog','กำลังโหลดข้อมูลโรงพยาบาล…');const catalogResult=await makeLiffProviderCatalogClient({liff:window.liff,endpoint:readEndpoint})(memberId);stopLineLoading();void loadRelatedAppointments();if(catalogResult.ok&&catalogResult.catalog.organizations.length){authorizedCatalog=catalogResult.catalog;refreshProviderPicker();syncProviderNames();document.getElementById('connectionStatus').textContent='เชื่อมต่อ LINE สำเร็จ — กรุณาเลือกโรงพยาบาลและตรวจทานนัด';document.getElementById('review').disabled=false;document.getElementById('save').disabled=true;document.getElementById('save').textContent='บันทึกนัด (ยังไม่เปิด)';void checkSaveCapability();}else{document.getElementById('connectionStatus').textContent='ยังไม่พร้อมบันทึก';document.getElementById('error').textContent='ยังโหลดทะเบียนโรงพยาบาลไม่ได้ กรุณาลองใหม่เมื่อระบบพร้อม';document.getElementById('save').disabled=true;}}catch{stopLineLoading();confirmClient=null;document.getElementById('connectionStatus').textContent='เชื่อมต่อ LINE ไม่สำเร็จ';document.getElementById('error').textContent='ไม่สามารถเชื่อมต่อ LINE ได้ กรุณาเปิดจาก LINE แล้วลองอีกครั้ง';}}
 if(!appointmentPreview)initializeLiff();
 // No fake catalog in the authenticated production flow. A verified backend integration will invoke setAuthorizedCatalog after LINE authentication.
 let authorizedCatalog=null;
@@ -7989,7 +7990,7 @@ decorateOptionalWording();
 function syncAppointmentHeader(){
  const select=$('personSelect'),person=select.value?select.selectedOptions[0]?.textContent?.trim():'';
  // Display the authorized, selected person's NAME, never the untrusted URL member value.
- $('appointmentHeaderPerson').textContent=person?'👤 เพิ่มนัดให้: '+person:'ยังไม่ได้เลือกบุคคล';
+ if(window.phmsRenderPersonHeader)window.phmsRenderPersonHeader($('appointmentHeaderPerson'),'เพิ่มนัดให้',person,select.value);else $('appointmentHeaderPerson').textContent=person?'👤 เพิ่มนัดให้: '+person:'ยังไม่ได้เลือกบุคคล';
  $('appointmentHeaderPerson').hidden=false;
 }
 $('personSelect').addEventListener('change',syncAppointmentHeader);
@@ -8185,7 +8186,7 @@ document.getElementById('pilotNotice')?.remove();
  function sync(){
   const selected=Array.from(select.options).find(option=>option.value&&option.value===select.value);
   const name=selected?.textContent?.trim()||'';
-  header.textContent=name?'👤 เพิ่มนัดให้: '+name:'ยังไม่ได้เลือกบุคคล';
+  if(window.phmsRenderPersonHeader)window.phmsRenderPersonHeader(header,'เพิ่มนัดให้',name,select.value);else header.textContent=name?'👤 เพิ่มนัดให้: '+name:'ยังไม่ได้เลือกบุคคล';
   header.hidden=false;
   const authorizedLineSelection=!!selected&&!!requested&&select.value===requested&&select.dataset.phmsLinePerson==='1';
   if(authorizedLineSelection){

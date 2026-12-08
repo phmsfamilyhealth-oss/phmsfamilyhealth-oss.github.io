@@ -661,7 +661,7 @@ try {
    await route.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify(body)});
   });
   await page.goto(base+'?view=medication&member='+member,{waitUntil:'load'});
-  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.50\.html/,{timeout:8000});
+  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.51\.html/,{timeout:8000});
   await page.waitForFunction(()=>document.getElementById('headerPerson')?.textContent==='👤 เพิ่มยาให้: ยายปุ'&&document.getElementById('personArea')?.hidden===true&&!document.getElementById('person'),null,{timeout:8000});
   const med=await page.evaluate(()=>({
    version:document.querySelector('.version')?.textContent?.trim(),
@@ -673,7 +673,7 @@ try {
    font:document.documentElement.style.fontFamily||getComputedStyle(document.documentElement).fontFamily
   }));
   assert.equal(errors.length,0,'Medication LIFF gateway must boot without browser errors');
-  assert.equal(med.version,'v2.4.50','Medication UI must load released version');
+  assert.equal(med.version,'v2.4.51','Medication UI must load released version');
   assert.equal(med.personBanner,'👤 เพิ่มยาให้: ยายปุ','LINE-selected patient must appear only in header');
   assert.equal(await page.locator('#headerPerson').textContent(),'👤 เพิ่มยาให้: ยายปุ','Medication header must follow shared selected-person wording');
   const medCorner=await page.locator('#edit').evaluate(el=>({radius:getComputedStyle(el).borderTopLeftRadius,otherRadius:getComputedStyle(el).borderTopRightRadius,stripe:getComputedStyle(el).borderTopWidth,pseudo:getComputedStyle(el,'::before').content}));
@@ -687,17 +687,18 @@ try {
   assert.ok(!med.href.includes('synthetic-medication-token'),'Identity token must never be placed in URL');
   // An authenticated generic entry must NOT infer a patient from activePersonId.
   await page.unroute('**/functions/v1/phms-v24-medication-read');
-  const many=Array.from({length:5},(_,i)=>({id:'11111111-1111-4111-8111-11111111111'+(i+1),name:'สมาชิก '+(i+1)}));
+  const many=Array.from({length:5},(_,i)=>({id:'11111111-1111-4111-8111-11111111111'+(i+1),name:'สมาชิก '+(i+1),cardColor:'#aabbcc',avatarUrl:null}));
   await page.route('**/functions/v1/phms-v24-medication-read',route=>route.fulfill({
    status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},
    body:JSON.stringify({ok:true,people:many,activePersonId:member})
   }));
   await page.goto(base+'?view=medication',{waitUntil:'load'});
-  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.50\.html/,{timeout:8000});
+  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.51\.html/,{timeout:8000});
   await page.locator('#medPersonCards .phms-person-more').waitFor({state:'visible'});
   assert.equal(await page.locator('#person').inputValue(),'');
   assert.equal(await page.locator('#headerPerson').textContent(),'ยังไม่ได้เลือกบุคคล');
   assert.equal(await page.locator('#medPersonCards .phms-person-member').count(),3);
+  assert.equal(await page.locator('#medPersonCards .phms-person-avatar').first().evaluate(el=>getComputedStyle(el).borderTopColor),'rgb(170, 187, 204)');
   const more=page.locator('#medPersonCards .phms-person-more');
   assert.equal(await more.evaluate(el=>getComputedStyle(el).borderTopStyle),'dashed');
   await more.click();
@@ -706,6 +707,18 @@ try {
   assert.equal(await page.locator('#person').inputValue(),many[4].id);
   assert.equal(await page.locator('#headerPerson').textContent(),'👤 เพิ่มยาให้: สมาชิก 5');
   assert.equal(await page.locator('#personArea').isVisible(),true);
+  // Scope and ranking are independent; ranking never changes the selected field.
+  await page.evaluate(ids=>{
+   window.phmsSetPersonPickerScope('medication','a'.repeat(64));
+   for(let i=0;i<3;i++)window.phmsRememberPerson(ids[1]);
+   window.phmsRememberPerson(ids[4]);
+   const select=document.createElement('select');for(const id of ids)select.add(new Option(id,id));
+   select.value='';const host=document.createElement('div');host.id='ranking-test';document.body.append(host);
+   window.phmsRenderPersonPicker(host,select);
+   if(select.value!=='')throw Error('ranking preselected patient');
+  },many.map(x=>x.id));
+  const order=await page.locator('#ranking-test .phms-person-member').evaluateAll(els=>els.map(e=>e.dataset.personValue));
+  assert.deepEqual(order,[many[4].id,many[1].id,many[0].id]);
   console.log('BROWSER_MEDICATION_EXPLICIT_PERSON_PICKER_PASS');
   // A failed authenticated handoff must not fall through to sample patients.
   await page.unroute('**/functions/v1/phms-v24-medication-read');
@@ -714,7 +727,7 @@ try {
    body:JSON.stringify({ok:false,error:'unauthenticated'})
   }));
   await page.goto(base+'?view=medication&member='+member,{waitUntil:'load'});
-  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.50\.html/,{timeout:8000});
+  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.51\.html/,{timeout:8000});
   await page.waitForFunction(()=>document.getElementById('connectLine')?.hidden===false,{timeout:8000});
   assert.equal(await page.locator('#person').count(),0,'Production failure cannot show sample patient picker');
   assert.equal(await page.locator('#saveDraft').isDisabled(),true,'Production failure must disable draft save');
