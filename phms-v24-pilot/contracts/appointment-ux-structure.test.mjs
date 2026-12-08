@@ -86,7 +86,7 @@ test('all three appointment browser modules parse as JavaScript',()=>{
 test('LINE login or active context never preselects a patient without an explicit authorized member',()=>{
  assert.ok(script.includes("authorizedPersonFromLine=!!memberId&&memberId===requestedMember"));
  assert.ok(!script.includes("memberId=people.activePersonId;"));
- assert.ok(script.includes("if(memberId&&!people.people.some(x=>x.id===memberId))memberId=''"));
+ assert.ok(script.includes("if(memberId&&!people.people.some(x=>x.id===memberId)){memberId=''"));
  assert.ok(script.includes("authorizedPersonFromLine=false;select.dataset.phmsLinePerson='0'"));
  assert.ok(script.includes("!!requested&&selected===requested&&authorizedPersonFromLine&&selected===memberId"));
  assert.ok(page.includes('../shared/person-picker.mjs?v=2'));
@@ -281,21 +281,23 @@ test('required label is explicitly readable red without changing field validatio
  assert.ok(requiredCss.includes('--phms-type-required-legend:16px'));
  assert.ok(requiredCss.includes('--phms-required-legend-color:#b42318'));
  assert.ok(!script.includes("requiredLegend').innerHTML="));
- assert.match(page, /<p class="notice phms-connection-status" id="connectionStatus" role="status" aria-live="polite">/);
+ assert.match(page, /<p class="notice phms-connection-status" id="connectionStatus" role="status" aria-live="polite" data-state="loading">/);
 });
-test('LINE boot shows genuine phases and bounded authorization-loading recovery',()=>{
- assert.match(page, /rel="preload" href="https:\/\/static\.line-scdn\.net\/liff\/edge\/2\/sdk\.js"/);
- for(const key of ["'sdk','กำลังเปิด LINE","'login','กำลังยืนยันตัวตน","'people','กำลังตรวจสิทธิ์","'catalog','กำลังโหลดข้อมูลโรงพยาบาล"]){
-  assert.ok(script.includes(key),'Missing progress phase '+key);
+test('LINE boot uses shared phase controller and bounded authorized member read',()=>{
+ const shared=readFileSync(new URL('../shared/connection-status.mjs',import.meta.url),'utf8');
+ const med=readFileSync(new URL('../medication/index.html',import.meta.url),'utf8');
+ for(const form of [page,med]){
+  assert.ok(form.includes('../shared/connection-status.mjs?v=1'));
+  assert.ok(form.includes('../shared/connection-status.css?v=1'));
+  assert.ok(form.includes('window.phmsConnection.openLine'));
+  assert.ok(form.includes('window.phmsConnection.readPeople'));
  }
- assert.match(script,/function showLineLoading\(phase,message\)/);
- assert.match(script,/function stopLineLoading\(\)/);
- assert.match(script,/const controller=new AbortController\(\)/);
- assert.match(script,/controller\.abort\(\),12000/);
- assert.match(script,/setTimeout\(\(\)=>\{\s*if\(generation!==lineStartup\.generation\)return;[\s\S]*?3500\)/);
- assert.match(script,/retry\.addEventListener\('click',\(\)=>location\.reload\(\)\)/);
- assert.match(script,/people\.error==='members_timeout'/);
- assert.match(script,/connectionBanner\.dataset\.state=\/ไม่สำเร็จ\|ไม่พร้อม/,'Errors must take priority over "loading" matches');
+ for(const phrase of ['กำลังเปิด LINE','กำลังยืนยันตัวตน','กำลังตรวจสิทธิ์และรายชื่อบุคคล'])assert.ok(shared.includes(phrase));
+ assert.ok(shared.includes('controller.abort(),12000'));
+ assert.ok(shared.includes('3500'));assert.ok(shared.includes('9000'));
+ assert.ok(shared.includes("state==='ready'"));
+ assert.ok(script.includes("people.error==='members_timeout'"));
+ assert.ok(script.includes("appointmentConnection.observeLegacy()"));
 });
 
 
