@@ -1,5 +1,5 @@
 # PHMS Shared Header UI Standard
-Reference: medication v2.4.49 / appointment v2.4.90.86.
+Reference: medication v2.4.50 / appointment v2.4.90.87.
 - Selected member: `👤 เพิ่ม[ประเภทข้อมูล]ให้: [ชื่อบุคคล]`, derived from the selected authorized member (not URL display text). Medication: `👤 เพิ่มยาให้: …`; appointment: `👤 เพิ่มนัดให้: …`.
 - No selection: `ยังไม่ได้เลือกบุคคล`.
 - Preserve this wording on LINE entry and direct member selection.
@@ -19,3 +19,9 @@ Reference: medication v2.4.49 / appointment v2.4.90.86.
 - All new PHMS forms import `shared/form-required-legend.css` and use the common `phms-required-legend` markup: `* จำเป็นต้องกรอก`.
 - Large 18px; normal 16px; weight 700; line height 1.5; color #B42318; bottom margin 12px; no padding or decorative background. Star and label share identical typography.
 - Follow each form's independent typography preference; never change field required attributes or validation. Do not override this component with category-local CSS.
+
+## Shared Person Picker (v1)
+- Account identity and patient selection are distinct. No patient default from LINE login, activePersonId, last patient or device. Only an explicit authorized member deep link preselects and locks a patient.
+- Locked LINE selection is shown once in the Header; hide redundant picker and success text. Preserve error messages. To change a LINE-selected person, return to LINE and select again.
+- Both forms use shared/person-picker.mjs and shared/person-picker.css with permission-filtered select options. Two-column cards, 14px radius, typography tokens and category palette. Show first three authorized members; if more exist, show dashed “＋ ดูสมาชิกทั้งหมด”. Expand to all authorized options; no invented real patients.
+- Manual selection stays editable via dashed “＋ เปลี่ยนบุคคล”; confirm before changing, start a fresh form, never transfer the old patient's draft or photos. Backend authorization and draft ownership remain mandatory.

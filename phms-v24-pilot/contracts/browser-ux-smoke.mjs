@@ -37,7 +37,7 @@ try {
   await page.route('https://static.line-scdn.net/liff/edge/2/sdk.js',route=>route.fulfill({
    status:200,contentType:'text/javascript',
    body:`window.liff={
-    init:async()=>{},isLoggedIn:()=>true,isInClient:()=>${scenario==='line-selected'?'true':'false'},
+    init:async()=>{},isLoggedIn:()=>true,isInClient:()=>true,
     getIDToken:()=> 'synthetic-identity-token',
     login:()=>{},logout:()=>{},sendMessages:async()=>{}
    }`
@@ -45,7 +45,7 @@ try {
   await page.route('**/functions/v1/phms-v24-appointment-read',async route=>{
    let data={};try{data=JSON.parse(route.request().postData()||'{}')}catch{}
    const body=data.action==='person_options'
-    ?{ok:true,people:[{id:member,name:'ยายปุ'}],activePersonId:scenario==='line-selected'?member:null}
+    ?{ok:true,people:[{id:member,name:'ยายปุ'}],activePersonId:member}
     :data.action==='provider_catalog'
       ?{ok:true,catalog:{
        organizations:[
@@ -661,11 +661,11 @@ try {
    await route.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify(body)});
   });
   await page.goto(base+'?view=medication&member='+member,{waitUntil:'load'});
-  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.49\.html/,{timeout:8000});
-  await page.waitForFunction(id=>document.getElementById('selectedMedicationPerson')?.textContent?.trim()==='ยายปุ'&&!document.getElementById('person'),member,{timeout:8000});
+  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.50\.html/,{timeout:8000});
+  await page.waitForFunction(()=>document.getElementById('headerPerson')?.textContent==='👤 เพิ่มยาให้: ยายปุ'&&document.getElementById('personArea')?.hidden===true&&!document.getElementById('person'),null,{timeout:8000});
   const med=await page.evaluate(()=>({
    version:document.querySelector('.version')?.textContent?.trim(),
-   personBanner:document.getElementById('selectedMedicationPerson')?.textContent?.trim(),
+   personBanner:document.getElementById('headerPerson')?.textContent?.trim(),
    personPicker:!!document.getElementById('person'),
    lineHint:document.getElementById('lineHint')?.textContent||'',
    href:location.href,
@@ -673,8 +673,8 @@ try {
    font:document.documentElement.style.fontFamily||getComputedStyle(document.documentElement).fontFamily
   }));
   assert.equal(errors.length,0,'Medication LIFF gateway must boot without browser errors');
-  assert.equal(med.version,'v2.4.49','Medication UI must load released version');
-  assert.equal(med.personBanner,'ยายปุ','LINE-selected patient must be displayed in locked banner');
+  assert.equal(med.version,'v2.4.50','Medication UI must load released version');
+  assert.equal(med.personBanner,'👤 เพิ่มยาให้: ยายปุ','LINE-selected patient must appear only in header');
   assert.equal(await page.locator('#headerPerson').textContent(),'👤 เพิ่มยาให้: ยายปุ','Medication header must follow shared selected-person wording');
   const medCorner=await page.locator('#edit').evaluate(el=>({radius:getComputedStyle(el).borderTopLeftRadius,otherRadius:getComputedStyle(el).borderTopRightRadius,stripe:getComputedStyle(el).borderTopWidth,pseudo:getComputedStyle(el,'::before').content}));
   assert.equal(medCorner.radius,'17px');assert.equal(medCorner.otherRadius,'17px');
@@ -685,6 +685,28 @@ try {
   assert.match(med.href,/member=11111111-1111-4111-8111-111111111111/);
   assert.ok(med.bridge&&med.bridge.includes('synthetic-medication-token'),'Gateway token must stay in same-origin sessionStorage');
   assert.ok(!med.href.includes('synthetic-medication-token'),'Identity token must never be placed in URL');
+  // An authenticated generic entry must NOT infer a patient from activePersonId.
+  await page.unroute('**/functions/v1/phms-v24-medication-read');
+  const many=Array.from({length:5},(_,i)=>({id:'11111111-1111-4111-8111-11111111111'+(i+1),name:'สมาชิก '+(i+1)}));
+  await page.route('**/functions/v1/phms-v24-medication-read',route=>route.fulfill({
+   status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},
+   body:JSON.stringify({ok:true,people:many,activePersonId:member})
+  }));
+  await page.goto(base+'?view=medication',{waitUntil:'load'});
+  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.50\.html/,{timeout:8000});
+  await page.locator('#medPersonCards .phms-person-more').waitFor({state:'visible'});
+  assert.equal(await page.locator('#person').inputValue(),'');
+  assert.equal(await page.locator('#headerPerson').textContent(),'ยังไม่ได้เลือกบุคคล');
+  assert.equal(await page.locator('#medPersonCards .phms-person-member').count(),3);
+  const more=page.locator('#medPersonCards .phms-person-more');
+  assert.equal(await more.evaluate(el=>getComputedStyle(el).borderTopStyle),'dashed');
+  await more.click();
+  assert.equal(await page.locator('#medPersonCards .phms-person-member').count(),5);
+  await page.locator('#medPersonCards .phms-person-member').last().click();
+  assert.equal(await page.locator('#person').inputValue(),many[4].id);
+  assert.equal(await page.locator('#headerPerson').textContent(),'👤 เพิ่มยาให้: สมาชิก 5');
+  assert.equal(await page.locator('#personArea').isVisible(),true);
+  console.log('BROWSER_MEDICATION_EXPLICIT_PERSON_PICKER_PASS');
   // A failed authenticated handoff must not fall through to sample patients.
   await page.unroute('**/functions/v1/phms-v24-medication-read');
   await page.route('**/functions/v1/phms-v24-medication-read',route=>route.fulfill({
@@ -692,7 +714,7 @@ try {
    body:JSON.stringify({ok:false,error:'unauthenticated'})
   }));
   await page.goto(base+'?view=medication&member='+member,{waitUntil:'load'});
-  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.49\.html/,{timeout:8000});
+  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.50\.html/,{timeout:8000});
   await page.waitForFunction(()=>document.getElementById('connectLine')?.hidden===false,{timeout:8000});
   assert.equal(await page.locator('#person').count(),0,'Production failure cannot show sample patient picker');
   assert.equal(await page.locator('#saveDraft').isDisabled(),true,'Production failure must disable draft save');

@@ -83,19 +83,15 @@ test('all three appointment browser modules parse as JavaScript',()=>{
  }
 });
 
-test('LINE context restores the authorized selected person without asking twice',()=>{
- assert.ok(script.includes("activePersonId:allowed.some(x=>x.id===data.activePersonId)?data.activePersonId:''"));
- assert.ok(script.includes("window.liff?.isInClient?.()&&people.activePersonId&&people.people.some(x=>x.id===people.activePersonId)"));
- assert.ok(script.includes("memberId=people.activePersonId;"));
- assert.ok(script.includes("authorizedPersonFromLine=true;"));
- assert.ok(script.includes("select.dataset.phmsLinePerson=authorizedPersonFromLine?'1':'0'"));
- assert.ok(script.includes("authorizedPersonFromLine&&selected===memberId"));
- assert.ok(page.includes("select.dataset.phmsLinePerson==='1')||window.liff?.isInClient?.()===true"));
+test('LINE login or active context never preselects a patient without an explicit authorized member',()=>{
+ assert.ok(script.includes("authorizedPersonFromLine=!!memberId&&memberId===requestedMember"));
+ assert.ok(!script.includes("memberId=people.activePersonId;"));
+ assert.ok(script.includes("if(memberId&&!people.people.some(x=>x.id===memberId))memberId=''"));
  assert.ok(script.includes("authorizedPersonFromLine=false;select.dataset.phmsLinePerson='0'"));
- assert.ok(script.includes("if(memberId&&!people.people.some(x=>x.id===memberId))memberId=''"),'Unauthorized URL must never preselect');
- assert.ok(page.includes('id="save" disabled'),'No write release during UAT');
+ assert.ok(script.includes("!!requested&&selected===requested&&authorizedPersonFromLine&&selected===memberId"));
+ assert.ok(page.includes('../shared/person-picker.mjs?v=1'));
+ assert.ok(page.includes('id="save" disabled'));
 });
-
 test('real person-header fallback execution hides repeated selection only when LINE person is already chosen',()=>{
  const inline=page.split('<script type="module">')[3]?.split('</script>')[0];
  assert.ok(inline?.includes('authorizedLineSelection'),'UI fallback missing');
@@ -120,10 +116,10 @@ test('real person-header fallback execution hides repeated selection only when L
  };
  const chosenLine=render({person:uuid,fromLine:true});
  assert.equal(chosenLine.header.textContent,'👤 เพิ่มนัดให้: ยายปุ');
- assert.equal(chosenLine.picker.hidden,true,'in-LINE preselected person must never see picker twice');
+ assert.equal(chosenLine.picker.hidden,false,'LINE client alone must not lock selection');
  const selectedByAuthorizedContext=render({person:uuid,fromLine:false,active:true});
- assert.equal(selectedByAuthorizedContext.picker.hidden,true);
- const chosenDeepLink=render({person:uuid,member:uuid});
+ assert.equal(selectedByAuthorizedContext.picker.hidden,false,'Context flag without explicit member cannot lock');
+ const chosenDeepLink=render({person:uuid,member:uuid,active:true});
  assert.equal(chosenDeepLink.picker.hidden,true);
  const direct=render({person:uuid});
  assert.equal(direct.picker.hidden,false,'Direct link must retain a person-change control');
