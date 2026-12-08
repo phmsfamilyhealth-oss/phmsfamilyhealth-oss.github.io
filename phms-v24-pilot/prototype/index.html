@@ -3593,8 +3593,46 @@ body:has(#appointmentDateCalendar[open]){overflow:hidden}
  #editor #appointmentFlow #hospitalQuickCards.adaptive-provider-cards{gap:6px!important}
  #editor #appointmentFlow #hospitalQuickCards > button.adaptive-provider-choice{padding:9px 5px!important}
 }
+@media(max-width:360px){:root{--phms-header-mode-font:14px}}
+/* PHMS v2.4.90.84 — medication v2.4.46 is the canonical header geometry.
+   Match page origin, typography, spacing, and mode control metrics. Only the
+   appointment theme palette and semantic header text remain category-specific. */
+body{margin:0}
+html body #editor.unified-appointment-editor .phms-appointment-header{
+ margin:0 -16px 14px!important;padding:15px 18px 17px!important;
+ border:0!important;border-radius:0!important;box-shadow:none!important;background:#fff8ec!important
+}
+@media(max-width:390px){
+ html body #editor.unified-appointment-editor .phms-appointment-header{margin-left:-12px!important;margin-right:-12px!important}
+}
+html body #editor .phms-appointment-header .phms-appointment-header-top{
+ display:grid!important;grid-template-columns:minmax(0,1fr) 82px!important;
+ align-items:center!important;gap:8px!important;width:100%!important;min-width:0!important;margin:0!important;padding:0!important
+}
+html body #editor .phms-appointment-header .phms-header-identity{
+ display:flex!important;flex-direction:column!important;justify-content:center!important;gap:7px!important;min-width:0!important
+}
+html body #editor .phms-appointment-header .phms-header-identity h1{
+ font-family:inherit!important;font-size:var(--phms-type-title)!important;line-height:1.35!important;
+ font-weight:750!important;margin:0!important;padding:0!important;color:#2b2426!important;
+ min-width:0!important;overflow-wrap:anywhere!important;white-space:normal!important
+}
+html body #editor .phms-appointment-header .phms-header-identity #appointmentHeaderPerson{
+ font-family:inherit!important;font-size:var(--phms-type-label)!important;line-height:1.4!important;
+ font-weight:700!important;margin:0!important;padding:0!important;min-width:0!important;
+ overflow-wrap:anywhere!important;white-space:normal!important;color:#49301a!important
+}
+@media(max-width:375px){
+ html body #editor .phms-appointment-header .phms-header-identity h1{font-size:clamp(20px,6.2vw,var(--phms-type-title))!important}
+}
+html body #editor .phms-appointment-header .phms-header-person-mode-row{
+ display:block!important;width:100%!important;margin:10px 0 0!important;padding:0!important
+}
+html body #editor .phms-appointment-header .phms-header-person-mode-row .appointment-mode-bar.phms-header-mode-switch{
+ display:block!important;width:100%!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important
+}
 </style></head><body><main>
-<header class="phms-appointment-header" aria-label="เพิ่มนัดหมายใหม่"><div class="phms-appointment-header-top"><div class="phms-header-identity"><h1>📅 เพิ่มนัดหมาย</h1><p id="appointmentHeaderPerson">ยังไม่ได้เลือกบุคคล</p></div><div class="phms-font-tools"><span id="phmsUiVersion" class="phms-ui-version">v2.4.90.83</span><button id="phmsFontToggle" type="button" aria-label="ปรับขนาดตัวอักษร" aria-pressed="true"><span class="font-symbol" aria-hidden="true">กก</span><span data-font-label>ตัวใหญ่</span></button></div></div></header><p class="notice phms-connection-status" id="connectionStatus" role="status" aria-live="polite">กำลังเปิด LINE…</p>
+<header class="phms-appointment-header" aria-label="เพิ่มนัดหมายใหม่"><div class="phms-appointment-header-top"><div class="phms-header-identity"><h1>📅 เพิ่มนัดหมาย</h1><p id="appointmentHeaderPerson">ยังไม่ได้เลือกบุคคล</p></div><div class="phms-font-tools"><span id="phmsUiVersion" class="phms-ui-version">v2.4.90.84</span><button id="phmsFontToggle" type="button" aria-label="ปรับขนาดตัวอักษร" aria-pressed="true"><span class="font-symbol" aria-hidden="true">กก</span><span data-font-label>ตัวใหญ่</span></button></div></div></header><p class="notice phms-connection-status" id="connectionStatus" role="status" aria-live="polite">กำลังเปิด LINE…</p>
 <section id="personPicker" class="box hidden"><h2></h2><label for="personSelect">👤 เพิ่มนัดให้ใคร <span class="required-star" aria-label="จำเป็นต้องเลือก">*</span></label><select id="personSelect"><option value="">เลือกบุคคล</option></select><p class="error" id="personStatus" role="status"></p></section>
 <section id="editor" class="box simple-ui"><h2>รายละเอียดการนัด</h2><p class="help" id="requiredLegend"><span class="required-star" aria-hidden="true">*</span> ช่องที่มีดอกจันจำเป็นต้องกรอก</p><p id="selectedPersonLabel" role="status">ยังไม่ได้เลือกบุคคล</p>
 <label for="detail">วิธีกรอกข้อมูล</label><select id="detail"><option value="simple">แบบง่าย</option><option value="full">แบบละเอียด</option></select>
@@ -6564,7 +6602,7 @@ for(const [value,label] of [['simple','✨ แบบง่าย'],['full','🛠
 const switchStyle=(el,props)=>{for(const [name,value] of Object.entries(props))el.style.setProperty(name,value,'important');};
 switchStyle(modeChoices,{'display':'grid','grid-template-columns':'repeat(2,minmax(0,1fr))','align-items':'stretch','gap':'0px','padding':'0px','margin':'0px','border':'0px','outline':'0px','box-shadow':'none','border-radius':'16px','overflow':'hidden','background':'#f4e9d9','width':'100%','max-width':'100%'});
 for(const button of modeButtons){
- switchStyle(button,{'display':'inline-flex','align-items':'center','justify-content':'center','width':'100%','min-width':'0px','height':'48px','min-height':'48px','max-height':'48px','padding':'0 8px','margin':'0px','border':'0px','outline':'0px','box-shadow':'none','border-radius':'0px','font-size':'15px','font-weight':'700','line-height':'1.25','white-space':'nowrap'});
+ switchStyle(button,{'display':'inline-flex','align-items':'center','justify-content':'center','width':'100%','min-width':'0px','height':'48px','min-height':'48px','max-height':'48px','padding':'0 8px','margin':'0px','border':'0px','outline':'0px','box-shadow':'none','border-radius':'0px','font-size':'var(--phms-header-mode-font,15px)','font-weight':'700','line-height':'normal','font-family':'inherit','white-space':'nowrap'});
 }
 modeBar.replaceChildren(modeChoices);modeBar.classList.add('phms-header-mode-switch');
 const personModeRow=document.createElement('div');personModeRow.className='phms-header-person-mode-row';

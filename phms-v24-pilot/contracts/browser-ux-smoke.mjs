@@ -171,6 +171,38 @@ try {
   }
   assert.equal((await fontSnapshot()).pressed,initialFont.pressed,'Restore initial font size');
   console.log('BROWSER_APPOINTMENT_FONT_PILL_PASS');
+  // Compare actual header metrics against the canonical medication form.
+  if(scenario==='line-selected'){
+   const medPage=await context.newPage();
+   await medPage.route('https://static.line-scdn.net/liff/edge/2/sdk.js',route=>route.fulfill({
+    status:200,contentType:'text/javascript',body:'window.liff={init:async()=>{},isLoggedIn:()=>false,getIDToken:()=>null}'
+   }));
+   await medPage.goto(base.replace('/prototype/index.html','/medication/index.html'),{waitUntil:'load'});
+   const headerMetrics=async (p,med)=>p.evaluate(isMed=>{
+    const h=document.querySelector(isMed?'.phms-medication-header':'.phms-appointment-header');
+    const box=h.closest(isMed?'#edit':'#editor'),top=h.querySelector(isMed?'.header-top':'.phms-appointment-header-top');
+    const title=h.querySelector('h1'),person=h.querySelector(isMed?'#headerPerson':'#appointmentHeaderPerson');
+    const mode=h.querySelector(isMed?'.seg':'.phms-mode-segmented'),button=mode.querySelector('button');
+    const props=(el,keys)=>Object.fromEntries(keys.map(k=>[k,getComputedStyle(el)[k]]));
+    return {pageTop:Math.round(box.getBoundingClientRect().top),padding:props(h,['paddingTop','paddingRight','paddingBottom','paddingLeft','marginBottom']),
+     top:props(top,['gap','alignItems']),title:props(title,['fontSize','fontWeight','fontFamily','lineHeight']),
+     person:props(person,['fontSize','fontWeight','fontFamily','lineHeight']),
+     mode:props(button,['height','fontSize','fontWeight','fontFamily','lineHeight']),
+     metadata:props(h.querySelector('.phms-font-tools'),['width','gridTemplateRows']),
+     modeGap:Math.round(mode.getBoundingClientRect().top-top.getBoundingClientRect().bottom)};
+   },med);
+   for(const width of [390,360,680]){
+    await page.setViewportSize({width,height:844});await medPage.setViewportSize({width,height:844});
+    for(const size of ['large','normal']){
+     for(const p of [page,medPage])await p.evaluate(s=>{localStorage.setItem('phms.ui.typography.v2',s);window.dispatchEvent(new Event('pageshow'))},size);
+     assert.deepEqual(await headerMetrics(page,false),await headerMetrics(medPage,true),'Appointment header must match medication metrics at '+width+'px '+size);
+    }
+   }
+   await page.setViewportSize({width:390,height:844});
+   await page.evaluate(()=>{localStorage.setItem('phms.ui.typography.v2','large');window.dispatchEvent(new Event('pageshow'))});
+   await medPage.close();
+   console.log('BROWSER_SHARED_HEADER_PARITY_PASS');
+  }
   // Default preparation items belong to every NEW appointment, not to the UI
   // render cycle. Verify edit/delete survive mode/scenario switches.
   const checklistValues=()=>page.locator('#prepItems .checklist-row textarea[aria-label^="แก้ไขรายการ"]').evaluateAll(rows=>rows.map(x=>x.value));
