@@ -12,7 +12,7 @@ const server=createServer(async (req,res)=>{
   const full=resolve(root,'.'+pathname);
   if(!full.startsWith(root+sep))throw Error('invalid_path');
   const data=await readFile(full);
-  res.writeHead(200,{'Content-Type':full.endsWith('.html')?'text/html; charset=utf-8':'text/javascript; charset=utf-8'});
+  res.writeHead(200,{'Content-Type':full.endsWith('.html')?'text/html; charset=utf-8':full.endsWith('.css')?'text/css; charset=utf-8':'text/javascript; charset=utf-8'});
   res.end(data);
  }catch{res.writeHead(404);res.end('not_found');}
 });

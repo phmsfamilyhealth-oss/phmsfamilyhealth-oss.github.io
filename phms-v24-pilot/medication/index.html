@@ -16,7 +16,7 @@ main{max-width:680px;padding:18px 14px 52px}
 .seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;padding:0;gap:0;border:0;border-radius:14px;overflow:hidden;box-shadow:none;background:#f5e2e6}
 .seg button{border:0;border-radius:0;box-shadow:none;min-height:48px;height:48px;font-size:15px;padding:0 8px;white-space:nowrap}
 .seg button[aria-pressed=true]{background:#963f50;color:white}
-.demo-note,.requiredLegend{font-size:.84rem;line-height:1.5;color:#78646a;margin:4px 0 9px}
+.demo-note{font-size:.84rem;line-height:1.5;color:#78646a;margin:4px 0 9px}
 .section.main-section{border:0;padding:0;background:transparent;margin:14px 0 18px}
 .main-section>h3,.additional-title,.review-title{background:var(--med-heading);border:0;border-radius:12px;padding:11px 13px;margin:7px 0 10px;font-size:1.05rem;font-weight:750;color:#292529;line-height:1.5}
 .section-content{min-width:0;padding:0 1px}
@@ -67,7 +67,7 @@ details.section .inside{padding:0 0 12px}
 #headerPerson{font-size:clamp(20px,5.15vw,22px);font-weight:750;margin:12px 0;line-height:1.5}
 .seg{border-radius:14px;overflow:hidden;gap:0}
 .seg button{height:48px;min-height:48px;border:0;border-radius:0;box-shadow:none}
-.requiredLegend{font-size:1rem;font-weight:700;color:#ae3028;margin:12px 0 14px}
+
 #draftOpenArea{margin:13px 0 24px;padding:13px 14px;border:1px solid #d8b0ba;border-radius:14px;background:#fff9fa}
 #draftOpenArea>strong{display:block;font-size:1.05rem;line-height:1.5;color:#522e38}
 #draftOpenArea .muted{font-size:.95rem;line-height:1.5;margin:7px 0 12px}
@@ -401,10 +401,10 @@ html body #edit #fields .med-date-empty{color:#78646a}
 #periodCalendar .period-calendar-footer button{padding:6px 9px}
 #periodCalendar .period-calendar-footer button:disabled{background:#f2f1f1;color:#a19a9c;border-color:transparent;opacity:1}
 #periodCalendarTitle:focus{outline:none}
-.production-save-success{display:flex;flex-direction:column;gap:5px;margin:0 0 14px;padding:14px;border:1.5px solid #b97b8a;border-radius:14px;background:#f5e9ed;color:#742b3b;text-align:center}.production-save-success strong{font-size:var(--phms-type-label);line-height:1.45}.production-save-success span{font-size:var(--phms-type-help);line-height:1.5}</style></head><body><main>
+.production-save-success{display:flex;flex-direction:column;gap:5px;margin:0 0 14px;padding:14px;border:1.5px solid #b97b8a;border-radius:14px;background:#f5e9ed;color:#742b3b;text-align:center}.production-save-success strong{font-size:var(--phms-type-label);line-height:1.45}.production-save-success span{font-size:var(--phms-type-help);line-height:1.5}</style><link rel="stylesheet" href="../shared/form-required-legend.css?v=1"></head><body><main>
 <div class="panel top" id="edit">
-<header class="phms-medication-header"><div class="header-top"><div class="phms-header-identity"><h1>💊 เพิ่มข้อมูลยา</h1><p id="headerPerson">ยังไม่ได้เลือกบุคคล</p></div><div class="phms-font-tools"><span class="version">v2.4.48</span><button id="phmsFontToggle" type="button" aria-label="ปรับขนาดตัวอักษร" aria-pressed="true"><span class="font-symbol" aria-hidden="true">กก</span><span data-font-label>ตัวใหญ่</span></button></div></div><div class="seg" id="mode"><button type="button" data-mode="simple" aria-pressed="true">✨ แบบง่าย</button><button type="button" data-mode="detail" aria-pressed="false">🛠️ แบบละเอียด</button></div></header>
-<p class="requiredLegend">* จำเป็นต้องกรอก</p>
+<header class="phms-medication-header"><div class="header-top"><div class="phms-header-identity"><h1>💊 เพิ่มข้อมูลยา</h1><p id="headerPerson">ยังไม่ได้เลือกบุคคล</p></div><div class="phms-font-tools"><span class="version">v2.4.49</span><button id="phmsFontToggle" type="button" aria-label="ปรับขนาดตัวอักษร" aria-pressed="true"><span class="font-symbol" aria-hidden="true">กก</span><span data-font-label>ตัวใหญ่</span></button></div></div><div class="seg" id="mode"><button type="button" data-mode="simple" aria-pressed="true">✨ แบบง่าย</button><button type="button" data-mode="detail" aria-pressed="false">🛠️ แบบละเอียด</button></div></header>
+<p id="requiredLegend" class="phms-required-legend"><span class="phms-required-mark" aria-hidden="true">*</span> <span>จำเป็นต้องกรอก</span></p>
 <div id="personArea"></div><p id="lineHint" class="muted" role="status" aria-live="polite">กำลังตรวจการเชื่อมต่อ LINE และฐานข้อมูล…</p><button id="connectLine" class="secondary line-connect" type="button" hidden>เชื่อมข้อมูลจาก LINE</button><div id="draftOpenArea" hidden><div id="draftStart"><strong>📂 ร่างข้อมูลยา</strong><p class="muted">เคยกรอกค้างไว้? เปิดร่างเพื่อกรอกต่อได้</p><button class="full" id="openDraft">📂 เปิดร่างเพื่อกรอกต่อ</button></div><div id="draftResume" hidden><div class="draft-resume-title"><strong>📂 กำลังกรอกต่อจากร่าง</strong><button type="button" class="draft-link" id="switchDraft">เลือกร่างอื่น</button></div><p id="draftResumeName"></p><p id="draftResumeTime" class="muted"></p><p class="muted">ข้อมูลเดิมถูกนำกลับมาแล้ว</p></div><div id="draftChoiceList" hidden></div><p id="draftFeedback" role="status" aria-live="polite" hidden></p></div>
 <div id="fields"></div><div id="errors" role="alert" class="error"></div><p class="muted" id="saveHint">เปิดผ่าน LINE เพื่อบันทึกร่าง รูป และข้อมูลยาจริง · ระบบตรวจสิทธิ์ก่อนบันทึก</p><button class="secondary full" id="saveDraft">บันทึกร่าง</button><button class="full" id="reviewBtn">ตรวจทานข้อมูลยา</button>
 </div>
@@ -453,7 +453,7 @@ function reconnectMedicationLine(){
  const url=new URL('https://liff.line.me/2011619364-D0xazyre');url.searchParams.set('view','medication');
  const requested=medicationEntryParams.get('member');
  if(requested&&/^[0-9a-f-]{36}$/i.test(requested))url.searchParams.set('member',requested);
- url.searchParams.set('v','2.4.48');location.assign(url.href);
+ url.searchParams.set('v','2.4.49');location.assign(url.href);
 }
 function showMedicationConnectionFailure(message){
  $('lineHint').textContent=message+(productionEntry?' · ยังไม่เปิดให้บันทึกจริง':' · โหมดตัวอย่างเท่านั้น ไม่บันทึกลงฐานข้อมูล');

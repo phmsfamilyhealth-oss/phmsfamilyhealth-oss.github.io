@@ -1,5 +1,5 @@
 # PHMS Shared Header UI Standard
-Reference: medication v2.4.48 / appointment v2.4.90.85.
+Reference: medication v2.4.49 / appointment v2.4.90.86.
 - Selected member: `👤 เพิ่ม[ประเภทข้อมูล]ให้: [ชื่อบุคคล]`, derived from the selected authorized member (not URL display text). Medication: `👤 เพิ่มยาให้: …`; appointment: `👤 เพิ่มนัดให้: …`.
 - No selection: `ยังไม่ได้เลือกบุคคล`.
 - Preserve this wording on LINE entry and direct member selection.
@@ -14,3 +14,8 @@ Reference: medication v2.4.48 / appointment v2.4.90.85.
 - Bind account preference only after the read API accepts LINE identity; decoded claims are for display preference namespacing only, never authorization. Invalid identity scope falls back to non-persistent defaults. Guest preview uses its own form-local guest key.
 - Default large; remember the last selection in each scope; no cross-device sync and no migration from the previous shared key.
 - Only matching storage keys may trigger updates. Form changes never affect another form. No clinical database writes.
+
+## Shared Required Field Legend (v1)
+- All new PHMS forms import `shared/form-required-legend.css` and use the common `phms-required-legend` markup: `* จำเป็นต้องกรอก`.
+- Large 18px; normal 16px; weight 700; line height 1.5; color #B42318; bottom margin 12px; no padding or decorative background. Star and label share identical typography.
+- Follow each form's independent typography preference; never change field required attributes or validation. Do not override this component with category-local CSS.

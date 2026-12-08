@@ -275,9 +275,16 @@ test('draft packager allows 15 minutes without changing 30-minute default',async
 
 
 test('required label is explicitly readable red without changing field validation',()=>{
- assert.match(page, /#editor #requiredLegend \.phms-required-mark\{color:#b42318!important/);
- assert.match(page, /#editor #requiredLegend strong\{color:#b42318!important;font-weight:750/);
- assert.match(script, /requiredLegend'\)\.innerHTML='<strong class="phms-required-mark">\*<\/strong> <strong>จำเป็นต้องกรอก<\/strong>'/);
+ const requiredCss=readFileSync(new URL('../shared/form-required-legend.css',import.meta.url),'utf8');
+ const medication=readFileSync(new URL('../medication/index.html',import.meta.url),'utf8');
+ for(const form of [page,medication]){
+  assert.ok(form.includes('<p id="requiredLegend" class="phms-required-legend"><span class="phms-required-mark" aria-hidden="true">*</span> <span>จำเป็นต้องกรอก</span></p>'));
+  assert.ok(form.includes('<link rel="stylesheet" href="../shared/form-required-legend.css?v=1">'));
+ }
+ assert.ok(requiredCss.includes('--phms-type-required-legend:18px'));
+ assert.ok(requiredCss.includes('--phms-type-required-legend:16px'));
+ assert.ok(requiredCss.includes('--phms-required-legend-color:#b42318'));
+ assert.ok(!script.includes("requiredLegend').innerHTML="));
  assert.match(page, /<p class="notice phms-connection-status" id="connectionStatus" role="status" aria-live="polite">/);
 });
 test('LINE boot shows genuine phases and bounded authorization-loading recovery',()=>{

@@ -1,0 +1,28 @@
+/* PHMS shared required-field legend v1 — both forms import this file.
+ * Required-field messaging is category-independent and follows local font preference. */
+:root{
+ --phms-type-required-legend:18px;
+ --phms-required-legend-color:#b42318;
+}
+:root[data-phms-type="normal"]{--phms-type-required-legend:16px}
+#editor #requiredLegend.phms-required-legend,
+#edit #requiredLegend.phms-required-legend,
+.phms-required-legend{
+ font-family:inherit!important;
+ font-size:var(--phms-type-required-legend,18px)!important;
+ font-weight:700!important;
+ line-height:1.5!important;
+ letter-spacing:normal!important;
+ color:var(--phms-required-legend-color,#b42318)!important;
+ margin:0 0 12px!important;
+ padding:0!important;
+ background:transparent!important;
+ border:0!important;
+ text-align:left!important;
+}
+#editor #requiredLegend.phms-required-legend > span,
+#edit #requiredLegend.phms-required-legend > span,
+.phms-required-legend > span{
+ font:inherit!important;
+ color:inherit!important;
+}

@@ -8,7 +8,7 @@ import { chromium } from 'playwright';
 // ES modules BOOT, not merely that GitHub Pages returns an HTML document.
 // No real LINE account, medical record, Supabase write, or API key is used.
 const root = process.cwd();
-const mime = p => p.endsWith('.html') ? 'text/html; charset=utf-8' : p.endsWith('.mjs') ? 'text/javascript; charset=utf-8' : 'text/plain; charset=utf-8';
+const mime = p => p.endsWith('.html') ? 'text/html; charset=utf-8' : p.endsWith('.mjs') ? 'text/javascript; charset=utf-8' : p.endsWith('.css') ? 'text/css; charset=utf-8' : 'text/plain; charset=utf-8';
 const server = createServer(async (req,res) => {
   try {
     const pathname = decodeURIComponent(new URL(req.url, 'http://127.0.0.1').pathname);
@@ -196,6 +196,17 @@ try {
     for(const size of ['large','normal']){
      for(const p of [page,medPage]){if(await p.locator('html').getAttribute('data-phms-type')!==size)await p.locator('#phmsFontToggle').click();}
      assert.deepEqual(await headerMetrics(page,false),await headerMetrics(medPage,true),'Appointment header must match medication metrics at '+width+'px '+size);
+     const legend=async p=>p.locator('#requiredLegend').evaluate(el=>{
+      const c=getComputedStyle(el),star=getComputedStyle(el.firstElementChild),word=getComputedStyle(el.lastElementChild);
+      return {text:el.textContent.trim(),font:c.fontSize,weight:c.fontWeight,color:c.color,line:c.lineHeight,margin:c.marginBottom,
+       starSize:star.fontSize,starWeight:star.fontWeight,wordSize:word.fontSize,wordWeight:word.fontWeight};
+     });
+     const actual=await legend(page);
+     assert.deepEqual(actual,await legend(medPage),'Required legend must match across forms');
+     const expected=size==='large'?'18px':'16px';
+     assert.equal(actual.font,expected);assert.equal(actual.starSize,expected);assert.equal(actual.wordSize,expected);
+     assert.equal(actual.weight,'700');assert.equal(actual.color,'rgb(180, 35, 24)');assert.equal(actual.margin,'12px');
+
     }
    }
    await page.setViewportSize({width:390,height:844});
@@ -650,7 +661,7 @@ try {
    await route.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify(body)});
   });
   await page.goto(base+'?view=medication&member='+member,{waitUntil:'load'});
-  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.48\.html/,{timeout:8000});
+  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.49\.html/,{timeout:8000});
   await page.waitForFunction(id=>document.getElementById('selectedMedicationPerson')?.textContent?.trim()==='ยายปุ'&&!document.getElementById('person'),member,{timeout:8000});
   const med=await page.evaluate(()=>({
    version:document.querySelector('.version')?.textContent?.trim(),
@@ -662,7 +673,7 @@ try {
    font:document.documentElement.style.fontFamily||getComputedStyle(document.documentElement).fontFamily
   }));
   assert.equal(errors.length,0,'Medication LIFF gateway must boot without browser errors');
-  assert.equal(med.version,'v2.4.48','Medication UI must load released version');
+  assert.equal(med.version,'v2.4.49','Medication UI must load released version');
   assert.equal(med.personBanner,'ยายปุ','LINE-selected patient must be displayed in locked banner');
   assert.equal(await page.locator('#headerPerson').textContent(),'👤 เพิ่มยาให้: ยายปุ','Medication header must follow shared selected-person wording');
   const medCorner=await page.locator('#edit').evaluate(el=>({radius:getComputedStyle(el).borderTopLeftRadius,otherRadius:getComputedStyle(el).borderTopRightRadius,stripe:getComputedStyle(el).borderTopWidth,pseudo:getComputedStyle(el,'::before').content}));
@@ -681,7 +692,7 @@ try {
    body:JSON.stringify({ok:false,error:'unauthenticated'})
   }));
   await page.goto(base+'?view=medication&member='+member,{waitUntil:'load'});
-  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.48\.html/,{timeout:8000});
+  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.49\.html/,{timeout:8000});
   await page.waitForFunction(()=>document.getElementById('connectLine')?.hidden===false,{timeout:8000});
   assert.equal(await page.locator('#person').count(),0,'Production failure cannot show sample patient picker');
   assert.equal(await page.locator('#saveDraft').isDisabled(),true,'Production failure must disable draft save');
