@@ -149,6 +149,28 @@ try {
    // The fresh direct entry still requires choosing a person.
    assert.equal(state.pickerVisible,true);
   }
+  // The font toggle is a compact visual pill inside a 44px hit target, not a choice card.
+  const fontToggle=page.locator('#phmsFontToggle');
+  const fontSnapshot=()=>fontToggle.evaluate(el=>{
+   const style=getComputedStyle(el),pill=getComputedStyle(el,'::before'),rect=el.getBoundingClientRect();
+   return {pressed:el.getAttribute('aria-pressed'),height:rect.height,width:rect.width,
+    bg:style.backgroundColor,border:style.borderTopWidth,pillBg:pill.backgroundColor,
+    top:parseFloat(pill.top),bottom:parseFloat(pill.bottom),
+    versionWidth:document.getElementById('phmsUiVersion').getBoundingClientRect().width};
+  });
+  const initialFont=await fontSnapshot();
+  for(let i=0;i<2;i++){
+   const current=await fontSnapshot();
+   assert.equal(current.bg,'rgba(0, 0, 0, 0)','Font toggle must not have an outer painted background');
+   assert.equal(current.border,'0px','Font toggle must not have a second outer border');
+   assert.ok(current.height>=44,'Font toggle must retain its touch target');
+   assert.ok(Math.abs(current.width-current.versionWidth)<1,'Font pill and version must align');
+   assert.ok(current.top>0&&current.bottom>0,'Visible pill must be smaller than touch target');
+   assert.equal(current.pillBg,current.pressed==='true'?'rgb(118, 83, 47)':'rgb(255, 250, 243)');
+   await fontToggle.click();
+  }
+  assert.equal((await fontSnapshot()).pressed,initialFont.pressed,'Restore initial font size');
+  console.log('BROWSER_APPOINTMENT_FONT_PILL_PASS');
   // Default preparation items belong to every NEW appointment, not to the UI
   // render cycle. Verify edit/delete survive mode/scenario switches.
   const checklistValues=()=>page.locator('#prepItems .checklist-row textarea[aria-label^="แก้ไขรายการ"]').evaluateAll(rows=>rows.map(x=>x.value));
