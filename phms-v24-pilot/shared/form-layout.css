@@ -105,3 +105,9 @@ html body main #editor#editor.unified-appointment-editor #personPicker.embedded-
 html body main #edit#edit.panel #personArea .phms-person-heading{margin-top:0!important}
 html body main #editor#editor.unified-appointment-editor > .phms-appointment-header .phms-header-identity h1,
 html body main #edit#edit.panel > .phms-medication-header .phms-header-identity h1{font-size:var(--phms-type-title)!important;line-height:1.35!important}
+
+/* v1.2: clear the appointment picker's legacy 3px extra spacing (15px vs 12px). */
+html body main #editor#editor.unified-appointment-editor #personPicker.embedded-person-picker .phms-person-grid,
+html body main #edit#edit.panel #personArea .phms-person-grid{margin-top:0!important;margin-bottom:0!important}
+html body main #editor#editor.unified-appointment-editor #personPicker.embedded-person-picker > label[for="personSelect"],
+html body main #edit#edit.panel #personArea .phms-person-heading{margin-bottom:var(--phms-heading-gap)!important}
