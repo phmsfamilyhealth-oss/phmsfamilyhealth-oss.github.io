@@ -431,3 +431,19 @@ test('phone delete and family save fit mobile and never hide the permission-gate
  assert.ok(!script.includes("$('familyContactSaveBox').classList.add('hidden')"),'Reset cannot make the save action disappear');
  assert.ok(script.includes("button.disabled=familyContactSaving||!ready||!familyContactCanWrite"),'Client gate must stay denied by default');
 });
+
+
+test('person picker visual identity uses the central persons:view permission without widening person writes',()=>{
+ const medAuthority=readFileSync(new URL('../medication/production-read/contracts/phms-private-authority.mjs',import.meta.url),'utf8');
+ const appointmentAuthority=readFileSync(new URL('../appointment/production-read/contracts/phms-private-authority.mjs',import.meta.url),'utf8');
+ const medPicker=readFileSync(new URL('../medication/production-read/contracts/authorized-person-picker.mjs',import.meta.url),'utf8');
+ const appointmentPicker=readFileSync(new URL('../appointment/production-read/contracts/authorized-person-picker.mjs',import.meta.url),'utf8');
+ for(const authority of [medAuthority,appointmentAuthority]){
+  assert.ok(authority.includes("resource==='persons'&&action==='view'"),'visual identity must be authorized through persons:view');
+  assert.ok(!authority.includes("resource==='persons'&&['view','create','update','delete']"),'do not widen person write permissions');
+ }
+ for(const picker of [medPicker,appointmentPicker]){
+  assert.ok(picker.includes("centralCanAccess(actor.userId,row.id,'persons','view')"));
+  assert.ok(picker.includes("supabase.from('person_ui_preferences').select('card_color')"));
+ }
+});
