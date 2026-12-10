@@ -20,7 +20,7 @@
   const version=get('v');
   const category=explicit==='medication'||explicit==='appointment'?explicit:
    /^2\.4\.90(?:\.|$)/.test(version)?'appointment':
-   /^2\.4\.(?:44|45|55|56|57|58|59|60|61|62|63|64|65|66|67)$/.test(version)?'medication':
+   /^2\.4\.(?:44|45|5[5-9]|6[0-9]|7[0-2])$/.test(version)?'medication':
    get('preview')==='1'?'appointment':'unknown';
   return {view:category==='unknown'?'':category,member:get('member'),version,callback:layers.some(q=>q.has('code')||q.has('liff.state')||q.has('liffRedirectUri')||q.has('state'))};
  }
@@ -3716,10 +3716,10 @@ html[data-phms-entry="medication"] #connectionStatus[data-state="loading"]{--phm
 <p class="notice phms-connection-status" id="connectionStatus" role="status" aria-live="polite" data-state="loading" data-theme="appointment">⏳ กำลังเปิด LINE… (ขั้นที่ 1/3)</p><script>document.getElementById('connectionStatus').dataset.theme=document.documentElement.dataset.phmsEntry;</script>
 <section id="neutralStartup" aria-label="กำลังเปิดฟอร์ม"><h1>อิ่มอุ่น · PHMS</h1><p>กำลังตรวจสอบประเภทฟอร์ม</p></section>
 <section id="medicationStartup" aria-label="เพิ่มข้อมูลยา">
- <header class="startup-header"><div class="startup-top"><div class="phms-header-identity"><h1>💊 เพิ่มข้อมูลยา</h1><p class="startup-person" data-phms-person-state="pending">กำลังเตรียมข้อมูล…</p></div><div class="startup-tools" aria-hidden="true"><span class="startup-version">v2.4.71</span><button id="startupFontToggle" type="button" class="startup-font" aria-pressed="true" tabindex="-1" inert><span class="font-symbol">กก</span><span data-font-label>ตัวใหญ่</span></button></div></div><div class="startup-mode" aria-hidden="true"><span>✨ แบบง่าย</span><span>🛠️ แบบละเอียด</span></div></header><script>(function(){const root=document.documentElement;const normal=root.dataset.phmsType==='normal';const category=root.dataset.phmsEntry;const button=document.getElementById(category==='medication'&&document.getElementById('startupFontToggle')?'startupFontToggle':'phmsFontToggle');if(button){button.setAttribute('aria-pressed',String(!normal));button.querySelector('[data-font-label]').textContent=normal?'ปกติ':'ตัวใหญ่'}})();</script>
+ <header class="startup-header"><div class="startup-top"><div class="phms-header-identity"><h1>💊 เพิ่มข้อมูลยา</h1><p class="startup-person" data-phms-person-state="pending">กำลังเตรียมข้อมูล…</p></div><div class="startup-tools" aria-hidden="true"><span class="startup-version">v2.4.72</span><button id="startupFontToggle" type="button" class="startup-font" aria-pressed="true" tabindex="-1" inert><span class="font-symbol">กก</span><span data-font-label>ตัวใหญ่</span></button></div></div><div class="startup-mode" aria-hidden="true"><span>✨ แบบง่าย</span><span>🛠️ แบบละเอียด</span></div></header><script>(function(){const root=document.documentElement;const normal=root.dataset.phmsType==='normal';const category=root.dataset.phmsEntry;const button=document.getElementById(category==='medication'&&document.getElementById('startupFontToggle')?'startupFontToggle':'phmsFontToggle');if(button){button.setAttribute('aria-pressed',String(!normal));button.querySelector('[data-font-label]').textContent=normal?'ปกติ':'ตัวใหญ่'}})();</script>
 </section>
 <section id="personPicker" class="box hidden"><h2></h2><label for="personSelect">👤 เพิ่มนัดให้ใคร <span class="required-star" aria-label="จำเป็นต้องเลือก">*</span></label><select id="personSelect"><option value="">เลือกบุคคล</option></select><p class="error" id="personStatus" role="status"></p></section>
-<section id="editor" class="box simple-ui unified-appointment-editor"><header class="phms-appointment-header" aria-label="เพิ่มนัดหมายใหม่"><div class="phms-appointment-header-top"><div class="phms-header-identity"><h1>📅 เพิ่มนัดหมาย</h1><p id="appointmentHeaderPerson" data-phms-person-state="pending">กำลังเตรียมข้อมูล…</p></div><div class="phms-font-tools"><span id="phmsUiVersion" class="phms-ui-version">v2.4.90.109</span><button id="phmsFontToggle" type="button" aria-label="ปรับขนาดตัวอักษร" aria-pressed="true"><span class="font-symbol" aria-hidden="true">กก</span><span data-font-label>ตัวใหญ่</span></button></div></div><div class="phms-header-person-mode-row"><div class="appointment-mode-bar phms-header-mode-switch"><div class="mode-choices phms-mode-segmented" role="group" aria-label="วิธีกรอกข้อมูล"><button type="button" class="phms-mode-segment is-active" data-mode="simple" aria-pressed="true">✨ แบบง่าย</button><button type="button" class="phms-mode-segment" data-mode="full" aria-pressed="false">🛠️ แบบละเอียด</button></div></div></div></header><script>(function(){const root=document.documentElement;const normal=root.dataset.phmsType==='normal';const category=root.dataset.phmsEntry;const button=document.getElementById(category==='medication'&&document.getElementById('startupFontToggle')?'startupFontToggle':'phmsFontToggle');if(button){button.setAttribute('aria-pressed',String(!normal));button.querySelector('[data-font-label]').textContent=normal?'ปกติ':'ตัวใหญ่'}})();</script><h2>รายละเอียดการนัด</h2><p id="requiredLegend" class="phms-required-legend"><span class="phms-required-mark" aria-hidden="true">*</span> <span>จำเป็นต้องกรอก</span></p><p id="selectedPersonLabel" role="status">กรุณาเลือกบุคคล</p>
+<section id="editor" class="box simple-ui unified-appointment-editor"><header class="phms-appointment-header" aria-label="เพิ่มนัดหมายใหม่"><div class="phms-appointment-header-top"><div class="phms-header-identity"><h1>📅 เพิ่มนัดหมาย</h1><p id="appointmentHeaderPerson" data-phms-person-state="pending">กำลังเตรียมข้อมูล…</p></div><div class="phms-font-tools"><span id="phmsUiVersion" class="phms-ui-version">v2.4.90.110</span><button id="phmsFontToggle" type="button" aria-label="ปรับขนาดตัวอักษร" aria-pressed="true"><span class="font-symbol" aria-hidden="true">กก</span><span data-font-label>ตัวใหญ่</span></button></div></div><div class="phms-header-person-mode-row"><div class="appointment-mode-bar phms-header-mode-switch"><div class="mode-choices phms-mode-segmented" role="group" aria-label="วิธีกรอกข้อมูล"><button type="button" class="phms-mode-segment is-active" data-mode="simple" aria-pressed="true">✨ แบบง่าย</button><button type="button" class="phms-mode-segment" data-mode="full" aria-pressed="false">🛠️ แบบละเอียด</button></div></div></div></header><script>(function(){const root=document.documentElement;const normal=root.dataset.phmsType==='normal';const category=root.dataset.phmsEntry;const button=document.getElementById(category==='medication'&&document.getElementById('startupFontToggle')?'startupFontToggle':'phmsFontToggle');if(button){button.setAttribute('aria-pressed',String(!normal));button.querySelector('[data-font-label]').textContent=normal?'ปกติ':'ตัวใหญ่'}})();</script><h2>รายละเอียดการนัด</h2><p id="requiredLegend" class="phms-required-legend"><span class="phms-required-mark" aria-hidden="true">*</span> <span>จำเป็นต้องกรอก</span></p><p id="selectedPersonLabel" role="status">กรุณาเลือกบุคคล</p>
 <label for="detail">วิธีกรอกข้อมูล</label><select id="detail"><option value="simple">แบบง่าย</option><option value="full">แบบละเอียด</option></select>
 <label for="scenario">รูปแบบการนัด <span class="required-star" aria-label="จำเป็นต้องกรอก">*</span></label><select id="scenario"><option value="booked">นัดตามวันและเวลาที่โรงพยาบาลแจ้ง</option><option value="walk_in">ไปโรงพยาบาลโดยไม่ได้นัด (Walk-in)</option><option value="historical">บันทึกวันที่ไปมาแล้ว</option></select>
 <label for="date">วันที่ <span class="required-star" aria-label="จำเป็นต้องกรอก">*</span></label><input type="date" id="date" required aria-describedby="dateThaiPreview dateRule"><p id="dateRule" class="help" role="status"></p><p id="dateThaiPreview" class="help thai-preview" aria-live="polite" hidden></p>
@@ -3962,7 +3962,7 @@ function liffLoginRedirect(){
  if(view){target.searchParams.set('view',view);target.searchParams.set('entry',view);}
  if(member)target.searchParams.set('member',member);
  const version=resolveLiffEntryParam('version');if(version)target.searchParams.set('v',version);
- target.searchParams.set('entry_rev','20261210h');
+ target.searchParams.set('entry_rev','20261210i');
  return target.href;
 }
 function resolveAppointmentMemberDeepLink(){
@@ -3975,9 +3975,9 @@ function handoffMedicationAfterLiff(){
  try{sessionStorage.setItem('phms.medication.lineBridge.v1',JSON.stringify({token,createdAt:Date.now()}))}catch{return false}
  // Open the explicitly released medication form, not the legacy alias.
  // Keep the selected family-person UUID and the authenticated LINE bridge.
- const target=new URL('../medication/v2.4.71.html',location.href),member=resolveAppointmentMemberDeepLink();
+ const target=new URL('../medication/v2.4.72.html',location.href),member=resolveAppointmentMemberDeepLink();
  if(member)target.searchParams.set('member',member);
- target.searchParams.set('v','2.4.71');target.searchParams.set('from','liff');
+ target.searchParams.set('v','2.4.72');target.searchParams.set('from','liff');
  location.replace(target.href);return true;
 }
 
@@ -4006,7 +4006,34 @@ async function checkSaveCapability(){
   return ready;
  }catch{document.getElementById('saveStatus').textContent='ตรวจสอบสิทธิ์บันทึกนัดไม่สำเร็จ กรุณาลองเปิดผ่าน LINE อีกครั้ง';return false;}
 }
-async function loadSelectedCatalog(liff,endpoint){if(!memberId)return;window.phmsConnection.gate('pending');const chosen=memberId;showLineLoading('catalog','กำลังโหลดข้อมูลโรงพยาบาล…');document.getElementById('personStatus').textContent='';const catalogResult=await makeLiffProviderCatalogClient({liff,endpoint})(chosen);if(chosen!==memberId)return;stopLineLoading();void loadRelatedAppointments();if(catalogResult.ok&&catalogResult.catalog.organizations.length){authorizedCatalog=catalogResult.catalog;refreshProviderPicker();syncProviderNames();window.phmsConnection.gate('ready');appointmentConnection.ready('เชื่อมต่อ LINE สำเร็จ — กรุณาเลือกโรงพยาบาล');document.getElementById('review').disabled=false;document.getElementById('save').disabled=true;document.getElementById('save').textContent='บันทึกนัด (ยังไม่เปิด)';void checkSaveCapability();}else{window.phmsConnection.gate('blocked');appointmentConnection.fail('ยังโหลดทะเบียนโรงพยาบาลไม่ได้ กรุณาลองเปิดใหม่');window.phmsConnection.retry(document.getElementById('connectionStatus'));document.getElementById('personStatus').textContent='ยังโหลดทะเบียนโรงพยาบาลไม่ได้ ('+(catalogResult.error||'no_organizations')+')';}}
+async function loadSelectedCatalog(liff,endpoint,{keepFormVisible=false}={}){
+ if(!memberId)return;
+ window.phmsConnection.gate(keepFormVisible?'ready':'pending');
+ const chosen=memberId;
+ showLineLoading('catalog','กำลังโหลดข้อมูลโรงพยาบาล…');
+ document.getElementById('personStatus').textContent='';
+ const catalogResult=await makeLiffProviderCatalogClient({liff,endpoint})(chosen);
+ if(chosen!==memberId)return;
+ stopLineLoading();
+ void loadRelatedAppointments();
+ if(catalogResult.ok&&catalogResult.catalog.organizations.length){
+  authorizedCatalog=catalogResult.catalog;
+  refreshProviderPicker();
+  syncProviderNames();
+  maybeRestoreAppointmentProviderFields(chosen);
+  window.phmsConnection.gate('ready');
+  appointmentConnection.ready('เชื่อมต่อ LINE สำเร็จ — กรุณาเลือกโรงพยาบาล');
+  document.getElementById('review').disabled=false;
+  document.getElementById('save').disabled=true;
+  document.getElementById('save').textContent='บันทึกนัด (ยังไม่เปิด)';
+  void checkSaveCapability();
+ }else{
+  window.phmsConnection.gate(keepFormVisible?'ready':'blocked');
+  appointmentConnection.fail('ยังโหลดทะเบียนโรงพยาบาลไม่ได้ กรุณาลองเปิดใหม่');
+  window.phmsConnection.retry(document.getElementById('connectionStatus'));
+  document.getElementById('personStatus').textContent='ยังโหลดทะเบียนโรงพยาบาลไม่ได้ ('+(catalogResult.error||'no_organizations')+')';
+ }
+}
 async function initializeLiff(){const id=document.querySelector('meta[name="phms-liff-id"]')?.content;const endpoint=document.querySelector('meta[name="phms-confirm-api"]')?.content;const readEndpoint=document.querySelector('meta[name="phms-read-api"]')?.content;if(!id||!endpoint||!readEndpoint){document.getElementById('connectionStatus').textContent='ยังไม่ได้ตั้งค่าการเชื่อมต่อ LINE';document.getElementById('error').textContent='โปรดติดต่อผู้ดูแลระบบ';return;}try{await window.phmsConnection.openLine(id,appointmentConnection);memberId=resolveAppointmentMemberDeepLink();if(!window.liff.isLoggedIn()){showLineLoading('login');window.liff.login({redirectUri:liffLoginRedirect()});return;}if(!window.liff.getIDToken()){document.getElementById('connectionStatus').textContent='ยืนยันตัวตนไม่สำเร็จ';document.getElementById('error').textContent='ยังยืนยันตัวตนกับ LINE ไม่สำเร็จ กรุณาเปิดฟอร์มผ่าน LINE แล้วลองใหม่';stopLineLoading();return;}if(document.documentElement.dataset.phmsEntry==='medication'||resolveLiffEntryParam('view')==='medication'){applyResolvedEntry('medication');if(!handoffMedicationAfterLiff())throw Error('medication_handoff_unavailable');stopLineLoading();return;}if(!resolveLiffEntryParam('view')&&window.phmsInitialLiffEntry?.callback){window.phmsConnection.gate('blocked');appointmentConnection.fail('ยังระบุประเภทฟอร์มไม่ได้ กรุณาปิดแล้วเปิดจากเมนูเดิมใน LINE');return;}applyResolvedEntry('appointment');showLineLoading('people','กำลังตรวจสิทธิ์และรายชื่อบุคคล… (ขั้นที่ 3/3)');confirmClient=makeLiffConfirmClient({liff:window.liff,endpoint});const people=await loadAuthorizedPeople(window.liff,readEndpoint);stopLineLoading();if(people.ok&&!people.people.length){people.ok=false;people.error='no_people';}if(people.ok){await window.phmsSetTypographyAccount?.(window.liff.getIDToken());try{sessionStorage.removeItem('phms-v24-line-reauth-once')}catch{}}
 if(!people.ok&&people.error==='unauthenticated'){
  let canRetry=false;
@@ -4036,7 +4063,7 @@ authorizedPersonFromLine=!!memberId&&memberId===requestedMember;
 if(memberId)select.value=memberId;
 if(authorizedPersonFromLine)window.phmsRememberPerson?.(memberId);
 select.dataset.phmsLinePerson=authorizedPersonFromLine?'1':'0';
-picker.classList.remove('hidden');syncPersonSelectionCard();syncAppointmentHeader();updateProgressiveLayout();document.getElementById('selectedPersonLabel').textContent=memberId?select.selectedOptions[0].textContent:'กรุณาเลือกบุคคล';if(requestedMember&&!memberId){document.getElementById('personStatus').textContent='ไม่พบสิทธิ์เพิ่มนัดให้บุคคลที่เปิดมา กรุณาเลือกบุคคลที่มีสิทธิ์';}select.addEventListener('change',()=>{authorizedPersonFromLine=false;select.dataset.phmsLinePerson='0';memberId=select.value;if(memberId)window.phmsRememberPerson?.(memberId);picker.classList.remove('hidden');document.getElementById('selectedPersonLabel').textContent=memberId?select.selectedOptions[0].textContent:'กรุณาเลือกบุคคล';clearSourceFilled({personChanged:true});linkedVisitState.appointmentId='';linkedVisitState.personId='';$('linkedCareVisit').replaceChildren(new Option('เลือกนัดที่บันทึกไว้แล้ว',''));$('linkedCareVisitActions').classList.add('hidden');$('linkedCareVisitStatus').textContent='กำลังตรวจประวัตินัดของบุคคลนี้';clearAppointmentPhotos();$('hasAppointmentPhotos').value='';authorizedCatalog=null;relatedAllItems=[];sourceAppointments=new Map();relatedLoadGeneration++;$('relatedAppointmentBox').hidden=true;$('relatedCards').replaceChildren();$('relatedClear').classList.add('hidden');document.getElementById('review').disabled=true;document.getElementById('save').disabled=true;if(memberId){void loadSelectedCatalog(window.liff,readEndpoint);}else{refreshProviderPicker();document.getElementById('connectionStatus').textContent='เชื่อมต่อ LINE สำเร็จ — กรุณาเลือกบุคคล';}});if(!memberId){window.phmsConnection.gate('ready');appointmentConnection.ready('เชื่อมต่อ LINE สำเร็จ — กรุณาเลือกบุคคล');return;}showLineLoading('catalog','กำลังโหลดข้อมูลโรงพยาบาล…');const catalogResult=await makeLiffProviderCatalogClient({liff:window.liff,endpoint:readEndpoint})(memberId);stopLineLoading();void loadRelatedAppointments();if(catalogResult.ok&&catalogResult.catalog.organizations.length){authorizedCatalog=catalogResult.catalog;refreshProviderPicker();syncProviderNames();window.phmsConnection.gate('ready');appointmentConnection.ready('เชื่อมต่อ LINE สำเร็จ — กรุณาเลือกโรงพยาบาลและตรวจทานนัด');document.getElementById('review').disabled=false;document.getElementById('save').disabled=true;document.getElementById('save').textContent='บันทึกนัด (ยังไม่เปิด)';void checkSaveCapability();}else{window.phmsConnection.gate('blocked');appointmentConnection.fail('ยังโหลดทะเบียนโรงพยาบาลไม่ได้ กรุณาลองเปิดใหม่');window.phmsConnection.retry(document.getElementById('connectionStatus'));document.getElementById('error').textContent='ยังโหลดทะเบียนโรงพยาบาลไม่ได้ กรุณาลองใหม่เมื่อระบบพร้อม';document.getElementById('save').disabled=true;}}catch{stopLineLoading();confirmClient=null;window.phmsConnection.gate('blocked');appointmentConnection.fail('เชื่อมต่อ LINE ไม่สำเร็จ');window.phmsConnection.retry(document.getElementById('connectionStatus'));document.getElementById('error').textContent='ไม่สามารถเชื่อมต่อ LINE ได้ กรุณาเปิดจาก LINE แล้วลองอีกครั้ง';}}
+picker.classList.remove('hidden');syncPersonSelectionCard();syncAppointmentHeader();updateProgressiveLayout();document.getElementById('selectedPersonLabel').textContent=memberId?select.selectedOptions[0].textContent:'กรุณาเลือกบุคคล';if(requestedMember&&!memberId){document.getElementById('personStatus').textContent='ไม่พบสิทธิ์เพิ่มนัดให้บุคคลที่เปิดมา กรุณาเลือกบุคคลที่มีสิทธิ์';}select.addEventListener('change',()=>{authorizedPersonFromLine=false;select.dataset.phmsLinePerson='0';memberId=select.value;if(memberId)window.phmsRememberPerson?.(memberId);picker.classList.remove('hidden');document.getElementById('selectedPersonLabel').textContent=memberId?select.selectedOptions[0].textContent:'กรุณาเลือกบุคคล';clearSourceFilled({personChanged:true});linkedVisitState.appointmentId='';linkedVisitState.personId='';$('linkedCareVisit').replaceChildren(new Option('เลือกนัดที่บันทึกไว้แล้ว',''));$('linkedCareVisitActions').classList.add('hidden');$('linkedCareVisitStatus').textContent='กำลังตรวจประวัตินัดของบุคคลนี้';clearAppointmentPhotos();$('hasAppointmentPhotos').value='';authorizedCatalog=null;relatedAllItems=[];sourceAppointments=new Map();relatedLoadGeneration++;$('relatedAppointmentBox').hidden=true;$('relatedCards').replaceChildren();$('relatedClear').classList.add('hidden');document.getElementById('review').disabled=true;document.getElementById('save').disabled=true;if(memberId){void loadSelectedCatalog(window.liff,readEndpoint,{keepFormVisible:true});}else{stopLineLoading();refreshProviderPicker();appointmentConnection.ready('เชื่อมต่อ LINE สำเร็จ — กรุณาเลือกบุคคล');}},true);if(!memberId){window.phmsConnection.gate('ready');appointmentConnection.ready('เชื่อมต่อ LINE สำเร็จ — กรุณาเลือกบุคคล');return;}showLineLoading('catalog','กำลังโหลดข้อมูลโรงพยาบาล…');const catalogResult=await makeLiffProviderCatalogClient({liff:window.liff,endpoint:readEndpoint})(memberId);stopLineLoading();void loadRelatedAppointments();if(catalogResult.ok&&catalogResult.catalog.organizations.length){authorizedCatalog=catalogResult.catalog;refreshProviderPicker();syncProviderNames();window.phmsConnection.gate('ready');appointmentConnection.ready('เชื่อมต่อ LINE สำเร็จ — กรุณาเลือกโรงพยาบาลและตรวจทานนัด');document.getElementById('review').disabled=false;document.getElementById('save').disabled=true;document.getElementById('save').textContent='บันทึกนัด (ยังไม่เปิด)';void checkSaveCapability();}else{window.phmsConnection.gate('blocked');appointmentConnection.fail('ยังโหลดทะเบียนโรงพยาบาลไม่ได้ กรุณาลองเปิดใหม่');window.phmsConnection.retry(document.getElementById('connectionStatus'));document.getElementById('error').textContent='ยังโหลดทะเบียนโรงพยาบาลไม่ได้ กรุณาลองใหม่เมื่อระบบพร้อม';document.getElementById('save').disabled=true;}}catch{stopLineLoading();confirmClient=null;window.phmsConnection.gate('blocked');appointmentConnection.fail('เชื่อมต่อ LINE ไม่สำเร็จ');window.phmsConnection.retry(document.getElementById('connectionStatus'));document.getElementById('error').textContent='ไม่สามารถเชื่อมต่อ LINE ได้ กรุณาเปิดจาก LINE แล้วลองอีกครั้ง';}}
 if(!appointmentPreview)initializeLiff();
 // No fake catalog in the authenticated production flow. A verified backend integration will invoke setAuthorizedCatalog after LINE authentication.
 let authorizedCatalog=null;
@@ -5806,6 +5833,7 @@ $('visitStepAdd').addEventListener('click',()=>{
  updateFilledIndicators();
 });
 $('personSelect').addEventListener('change',()=>{
+ if(appointmentPersonSwitching)return;
  ++journeyLookupGeneration;setJourneySuggestion(null);
  clearJourneyDraft();$('location_directions').value='';$('location_note').value='';
  journeyPreviousContext='';window.phmsJourneyContextKey='';refreshJourneyWarning();
@@ -7184,35 +7212,208 @@ function syncPersonSelectionCard(){
  }
 }
 const appointmentPersonStateCache=new Map();
+let appointmentPersonSwitching=false,appointmentPersonSwitchGeneration=0,appointmentPendingPersonRestore=null,appointmentSwitchScrollAnchor=null;
+function captureAppointmentScrollAnchor(){
+ const x=Math.max(0,Math.min(window.innerWidth-1,window.innerWidth/2));
+ const y=Math.max(0,Math.min(window.innerHeight-1,Math.min(150,window.innerHeight*.35)));
+ const hit=document.elementFromPoint(x,y);
+ const node=hit?.closest?.('#editor .appointment-flow-section,#editor details,#editor section')||hit||editor;
+ return {node,top:node?.getBoundingClientRect?.().top||0,scrollY:window.scrollY};
+}
+function restoreAppointmentScrollAnchor(anchor,generation=appointmentPersonSwitchGeneration){
+ if(!anchor)return;
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  if(generation!==appointmentPersonSwitchGeneration)return;
+  if(anchor.node?.isConnected){
+   const delta=anchor.node.getBoundingClientRect().top-anchor.top;
+   if(Math.abs(delta)>1)window.scrollBy({top:delta,behavior:'auto'});
+  }else window.scrollTo({top:anchor.scrollY||0,behavior:'auto'});
+ }));
+}
 function snapshotAppointmentPersonFields(){
- const values=[];
+ const fields=[];
  for(const el of editor.querySelectorAll('input,select,textarea')){
   if(!el.id||el.id==='personSelect'||el.type==='file')continue;
-  values.push({id:el.id,value:el.value,checked:!!el.checked,type:el.type});
+  fields.push({id:el.id,value:el.value,checked:!!el.checked,type:el.type});
  }
- return values;
+ const plain=value=>JSON.parse(JSON.stringify(value??null));
+ const gallery=value=>({coverId:value.coverId??null,photos:(value.photos||[]).map(photo=>({...photo}))});
+ return {
+  fields,
+  photoFiles:photoFiles.slice(),
+  checklistItems:plain(checklistItems),
+  primaryJourney:gallery(primaryJourney),
+  visitStops:visitStops.map(stop=>{
+   const {photos=[],...rest}=stop;
+   return {...plain(rest),photos:photos.map(photo=>({...photo}))};
+  }),
+  journeyProgress:[...journeyProgress],
+  journeyNeedsReview,
+  journeyPreviousContext,
+  procedurePreviewItems:plain(procedurePreviewItems),
+  procedurePickerExpanded,
+  procedureCustomCatalog:[...procedureCustomCatalog.entries()],
+  sourceFilled:[...sourceFilled.entries()],
+  autoPurposeValue,
+  purposeManuallyEdited,
+  sourceAppointments:[...sourceAppointments.entries()],
+  relatedAllItems:plain(relatedAllItems),
+  relatedExpanded,
+  linkedVisitState:{...linkedVisitState},
+  comboState:plain(comboState),
+  contactPhoneItems:contactPhoneItems.slice(),
+  chosenContactWeekdays:[...chosenContactWeekdays],
+  selectedPrepOrder,
+  prepExtraSelected:[...prepExtraSelected],
+  scenarioChoiceMade,
+  activeSystemDraftId,
+  contactEditVersion,
+  detailsOpen:[...editor.querySelectorAll('details')].map((panel,index)=>panel.open?{
+   id:panel.id||'',detail:panel.dataset.detail||'',index
+  }:null).filter(Boolean)
+ };
 }
-function restoreAppointmentPersonFields(values){
- for(const item of values||[]){
-  const el=$(item.id);if(!el||el.type==='file')continue;
+// Capture before any person-change handler clears fields, photos, or journey data.
+$('personSelect').addEventListener('change',()=>{
+ const previousPerson=appointmentPersonStateKey||memberId||'';
+ const nextPerson=$('personSelect').value;
+ if(previousPerson&&previousPerson!==nextPerson)appointmentPersonStateCache.set(previousPerson,snapshotAppointmentPersonFields());
+ appointmentPersonSwitching=true;
+ appointmentPersonSwitchGeneration++;
+ appointmentPendingPersonRestore=nextPerson&&appointmentPersonStateCache.has(nextPerson)
+  ?{person:nextPerson,state:appointmentPersonStateCache.get(nextPerson),fieldsRestored:false}:null;
+ appointmentSwitchScrollAnchor=captureAppointmentScrollAnchor();
+},true);
+function restoreAppointmentPersonFields(snapshot){
+ if(!snapshot)return;
+ const deferredIds=new Set(['providerOrg','providerUnit','providerClinician','relatedSelect','linkedCareVisit']);
+ for(const item of snapshot.fields||[]){
+  const el=$(item.id);if(!el||el.type==='file'||deferredIds.has(item.id))continue;
   if(item.type==='checkbox'||item.type==='radio')el.checked=item.checked;
   else el.value=item.value;
-  el.dispatchEvent(new Event('input',{bubbles:true}));
-  el.dispatchEvent(new Event('change',{bubbles:true}));
  }
+ // File inputs cannot be assigned by browsers. Keep the File objects in this
+ // in-memory, person-scoped cache and rebuild local previews when returning.
+ for(const url of photoUrls)URL.revokeObjectURL(url);
+ photoFiles.splice(0,photoFiles.length,...(snapshot.photoFiles||[]));
+ photoUrls.splice(0,photoUrls.length,...photoFiles.map(file=>URL.createObjectURL(file)));
+ $('documents').value='';
+ renderAppointmentPhotos();
+
+ const restoreGallery=(target,saved)=>{
+  for(const photo of target.photos||[])if(photo.url)URL.revokeObjectURL(photo.url);
+  target.photos=(saved?.photos||[]).map(photo=>({...photo,url:photo.blob?URL.createObjectURL(photo.blob):photo.url}));
+  target.coverId=saved?.coverId??null;
+ };
+ restoreGallery(primaryJourney,snapshot.primaryJourney);
+ visitStops=(snapshot.visitStops||[]).map(stop=>{
+  const {photos=[],...rest}=stop;
+  return {...rest,photos:photos.map(photo=>({...photo,url:photo.blob?URL.createObjectURL(photo.blob):photo.url}))};
+ });
+ journeyProgress.clear();for(const value of snapshot.journeyProgress||[])journeyProgress.add(value);
+ journeyNeedsReview=!!snapshot.journeyNeedsReview;
+ journeyPreviousContext=snapshot.journeyPreviousContext||'';
+
+ if(Array.isArray(snapshot.checklistItems))checklistItems=snapshot.checklistItems.map(item=>({...item}));
+ if(Array.isArray(snapshot.procedurePreviewItems))procedurePreviewItems=snapshot.procedurePreviewItems.slice();
+ procedurePickerExpanded=!!snapshot.procedurePickerExpanded;
+ procedureCustomCatalog.clear();for(const [key,value] of snapshot.procedureCustomCatalog||[])procedureCustomCatalog.set(key,value);
+ sourceFilled.clear();for(const [key,value] of snapshot.sourceFilled||[])sourceFilled.set(key,value);
+ autoPurposeValue=snapshot.autoPurposeValue||'';
+ purposeManuallyEdited=!!snapshot.purposeManuallyEdited;
+ sourceAppointments=new Map(snapshot.sourceAppointments||[]);
+ relatedAllItems=(snapshot.relatedAllItems||[]).map(item=>({...item}));
+ relatedExpanded=!!snapshot.relatedExpanded;
+ linkedVisitState.appointmentId=snapshot.linkedVisitState?.appointmentId||'';
+ linkedVisitState.personId=memberId;
+ for(const kind of ['hospital','unit','clinician']){
+  const saved=snapshot.comboState?.[kind]||{};
+  comboState[kind].searchText=String(saved.searchText||'');
+  comboState[kind].selectedItem=saved.selectedItem||null;
+  comboState[kind].isOpen=false;
+ }
+ contactPhoneItems.splice(0,contactPhoneItems.length,...(snapshot.contactPhoneItems||[]));
+ chosenContactWeekdays.clear();for(const value of snapshot.chosenContactWeekdays||[])chosenContactWeekdays.add(value);
+ contactEditVersion=Math.max(contactEditVersion,Number(snapshot.contactEditVersion)||0)+1;
+ selectedPrepOrder=snapshot.selectedPrepOrder||'none';
+ prepExtraSelected.clear();for(const value of snapshot.prepExtraSelected||[])prepExtraSelected.add(value);
+ scenarioChoiceMade=!!snapshot.scenarioChoiceMade;
+ activeSystemDraftId=snapshot.activeSystemDraftId||'';
+
+ renderChecklist();
+ renderVisitStops();renderMainJourneyPhotos();refreshJourneyWarning();
+ renderProcedurePreview();
+ renderContactPhoneItems();syncContactFields();syncPrepOrder();
+ renderRelatedCards();renderLinkedCareVisits();
+ const fieldValue=id=>snapshot.fields?.find(item=>item.id===id)?.value||'';
+ const sourceId=fieldValue('relatedSelect');
+ if(sourceId&&[...$('relatedSelect').options].some(option=>option.value===sourceId))$('relatedSelect').value=sourceId;
+ const linkedId=fieldValue('linkedCareVisit')||snapshot.linkedVisitState?.appointmentId||'';
+ if(linkedId&&[...$('linkedCareVisit').options].some(option=>option.value===linkedId))$('linkedCareVisit').value=linkedId;
+ linkedVisitState.appointmentId=$('linkedCareVisit').value;
+ linkedVisitState.personId=memberId;
+ const openKeys=new Set((snapshot.detailsOpen||[]).map(item=>item.id?'id:'+item.id:item.detail?'detail:'+item.detail:'index:'+item.index));
+ for(const [index,panel] of [...editor.querySelectorAll('details')].entries()){
+  panel.open=openKeys.has(panel.id?'id:'+panel.id:panel.dataset.detail?'detail:'+panel.dataset.detail:'index:'+index);
+ }
+ syncScenarioCards();refresh();updateProgressiveLayout();updateFilledIndicators();updateRequiredFieldStatus();
+ updateLinkedCareVisitActions();
+}
+function maybeRestoreAppointmentProviderFields(person){
+ const pending=appointmentPendingPersonRestore;
+ if(!pending||pending.person!==person||!pending.fieldsRestored||!authorizedCatalog)return;
+ const value=id=>pending.state.fields?.find(item=>item.id===id)?.value||'';
+ refreshProviderPicker();
+ const org=value('providerOrg');
+ if(org&&[...$('providerOrg').options].some(option=>option.value===org)){
+  $('providerOrg').value=org;refreshProviderPicker('providerOrg');
+ }
+ const unit=value('providerUnit');
+ if(unit&&[...$('providerUnit').options].some(option=>option.value===unit)){
+  $('providerUnit').value=unit;refreshProviderPicker('providerUnit');
+ }
+ const clinician=value('providerClinician');
+ if(clinician&&[...$('providerClinician').options].some(option=>option.value===clinician)){
+  $('providerClinician').value=clinician;refreshProviderPicker();
+ }
+ for(const kind of ['hospital','unit','clinician']){
+  const saved=pending.state.comboState?.[kind]||{};
+  comboState[kind].searchText=String(saved.searchText||'');
+  comboState[kind].selectedItem=saved.selectedItem||null;
+  comboState[kind].isOpen=false;
+ }
+ syncProviderNames();
+ for(const id of ['hospitalSearch','unitSearch','clinicianSearch','hospital','department','doctor']){
+  const item=pending.state.fields?.find(field=>field.id===id);
+  if(item&&$(id))$(id).value=item.value;
+ }
+ const sourceId=value('relatedSelect');
+ if(sourceId&&[...$('relatedSelect').options].some(option=>option.value===sourceId))$('relatedSelect').value=sourceId;
+ const linkedId=value('linkedCareVisit')||pending.state.linkedVisitState?.appointmentId||'';
+ if(linkedId&&[...$('linkedCareVisit').options].some(option=>option.value===linkedId))$('linkedCareVisit').value=linkedId;
+ linkedVisitState.appointmentId=$('linkedCareVisit').value;
+ linkedVisitState.personId=memberId;
+ updateLinkedCareVisitActions();updateFilledIndicators();updateRequiredFieldStatus();
+ appointmentPendingPersonRestore=null;
 }
 $('personSelect').addEventListener('change',()=>{
- const retainedScrollY=window.scrollY,previousPerson=appointmentPersonStateKey||memberId||'';
  const nextPerson=$('personSelect').value;
- if(previousPerson)appointmentPersonStateCache.set(previousPerson,snapshotAppointmentPersonFields());
+ const pending=appointmentPendingPersonRestore?.person===nextPerson?appointmentPendingPersonRestore:null;
+ const switchGeneration=appointmentPersonSwitchGeneration;
  editingAppointmentPerson=false;
- resetCurrentAppointmentDraft(); // Clear only the newly selected person's editor before restoring that person's own cached values.
- const cached=nextPerson?appointmentPersonStateCache.get(nextPerson):null;
- if(cached)restoreAppointmentPersonFields(cached);
+ resetCurrentAppointmentDraft({preserveOpenSections:true});
+ if(pending)restoreAppointmentPersonFields(pending.state);
  appointmentPersonStateKey=nextPerson;
+ if(pending)pending.fieldsRestored=true;
  syncScenarioCards();updateProgressiveLayout();syncPersonSelectionCard();
+ if(pending)maybeRestoreAppointmentProviderFields(nextPerson);
+ const scrollAnchor=appointmentSwitchScrollAnchor;
+ restoreAppointmentScrollAnchor(scrollAnchor,switchGeneration);
  requestAnimationFrame(()=>requestAnimationFrame(()=>{
-  window.scrollTo({top:retainedScrollY,behavior:'auto'}); // requestAnimationFrame(()=>window.scrollTo(0,retainedScrollY))
+  if(switchGeneration===appointmentPersonSwitchGeneration){
+   appointmentPersonSwitching=false;
+   appointmentSwitchScrollAnchor=null;
+  }
  }));
 });
 new MutationObserver(syncPersonSelectionCard).observe($('personSelect'),{childList:true});
@@ -7305,9 +7506,9 @@ resetConfirmation.innerHTML='<h3>ล้างข้อมูลที่กร�
 document.body.append(resetConfirmation);
 const resetActions=$('review').parentElement;
 resetActions.before(resetButton);
-function resetCurrentAppointmentDraft({focusPurpose=false}={}){
+function resetCurrentAppointmentDraft({focusPurpose=false,preserveOpenSections=false}={}){
  // Never reset personSelect, memberId, login, catalog or authorized options.
- for(const disclosure of Object.values(prepDisclosures))disclosure.open=false;
+ if(!preserveOpenSections)for(const disclosure of Object.values(prepDisclosures))disclosure.open=false;
  updatePrepChoices();
  clearSourceFilled({personChanged:true});
  for(const el of editor.querySelectorAll('input,select,textarea')){
@@ -7340,7 +7541,7 @@ function resetCurrentAppointmentDraft({focusPurpose=false}={}){
  // Preserve the user's chosen Simple/Detailed mode when switching people or clearing a draft.
  // The initial HTML select still defaults to Simple for a fresh form.
  $('scenario').value='booked';$('known').value='yes';scenarioChoiceMade=false;syncScenarioCards();
- for(const panel of editor.querySelectorAll('details'))panel.open=false;
+ if(!preserveOpenSections)for(const panel of editor.querySelectorAll('details'))panel.open=false;
  reviewedDraft=null;$('confirmation').classList.add('hidden');editor.classList.remove('hidden');
  $('error').textContent='';$('save').disabled=true;
  refreshProviderPicker();syncProviderNames();refresh();updateProgressiveLayout();updateLinkedCareVisitActions();
@@ -7526,10 +7727,11 @@ draftPromptLatest.addEventListener('click',()=>{const item=appointmentDraftRows[
 draftPromptLibrary.addEventListener('click',()=>{draftPromptDialog.close();void systemDraftOpen.click();});
 draftPromptNew.addEventListener('click',()=>{draftPromptDialog.close();startNewAppointmentDraft();});
 $('personSelect').addEventListener('change',()=>{
- ++appointmentDraftEpoch;appointmentDraftRows=[];setDraftKnown(false);activeSystemDraftId='';
+ ++appointmentDraftEpoch;appointmentDraftRows=[];setDraftKnown(false);
  draftFeedback(draftOpenStatus,'');draftFeedback(draftStatus,'');draftChoiceList.replaceChildren();
  draftOpenArea.hidden=!memberId;
- if(memberId)requestAnimationFrame(()=>void loadAppointmentDrafts({prompt:true}));
+ // Keep drafts accessible in the existing area without interrupting the member switch.
+ if(memberId)requestAnimationFrame(()=>void loadAppointmentDrafts({prompt:false}));
 });
 function updateFilledIndicators(){
  for(const panel of optionalPanels){
@@ -7893,7 +8095,8 @@ if(appointmentPreview){
  select.addEventListener('change',()=>{
   $('review').disabled=!memberId;
   $('selectedPersonLabel').textContent=memberId?select.selectedOptions[0].textContent:'กรุณาเลือกบุคคล';
-  refreshProviderPicker();syncProviderNames();syncPersonSelectionCard();syncAppointmentHeader();updateProgressiveLayout();
+  if(!appointmentPersonSwitching){refreshProviderPicker();syncProviderNames();}
+  syncPersonSelectionCard();syncAppointmentHeader();updateProgressiveLayout();
  });
  const banner=$('connectionStatus');
  banner.classList.add('phms-preview-banner');window.phmsConnection.gate('preview');
@@ -8070,5 +8273,5 @@ document.getElementById('pilotNotice')?.remove();
  window.addEventListener('pageshow',sync);
  sync();
 })();
-</script><!-- release validation rerun for appointment member-switch v2.4.90.109 -->
+</script><!-- release validation rerun for appointment member-switch v2.4.90.110 -->
 </body></html>
