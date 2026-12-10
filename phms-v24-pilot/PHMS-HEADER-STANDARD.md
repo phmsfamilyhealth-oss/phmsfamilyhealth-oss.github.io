@@ -1,5 +1,5 @@
 # PHMS Shared Header UI Standard
-Reference: medication v2.4.55 / appointment v2.4.90.92.
+Reference: medication v2.4.56 / appointment v2.4.90.93.
 - Selected member: `👤 เพิ่ม[ประเภทข้อมูล]ให้: [ชื่อบุคคล]`, derived from the selected authorized member (not URL display text). Medication: `👤 เพิ่มยาให้: …`; appointment: `👤 เพิ่มนัดให้: …`.
 - No selection: `ยังไม่ได้เลือกบุคคล`.
 - Preserve this wording on LINE entry and direct member selection.
@@ -62,3 +62,5 @@ Photo preferences and metadata use the existing trusted SQL connection with expl
 **Loading surface continuity:** When access is pending or blocked, the visible header-only card has a continuous category-colored surface through its rounded lower border. The outer card and inner header share the same background, bottom padding and header/body gap are zero. Restore the 14px header/body separation and normal white form surface only after ready/preview. This rule applies to both medication and appointment, and to any future header-only loading states.
 
 **Category canvas continuity (v1.4):** Medication page canvas #EEDCE2, header #FFF4F6, frame #D8B3BE; appointment canvas #EDE2D0, header #FFF8EC, frame #D2BDA1. Canvas is independent of access state and identical across LIFF startup, direct form, pending, blocked, ready and preview for a resolved category. The card header remains distinct from the canvas, with no bottom seam while pending/blocked; ready retains a white data-entry surface. Unresolved routes remain neutral; semantic error and preview colors are unchanged. Versioned medication URL and index must remain identical.
+
+**Pastel canvas refinement v1.5:** Medication page #F7F2F5 and header #FBEAF0; appointment page #F8F5EE and header #FAF0DF. The page is visually lighter and less saturated than the header, but distinct from white entry surfaces. Applies before and after authorization and throughout LIFF handoff. Each visible UI release increments the displayed form version in both startup and ready states; retain legacy medication URLs as compatible aliases. Cache-bust shared layout on palette changes.

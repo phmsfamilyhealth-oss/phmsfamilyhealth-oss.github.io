@@ -41,9 +41,10 @@ async function assertLoadingSurface(page,category,changeState=false){
  assert.ok(Object.keys(actual).length);
  for(const [state,result] of Object.entries(actual)){
   assert.ok(['pending','blocked'].includes(state));
-  assert.equal(result.page,category==="medication"?"rgb(238, 220, 226)":"rgb(237, 226, 208)");
+  assert.equal(result.page,category==="medication"?"rgb(247, 242, 245)":"rgb(248, 245, 238)");
   assert.equal(result.body,result.page);
   assert.notEqual(result.page,result.header,category+" canvas must contrast with header");
+  assert.equal(result.header,category==='medication'?'rgb(251, 234, 240)':'rgb(250, 240, 223)');
   assert.equal(result.card,result.header,category+' '+state+' must have one surface');
   assert.equal(result.padding,'0px');assert.equal(result.margin,'0px');
   assert.ok(Math.abs(result.seam)<=1,category+' '+state+' white seam: '+JSON.stringify(result));
@@ -748,7 +749,7 @@ try {
    assert.equal(await page.locator('.phms-appointment-header').isVisible(),false);
    assert.equal(await page.locator('#connectionStatus').getAttribute('data-theme'),'medication');
    assert.equal(await page.locator('#connectionStatus').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 244, 246)');
-   assert.equal(await page.locator('html').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(238, 220, 226)');
+   assert.equal(await page.locator('html').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(247, 242, 245)');
    assert.equal(await page.title(),'PHMS — เพิ่มข้อมูลยา');
    console.log('BROWSER_MEDICATION_STARTUP_STAGE_'+step+'_PASS');
   }
@@ -763,7 +764,7 @@ try {
   await page.waitForFunction(()=>typeof window.__finishLiffInit==='function');
   // LIFF may normalize the URL after init: original route and member must survive.
   await page.evaluate(()=>{history.replaceState(null,'',location.pathname);window.__finishLiffInit()});
-  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.55\.html/,{timeout:8000});
+  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.56\.html/,{timeout:8000});
   await page.waitForFunction(()=>document.getElementById('lineHint')?.textContent.includes('ขั้นที่ 3/3'),null,{timeout:8000});
   assert.equal(await page.locator('.phms-medication-header h1').textContent(),'💊 เพิ่มข้อมูลยา');
   assert.equal(await page.locator('#requiredLegend').isVisible(),false);
@@ -787,7 +788,7 @@ try {
    font:document.documentElement.style.fontFamily||getComputedStyle(document.documentElement).fontFamily
   }));
   assert.equal(errors.length,0,'Medication LIFF gateway must boot without browser errors');
-  assert.equal(med.version,'v2.4.55','Medication UI must load released version');
+  assert.equal(med.version,'v2.4.56','Medication UI must load released version');
   assert.equal(med.personBanner,'👤 เพิ่มยาให้: ยายปุ','LINE-selected patient must appear only in header');
   assert.equal(await page.locator('#headerPerson').textContent(),'👤 เพิ่มยาให้: ยายปุ','Medication header must follow shared selected-person wording');
   const medCorner=await page.locator('#edit').evaluate(el=>({radius:getComputedStyle(el).borderTopLeftRadius,otherRadius:getComputedStyle(el).borderTopRightRadius,stripe:getComputedStyle(el).borderTopWidth,pseudo:getComputedStyle(el,'::before').content}));
@@ -823,7 +824,7 @@ try {
    body:JSON.stringify({ok:true,people:many,activePersonId:member})
   }));
   await page.goto(base+'?view=medication',{waitUntil:'load'});
-  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.55\.html/,{timeout:8000});
+  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.56\.html/,{timeout:8000});
   await page.locator('#medPersonCards .phms-person-more').waitFor({state:'visible'});
   assert.equal(await page.locator('#person').inputValue(),'');
   assert.equal(await page.locator('#headerPerson').textContent(),'ยังไม่ได้เลือกบุคคล');
@@ -860,7 +861,7 @@ try {
    body:JSON.stringify({ok:false,error:'unauthenticated'})
   }));
   await page.goto(base+'?view=medication&member='+member,{waitUntil:'load'});
-  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.55\.html/,{timeout:8000});
+  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.56\.html/,{timeout:8000});
   await page.waitForFunction(()=>document.getElementById('connectLine')?.hidden===false,{timeout:8000});
   assert.equal(await page.locator('#person').count(),0,'Production failure cannot show sample patient picker');
   assert.equal(await page.locator('#saveDraft').isDisabled(),true,'Production failure must disable draft save');

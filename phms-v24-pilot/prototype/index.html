@@ -20,7 +20,7 @@
   const version=get('v');
   const category=explicit==='medication'||explicit==='appointment'?explicit:
    /^2\.4\.90(?:\.|$)/.test(version)?'appointment':
-   /^2\.4\.(?:44|45|55)$/.test(version)?'medication':
+   /^2\.4\.(?:44|45|55|56)$/.test(version)?'medication':
    get('preview')==='1'?'appointment':'unknown';
   return {view:category==='unknown'?'':category,member:get('member'),version,callback:layers.some(q=>q.has('code')||q.has('liff.state')||q.has('liffRedirectUri')||q.has('state'))};
  }
@@ -35,7 +35,7 @@
 :root{font-family:system-ui,"Noto Sans Thai",sans-serif;color:#17324d;background:#f3f7fc}*{box-sizing:border-box}main{max-width:620px;margin:auto;padding:20px 14px 40px}h1{font-size:1.55rem}h2{font-size:1.2rem}p{line-height:1.55}.box{background:#fff;border:1px solid #dae4ee;border-radius:16px;padding:20px;margin:14px 0;box-shadow:0 1px 3px #12263a0c}label{display:block;font-weight:650;margin:14px 0 6px}input,select,textarea,button{font:inherit}input,select,textarea{width:100%;min-height:46px;padding:10px;border:1px solid #9eaebf;border-radius:9px}button{min-height:48px;border-radius:10px;padding:10px 18px;border:0;background:#1666a7;color:white;font-weight:700}button:disabled{background:#9ba9b4}button.secondary{background:#e6eef6;color:#17324d}.actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}.help{color:#526579;font-size:.92rem}.error{color:#a51e2c}.hidden{display:none}.checklist-row{display:flex;align-items:center;gap:8px;margin:8px 0}.checklist-row input[type=checkbox]{width:24px;min-height:24px;flex:none}.checklist-row input:not([type=checkbox]){min-width:0;flex:1}.checklist-row button{flex:none}.checklist-row button.checklist-delete{width:52px;min-width:52px;min-height:48px;padding:8px;background:#913b4b;color:#fff;font-size:1.25rem;display:inline-flex;align-items:center;justify-content:center}.checklist-row button.checklist-delete:hover,.checklist-row button.checklist-delete:focus-visible{background:#7d2f40}.checklist-row button.checklist-delete:focus-visible{outline:3px solid #17324d;outline-offset:2px}.actions #prepEntry{flex:1;min-width:160px}.combo-results{border:1px solid #9eaebf;border-radius:10px;max-height:240px;overflow-y:auto;background:#fff}.combo-results button{display:block;width:100%;border-radius:0;text-align:left;background:white;color:#17324d;border-bottom:1px solid #dae4ee;min-height:48px}.combo-results button:focus{outline:3px solid #1666a7}.combo-results .unavailable{color:#526579;padding:12px}.appointment-cards{display:grid;gap:10px;margin:12px 0}.appointment-card{background:#fff;border:1px solid #b8c7d5;color:#17324d;text-align:left;width:100%;padding:14px;border-radius:12px;font-weight:400}.appointment-card strong{display:block;font-weight:700}.appointment-card span{display:block;color:#526579;font-size:.9rem;margin-top:5px}.appointment-card[aria-pressed="true"]{border:2px solid #1666a7;background:#eaf4ff}.required-star{color:#b42318;font-weight:800;margin-left:4px}.thai-preview{margin:6px 2px 0;font-size:.9rem;line-height:1.5;color:#345678}.notice{background:#fff2d8;border:1px solid #d9ad54;padding:12px;border-radius:10px}dl{display:grid;grid-template-columns:120px 1fr;gap:10px}dd{margin:0;overflow-wrap:anywhere}
 
 /* PHMS appointment category: cream + warm brown, shared with LINE appointment cards */
-:root{color:#342b21;background:#ede2d0}main{max-width:680px;padding:18px 14px 52px}h1{color:#493820;font-size:1.6rem}h2{color:#493820;font-size:1.22rem}.box{border-color:#e4d8c8;border-radius:18px;box-shadow:0 2px 8px #4d35200c;padding:22px;margin:14px 0}#editor{border-top:5px solid #aa8758}#personPicker{border-top:5px solid #aa8758}label{font-size:1.05rem;color:#44331e;margin:18px 0 7px}input,select,textarea{min-height:54px;border-radius:11px;border-color:#b8aa99;color:#342b21;background:white;font-size:1.05rem}input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #c8ab79;outline-offset:1px}button{background:#5b432b;min-height:54px;border-radius:11px}button.secondary,#relatedClear{background:#eee3d5;color:#583f25}button.secondary:hover,#relatedClear:hover{background:#e5d4bd}.notice{background:#fff4dc;border-color:#d9b77d}.help{color:#62584d;font-size:.95rem}.appointment-card{border-color:#d4c3ad;color:#3c2d1d}.appointment-card span{color:#6a5b48}.appointment-card[aria-pressed="true"]{background:#fff6e9;border-color:#76542d}.combo-results button{color:#44331e;border-color:#e7dbcc}.combo-results button:focus{outline-color:#a68350}.required-star{color:#b42318}.scenario-grid{display:grid;grid-template-columns:1fr;gap:9px;margin:10px 0}.scenario-option{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;color:#3f3123;border:1px solid #d8cab7;padding:14px 15px;min-height:68px;font-weight:500}.scenario-option .scenario-symbol{font-size:1.35rem}.scenario-option .scenario-copy{display:grid;gap:3px;line-height:1.4}.scenario-option small{font-size:.86rem;color:#756758}.scenario-option[aria-pressed="true"]{background:#fff2dc;border:2px solid #947143;color:#3f2b16}.scenario-option:focus-visible{outline:3px solid #bc925f;outline-offset:2px}.scenario-original{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important}.appointment-section{border:1px solid #ece1d2;border-radius:15px;padding:14px 15px 19px;margin:14px 0;background:#fff}.appointment-section-title{font-size:1.12rem;color:#4b3822;background:#f9f2e7;border-radius:11px;padding:13px;margin:22px 0 12px}.appointment-section h3{font-size:1.13rem;color:#4b3822;background:#f9f2e7;border-radius:10px;padding:12px 13px;margin:0 0 10px}.appointment-section>label:first-of-type{margin-top:8px}#relatedAppointmentBox{border:1px solid #e1d2bb;border-radius:14px;background:#fffcf8;padding:14px;margin:16px 0}#relatedAppointmentBox summary{font-weight:700;color:#513b23;font-size:1.07rem;cursor:pointer}#review{background:#5b432b}#connectionStatus{font-size:.97rem}.appointment-section .help{line-height:1.55} @media(min-width:600px){.scenario-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.scenario-option{min-height:104px;align-items:flex-start;flex-direction:column;gap:7px}}
+:root{color:#342b21;background:#f8f5ee}main{max-width:680px;padding:18px 14px 52px}h1{color:#493820;font-size:1.6rem}h2{color:#493820;font-size:1.22rem}.box{border-color:#e4d8c8;border-radius:18px;box-shadow:0 2px 8px #4d35200c;padding:22px;margin:14px 0}#editor{border-top:5px solid #aa8758}#personPicker{border-top:5px solid #aa8758}label{font-size:1.05rem;color:#44331e;margin:18px 0 7px}input,select,textarea{min-height:54px;border-radius:11px;border-color:#b8aa99;color:#342b21;background:white;font-size:1.05rem}input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #c8ab79;outline-offset:1px}button{background:#5b432b;min-height:54px;border-radius:11px}button.secondary,#relatedClear{background:#eee3d5;color:#583f25}button.secondary:hover,#relatedClear:hover{background:#e5d4bd}.notice{background:#fff4dc;border-color:#d9b77d}.help{color:#62584d;font-size:.95rem}.appointment-card{border-color:#d4c3ad;color:#3c2d1d}.appointment-card span{color:#6a5b48}.appointment-card[aria-pressed="true"]{background:#fff6e9;border-color:#76542d}.combo-results button{color:#44331e;border-color:#e7dbcc}.combo-results button:focus{outline-color:#a68350}.required-star{color:#b42318}.scenario-grid{display:grid;grid-template-columns:1fr;gap:9px;margin:10px 0}.scenario-option{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;color:#3f3123;border:1px solid #d8cab7;padding:14px 15px;min-height:68px;font-weight:500}.scenario-option .scenario-symbol{font-size:1.35rem}.scenario-option .scenario-copy{display:grid;gap:3px;line-height:1.4}.scenario-option small{font-size:.86rem;color:#756758}.scenario-option[aria-pressed="true"]{background:#fff2dc;border:2px solid #947143;color:#3f2b16}.scenario-option:focus-visible{outline:3px solid #bc925f;outline-offset:2px}.scenario-original{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important}.appointment-section{border:1px solid #ece1d2;border-radius:15px;padding:14px 15px 19px;margin:14px 0;background:#fff}.appointment-section-title{font-size:1.12rem;color:#4b3822;background:#f9f2e7;border-radius:11px;padding:13px;margin:22px 0 12px}.appointment-section h3{font-size:1.13rem;color:#4b3822;background:#f9f2e7;border-radius:10px;padding:12px 13px;margin:0 0 10px}.appointment-section>label:first-of-type{margin-top:8px}#relatedAppointmentBox{border:1px solid #e1d2bb;border-radius:14px;background:#fffcf8;padding:14px;margin:16px 0}#relatedAppointmentBox summary{font-weight:700;color:#513b23;font-size:1.07rem;cursor:pointer}#review{background:#5b432b}#connectionStatus{font-size:.97rem}.appointment-section .help{line-height:1.55} @media(min-width:600px){.scenario-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.scenario-option{min-height:104px;align-items:flex-start;flex-direction:column;gap:7px}}
 :root{color:#202020}h1,h2,label,.appointment-section-title{color:#202020}input,select,textarea{color:#202020}.help{color:#4c4c4c}.scenario-option,.scenario-option[aria-pressed="true"],.appointment-card{color:#202020}
 .appointment-photo-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}.appointment-photo-item{border:1px solid #d9c6af;border-radius:12px;padding:10px;min-width:0}.appointment-photo-item img{width:100%;height:132px;object-fit:contain;background:#f8f4ef;border-radius:8px;cursor:pointer}.appointment-photo-item p{font-size:.9rem;overflow-wrap:anywhere}.appointment-photo-actions{display:flex;gap:7px;flex-wrap:wrap}.appointment-photo-actions button{flex:1;min-width:68px;padding:8px;font-size:.94rem}.appointment-photo-actions .photo-remove{background:#eee3d5;color:#513b23}#appointmentPhotoDialog{max-width:min(92vw,720px);max-height:90vh;border:1px solid #ccbaa4;border-radius:16px;padding:16px}#appointmentPhotoDialog::backdrop{background:#000b}#appointmentPhotoLarge{display:block;max-width:100%;max-height:75vh;object-fit:contain;margin:0 auto 12px}
 
@@ -220,7 +220,7 @@
 #unitSearch.adaptive-search-collapsed,#unitSearchResults.adaptive-search-collapsed,#hospitalSearch.adaptive-search-collapsed,#hospitalSearchResults.adaptive-search-collapsed{display:none!important}
 #unitQuickCards .adaptive-provider-more{border-style:dashed!important;background:#faf5ec!important}
 /* Header visually matches the LINE appointment card without duplicating patient data. */
-.phms-appointment-header{background:#fff8eb;border:1px solid #e5d4b8;border-top:6px solid #ae8958;border-radius:15px;padding:16px 18px;margin:14px 0;color:#302515}
+.phms-appointment-header{background:#faf0df;border:1px solid #e5d4b8;border-top:6px solid #ae8958;border-radius:15px;padding:16px 18px;margin:14px 0;color:#302515}
 .phms-appointment-header-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .phms-appointment-header h1{font-size:clamp(1.45rem,5vw,1.85rem);margin:0!important;line-height:1.35}
 #appointmentHeaderMode{font-size:.83rem;color:#694d2d;background:#f3e8d6;border-radius:20px;padding:5px 10px;font-weight:650}
@@ -233,7 +233,7 @@
 #relatedAppointmentBox summary{overflow-wrap:anywhere}
 /* Single unified LINE-like appointment card, with no duplicate title or mode badge. */
 #editor.unified-appointment-editor{padding-top:0!important;overflow:hidden}
-#editor .phms-appointment-header{margin:0 -1px 14px!important;border:0!important;border-radius:0!important;border-top:0!important;border-bottom:1px solid #e6d8c2!important;padding:15px 17px!important;background:#fff8eb!important}
+#editor .phms-appointment-header{margin:0 -1px 14px!important;border:0!important;border-radius:0!important;border-top:0!important;border-bottom:1px solid #e6d8c2!important;padding:15px 17px!important;background:#faf0df!important}
 #editor .phms-appointment-header h1{font-size:clamp(1.3rem,5vw,1.7rem)!important}
 #editor #appointmentHeaderPerson{font-size:.94rem;margin-top:5px!important;font-weight:550;color:#654e30}
 #editor #personPicker.embedded-person-picker h2:empty{display:none!important}
@@ -244,7 +244,7 @@
 #editor summary .optional-hint,#editor label .optional-hint{display:inline!important;white-space:nowrap!important}
 /* PHMS v2.4 Compact LINE Card — spacing only; keep elderly-readable font sizes. */
 #editor.unified-appointment-editor{padding:0 16px 18px!important;border-radius:17px!important}
-#editor .phms-appointment-header{margin:0 -16px 11px!important;padding:12px 16px 10px!important;background:#fff8ec!important;border-bottom:0!important}
+#editor .phms-appointment-header{margin:0 -16px 11px!important;padding:12px 16px 10px!important;background:#faf0df!important;border-bottom:0!important}
 #editor .phms-appointment-header h1{font-size:clamp(1.35rem,4.7vw,1.7rem)!important;line-height:1.35}
 #editor #appointmentHeaderPerson{margin:3px 0 0!important;line-height:1.4}
 
@@ -3513,7 +3513,7 @@ html body .phms-font-tools #phmsFontToggle::before{top:4px;bottom:13px;border-ra
 @media(max-width:375px){html body #editor .phms-appointment-header .phms-header-identity h1,html body #edit .phms-header-identity h1,html body .phms-appointment-header .phms-header-identity h1{font-size:clamp(20px,6.2vw,var(--phms-type-title))!important}}
 
 html body #editor{border-radius:var(--phms-radius-form)!important;border-top:6px solid #a58b60!important;overflow:hidden}
-html body #editor .phms-appointment-header{padding:15px 18px 17px!important;background:#fff8ec!important}
+html body #editor .phms-appointment-header{padding:15px 18px 17px!important;background:#faf0df!important}
 html body .phms-appointment-header{border-radius:var(--phms-radius-form)}
 html body #editor .phms-appointment-header .phms-header-person-mode-row{display:block!important;width:100%!important;margin:10px 0 0!important;padding:0!important}
 html body #editor .phms-appointment-header .phms-header-person-mode-row .appointment-mode-bar.phms-header-mode-switch{width:100%!important;margin:0!important;padding:0!important}
@@ -3630,7 +3630,7 @@ body:has(#appointmentDateCalendar[open]){overflow:hidden}
 body{margin:0}
 html body #editor.unified-appointment-editor .phms-appointment-header{
  margin:0 -16px 14px!important;padding:15px 18px 17px!important;
- border:0!important;border-radius:0!important;box-shadow:none!important;background:#fff8ec!important
+ border:0!important;border-radius:0!important;box-shadow:none!important;background:#faf0df!important
 }
 @media(max-width:390px){
  html body #editor.unified-appointment-editor .phms-appointment-header{margin-left:-12px!important;margin-right:-12px!important}
@@ -3661,7 +3661,7 @@ html body #editor .phms-appointment-header .phms-header-person-mode-row{
 html body #editor .phms-appointment-header .phms-header-person-mode-row .appointment-mode-bar.phms-header-mode-switch{
  display:block!important;width:100%!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important
 }
-</style><link rel="stylesheet" href="../shared/form-required-legend.css?v=1"><link rel="stylesheet" href="../shared/person-picker.css?v=4"><script src="../shared/person-picker.mjs?v=4"></script><link rel="stylesheet" href="../shared/connection-status.css?v=3"><script src="../shared/connection-status.mjs?v=2"></script><link rel="stylesheet" href="../shared/form-layout.css?v=3"><style id="phmsEntryCategoryStyle">
+</style><link rel="stylesheet" href="../shared/form-required-legend.css?v=1"><link rel="stylesheet" href="../shared/person-picker.css?v=4"><script src="../shared/person-picker.mjs?v=4"></script><link rel="stylesheet" href="../shared/connection-status.css?v=3"><script src="../shared/connection-status.mjs?v=2"></script><link rel="stylesheet" href="../shared/form-layout.css?v=4"><style id="phmsEntryCategoryStyle">
 /* Medication entry is only a loading header, not a second form or an authorization bypass. */
 /* Without a confirmed route, never flash the appointment UI during LIFF redirects. */
 #neutralStartup{display:none!important}
@@ -3673,13 +3673,13 @@ html[data-phms-entry="unknown"] body main > #neutralStartup{display:block!import
 html[data-phms-entry="unknown"] #connectionStatus[data-state="loading"]{--phms-connection-bg:#f3f4f6;--phms-connection-border:#cbd5e1;--phms-connection-ink:#374151}
 
 #medicationStartup{display:none!important}
-html[data-phms-entry="medication"]{background:#eedce2!important;color:#302629!important}
-html[data-phms-entry="medication"] body{background:#eedce2!important}
+html[data-phms-entry="medication"]{background:#f7f2f5!important;color:#302629!important}
+html[data-phms-entry="medication"] body{background:#f7f2f5!important}
 html[data-phms-entry="medication"] body main > :not(#connectionStatus):not(#medicationStartup){display:none!important}
 html[data-phms-entry="medication"] body main > #medicationStartup{
  display:block!important;box-sizing:border-box;width:100%;margin:var(--phms-form-margin,14px) 0!important;
  padding:0!important;border:1px solid #e7cbd2;border-top:6px solid #b55c6c;border-radius:var(--phms-radius-form,17px);
- overflow:hidden;background:#fff4f6!important;color:#302629!important;box-shadow:0 2px 8px #963f5008;
+ overflow:hidden;background:#fbeaf0!important;color:#302629!important;box-shadow:0 2px 8px #963f5008;
 }
 #medicationStartup .startup-header{padding:15px 18px 17px}
 #medicationStartup .startup-top{display:grid;grid-template-columns:minmax(0,1fr) 82px;gap:8px;align-items:center}
@@ -3695,10 +3695,10 @@ html[data-phms-entry="medication"] body main > #medicationStartup{
 html[data-phms-entry="medication"] #connectionStatus[data-state="loading"]{--phms-connection-bg:#fff4f6;--phms-connection-border:#d9a5b1;--phms-connection-ink:#823548}
 </style></head><body><main>
 
-<header class="phms-appointment-header" aria-label="เพิ่มนัดหมายใหม่"><div class="phms-appointment-header-top"><div class="phms-header-identity"><h1>📅 เพิ่มนัดหมาย</h1><p id="appointmentHeaderPerson">ยังไม่ได้เลือกบุคคล</p></div><div class="phms-font-tools"><span id="phmsUiVersion" class="phms-ui-version">v2.4.90.92</span><button id="phmsFontToggle" type="button" aria-label="ปรับขนาดตัวอักษร" aria-pressed="true"><span class="font-symbol" aria-hidden="true">กก</span><span data-font-label>ตัวใหญ่</span></button></div></div></header><p class="notice phms-connection-status" id="connectionStatus" role="status" aria-live="polite" data-state="loading" data-theme="appointment">⏳ กำลังเปิด LINE… (ขั้นที่ 1/3)</p><script>document.getElementById('connectionStatus').dataset.theme=document.documentElement.dataset.phmsEntry;</script>
+<header class="phms-appointment-header" aria-label="เพิ่มนัดหมายใหม่"><div class="phms-appointment-header-top"><div class="phms-header-identity"><h1>📅 เพิ่มนัดหมาย</h1><p id="appointmentHeaderPerson">ยังไม่ได้เลือกบุคคล</p></div><div class="phms-font-tools"><span id="phmsUiVersion" class="phms-ui-version">v2.4.90.93</span><button id="phmsFontToggle" type="button" aria-label="ปรับขนาดตัวอักษร" aria-pressed="true"><span class="font-symbol" aria-hidden="true">กก</span><span data-font-label>ตัวใหญ่</span></button></div></div></header><p class="notice phms-connection-status" id="connectionStatus" role="status" aria-live="polite" data-state="loading" data-theme="appointment">⏳ กำลังเปิด LINE… (ขั้นที่ 1/3)</p><script>document.getElementById('connectionStatus').dataset.theme=document.documentElement.dataset.phmsEntry;</script>
 <section id="neutralStartup" aria-label="กำลังเปิดฟอร์ม"><h1>อิ่มอุ่น · PHMS</h1><p>กำลังตรวจสอบประเภทฟอร์ม</p></section>
 <section id="medicationStartup" aria-label="เพิ่มข้อมูลยา">
- <header class="startup-header"><div class="startup-top"><div><h1>💊 เพิ่มข้อมูลยา</h1><p class="startup-person">ยังไม่ได้เลือกบุคคล</p></div><div class="startup-tools" aria-hidden="true"><span class="startup-version">v2.4.55</span><span class="startup-font">กก ตัวใหญ่</span></div></div><div class="startup-mode" aria-hidden="true"><span>✨ แบบง่าย</span><span>🛠️ แบบละเอียด</span></div></header>
+ <header class="startup-header"><div class="startup-top"><div><h1>💊 เพิ่มข้อมูลยา</h1><p class="startup-person">ยังไม่ได้เลือกบุคคล</p></div><div class="startup-tools" aria-hidden="true"><span class="startup-version">v2.4.56</span><span class="startup-font">กก ตัวใหญ่</span></div></div><div class="startup-mode" aria-hidden="true"><span>✨ แบบง่าย</span><span>🛠️ แบบละเอียด</span></div></header>
 </section>
 <section id="personPicker" class="box hidden"><h2></h2><label for="personSelect">👤 เพิ่มนัดให้ใคร <span class="required-star" aria-label="จำเป็นต้องเลือก">*</span></label><select id="personSelect"><option value="">เลือกบุคคล</option></select><p class="error" id="personStatus" role="status"></p></section>
 <section id="editor" class="box simple-ui"><h2>รายละเอียดการนัด</h2><p id="requiredLegend" class="phms-required-legend"><span class="phms-required-mark" aria-hidden="true">*</span> <span>จำเป็นต้องกรอก</span></p><p id="selectedPersonLabel" role="status">ยังไม่ได้เลือกบุคคล</p>
@@ -3952,9 +3952,9 @@ function handoffMedicationAfterLiff(){
  try{sessionStorage.setItem('phms.medication.lineBridge.v1',JSON.stringify({token,createdAt:Date.now()}))}catch{return false}
  // Open the explicitly released medication form, not the legacy alias.
  // Keep the selected family-person UUID and the authenticated LINE bridge.
- const target=new URL('../medication/v2.4.55.html',location.href),member=resolveAppointmentMemberDeepLink();
+ const target=new URL('../medication/v2.4.56.html',location.href),member=resolveAppointmentMemberDeepLink();
  if(member)target.searchParams.set('member',member);
- target.searchParams.set('v','2.4.55');target.searchParams.set('from','liff');
+ target.searchParams.set('v','2.4.56');target.searchParams.set('from','liff');
  location.replace(target.href);return true;
 }
 
