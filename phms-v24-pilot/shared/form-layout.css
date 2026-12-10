@@ -111,3 +111,17 @@ html body main #editor#editor.unified-appointment-editor #personPicker.embedded-
 html body main #edit#edit.panel #personArea .phms-person-grid{margin-top:0!important;margin-bottom:0!important}
 html body main #editor#editor.unified-appointment-editor #personPicker.embedded-person-picker > label[for="personSelect"],
 html body main #edit#edit.panel #personArea .phms-person-heading{margin-bottom:var(--phms-heading-gap)!important}
+
+/* v1.3: Loading/error card is a single continuous category surface.
+ * The ready-only 14px header/body gap must not survive when the body is hidden.
+ * Match the exact unified selectors above, with the access-state specificity. */
+html:is([data-phms-access="pending"],[data-phms-access="blocked"]) body main #edit#edit.panel{
+ padding-bottom:0!important;background:#fff4f6!important;
+}
+html:is([data-phms-access="pending"],[data-phms-access="blocked"]) body main #editor#editor.unified-appointment-editor{
+ padding-bottom:0!important;background:#fff8ec!important;
+}
+html:is([data-phms-access="pending"],[data-phms-access="blocked"]) body main #edit#edit.panel > .phms-medication-header,
+html:is([data-phms-access="pending"],[data-phms-access="blocked"]) body main #editor#editor.unified-appointment-editor > .phms-appointment-header{
+ margin-bottom:0!important;
+}

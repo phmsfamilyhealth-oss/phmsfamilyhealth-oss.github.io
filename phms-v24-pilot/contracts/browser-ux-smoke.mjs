@@ -27,6 +27,25 @@ const base = 'http://127.0.0.1:'+port+'/phms-v24-pilot/prototype/index.html';
 let browser;
 const member='11111111-1111-4111-8111-111111111111';
 const avatarUrl='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+async function assertLoadingSurface(page,category,changeState=false){
+ const actual=await page.evaluate(({category,changeState})=>{
+  const root=document.documentElement,previous=root.dataset.phmsAccess;
+  const card=document.querySelector(category==='medication'?'#edit.panel':'#editor.unified-appointment-editor');
+  const header=card?.querySelector(category==='medication'?'.phms-medication-header':'.phms-appointment-header');
+  if(!card||!header)throw Error('loading card missing');
+  function read(){const c=getComputedStyle(card),h=getComputedStyle(header);return {card:c.backgroundColor,header:h.backgroundColor,padding:c.paddingBottom,margin:h.marginBottom,seam:Math.round(card.getBoundingClientRect().bottom-header.getBoundingClientRect().bottom-parseFloat(c.borderBottomWidth))};}
+  const out={};try{if(changeState){for(const state of ['pending','blocked']){root.dataset.phmsAccess=state;out[state]=read();}}else{out[previous]=read();}}finally{if(changeState)root.dataset.phmsAccess=previous;}
+  return out;
+ },{category,changeState});
+ assert.ok(Object.keys(actual).length);
+ for(const [state,result] of Object.entries(actual)){
+  assert.ok(['pending','blocked'].includes(state));
+  assert.equal(result.card,result.header,category+' '+state+' must have one surface');
+  assert.equal(result.padding,'0px');assert.equal(result.margin,'0px');
+  assert.ok(Math.abs(result.seam)<=1,category+' '+state+' white seam: '+JSON.stringify(result));
+ }
+ console.log('BROWSER_LOADING_SURFACE_PASS',category,JSON.stringify(actual));
+}
 try {
  browser=await chromium.launch({headless:true});
  for(const scenario of ['line-selected','direct-unselected']){
@@ -136,6 +155,7 @@ try {
   });
   const avatarSelector=scenario==='line-selected'?'#appointmentHeaderPerson .phms-person-avatar img':'#personPicker .phms-person-avatar img';
   await page.waitForFunction(selector=>{const img=document.querySelector(selector);return img?.complete&&img.naturalWidth>0;},avatarSelector,{timeout:8000});
+  await assertLoadingSurface(page,'appointment',true);
   console.log('BROWSER_APPOINTMENT_AVATAR_PASS',scenario);
   console.log('BROWSER_UI_SMOKE',scenario,JSON.stringify({...state,errors}));
   assert.equal(errors.length,0,'Browser JS errors indicate the OLD bare HTML will show');
@@ -745,10 +765,12 @@ try {
   assert.equal(await page.locator('#lineHint').getAttribute('data-theme'),'medication');
   assert.equal(await page.locator('.phms-appointment-header').count(),0);
   assert.equal(unexpectedAppointmentCalls,0);
+  await assertLoadingSurface(page,'medication');
   console.log('BROWSER_MEDICATION_STARTUP_STAGE_3_PASS');
   releasePeople();
   await page.waitForFunction(()=>document.getElementById('headerPerson')?.textContent==='👤 เพิ่มยาให้: ยายปุ'&&document.getElementById('personArea')?.hidden===true&&!document.getElementById('person'),null,{timeout:8000});
   await page.waitForFunction(()=>{const img=document.querySelector('#headerPerson .phms-person-avatar img');return img?.complete&&img.naturalWidth>0;},null,{timeout:8000});
+  await assertLoadingSurface(page,'medication',true);
   console.log('BROWSER_MEDICATION_LOCKED_HEADER_AVATAR_PASS');
   const med=await page.evaluate(()=>({
    version:document.querySelector('.version')?.textContent?.trim(),
