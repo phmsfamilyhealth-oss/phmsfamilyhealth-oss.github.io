@@ -741,8 +741,16 @@ try {
    assert.deepEqual(await checklistValues(),['📅 ใบนัด (ตรวจสอบวันเวลาอีกครั้ง)','💊 ยาประจำตัว']);
    await page.locator('.appointment-mode-bar .phms-mode-segment[data-mode="full"]').click();
    await page.locator('.appointment-mode-bar .phms-mode-segment[data-mode="simple"]').click();
-   await page.locator('#scenarioFlow .scenario-option[data-scenario="walk_in"]').click();
-   await page.locator('#scenarioFlow .scenario-option[data-scenario="booked"]').click();
+   // This fixture already contains entered appointment-specific fields. Accept any
+   // data-impact warning before asserting the next state, rather than auto-dismissing.
+   const acceptImpact=d=>d.accept();
+   page.on('dialog',acceptImpact);
+   try{
+    await page.locator('#scenarioFlow .scenario-option[data-scenario="walk_in"]').click();
+    assert.equal(await page.locator('#scenarioFlow .scenario-option[data-scenario="walk_in"]').getAttribute('aria-pressed'),'true');
+    await page.locator('#scenarioFlow .scenario-option[data-scenario="booked"]').click();
+    assert.equal(await page.locator('#scenarioFlow .scenario-option[data-scenario="booked"]').getAttribute('aria-pressed'),'true');
+   }finally{page.off('dialog',acceptImpact);}
    assert.deepEqual(await checklistValues(),['📅 ใบนัด (ตรวจสอบวันเวลาอีกครั้ง)','💊 ยาประจำตัว'],'Mode/type changes must not re-seed deleted defaults');
    // Exercise the current authenticated confirmation path, including both photo kinds.
    await page.locator('.appointment-mode-bar .phms-mode-segment[data-mode="full"]').click();
