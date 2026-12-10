@@ -31,8 +31,7 @@
 /* Empty status nodes must not create browser-default paragraph margins between heading and picker cards. */
 #editor#editor #personPicker.embedded-person-picker #personStatus:empty{display:none!important;margin:0!important;padding:0!important}
 
-.phms-person-change-notice{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px;border:1px solid currentColor;border-radius:12px;background:var(--phms-header-bg,#fff);color:inherit}.phms-person-change-notice p{grid-column:1/-1;margin:0;line-height:1.5}.phms-person-change-notice button{min-height:44px;white-space:normal}
 
 /* Person-centric palette: saved identity colors, accessible selected foreground. */
 #editor#editor .phms-person-grid > button.phms-person-member,#edit#edit .phms-person-grid > button.phms-person-member{background:var(--phms-person-card-soft,var(--phms-person-soft))!important}
-#editor#editor .phms-person-grid > button.phms-person-member[aria-pressed="true"],#edit#edit .phms-person-grid > button.phms-person-member[aria-pressed="true"]{background:var(--phms-person-card-solid,var(--phms-person-accent))!important;color:var(--phms-person-card-ink,#fff)!important}
+#editor#editor .phms-person-grid > button.phms-person-member[aria-pressed="true"],#edit#edit .phms-person-grid > button.phms-person-member[aria-pressed="true"]{background:var(--phms-person-card-solid,var(--phms-person-accent))!important;color:#fff!important}

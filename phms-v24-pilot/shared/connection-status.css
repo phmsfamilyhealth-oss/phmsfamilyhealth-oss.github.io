@@ -44,3 +44,6 @@ html:is([data-phms-access="pending"],[data-phms-access="blocked"])[data-phms-ent
 }
 
 main > .phms-preview-connect{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;min-height:44px;margin:8px 0 16px;padding:10px 12px;border:0;border-radius:12px;background:#f2e7d7;color:#76532f;font-size:var(--phms-type-control,16px);font-weight:700;text-decoration:none;text-align:center}main > .phms-preview-connect[hidden]{display:none!important}
+
+/* Preview layout: identical two-line notice and full-width action. */
+main > .phms-preview-banner strong{display:block;font-weight:700}main > .phms-preview-banner span{display:block}main > .phms-preview-connect{min-height:44px!important;border-radius:12px!important;text-decoration:none!important;background:#f2e7d7!important;color:#76532f!important}

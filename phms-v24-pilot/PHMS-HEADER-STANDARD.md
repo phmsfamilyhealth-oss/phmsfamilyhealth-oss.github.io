@@ -82,3 +82,5 @@ Photo preferences and metadata use the existing trusted SQL connection with expl
 **PHMS global UI policy v1.13:** All future forms default to Large Text, with optional explicit smaller preference. Selected color cards need no redundant checkmark; retain accessible pressed state. Person changes use inline confirmation when draft data exists, no native browser confirmation. Current implementation medication v2.4.64 / appointment v2.4.90.101; other surfaces require separate audit.
 
 **Person-centric palette and preview v1.14:** Saved person color controls pastel unselected and darker selected fill; contrast-selected black/white text, no checkmark. Missing color falls back to category. Preview banner uses category palette and identical copy, separate LINE action; preview remains non-writing. Medication v2.4.65 / appointment v2.4.90.102.
+
+**v1.15:** White selected member text only; darken saved hue to relative luminance <= .175 (white contrast >= 4.66:1). Immediate person switch, clear unsaved previous-person fields, preserve saved records and busy/access gates. Preview two-line themed notice and separate LINE action. Medication v2.4.66 / appointment v2.4.90.103.
