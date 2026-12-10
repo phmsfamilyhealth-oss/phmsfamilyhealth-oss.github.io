@@ -40,7 +40,7 @@ try{
  await page.route('**/functions/v1/phms-v24-appointment-read',async route=>{
   let request={};try{request=JSON.parse(route.request().postData()||'{}')}catch{}
   const response=request.action==='person_options'
-   ?{ok:true,people:[{id:member,name:'ผู้ป่วยทดสอบ'},{id:member2,name:'สมาชิกทดสอบ 2'}],activePersonId:null}
+   ?{ok:true,people:[{id:member,name:'ผู้ป่วยทดสอบ'},{id:member2,name:'สมาชิกทดสอบ 2'}],activePersonId:member}
    :request.action==='provider_catalog'
     ?{ok:true,catalog:{organizations:[{id:hospital,name:'โรงพยาบาลทดสอบ',display_name:'โรงพยาบาลทดสอบ'}],
       units:[{id:clinic,organization_id:hospital,name:'อายุรกรรม',is_verified:true}],
@@ -97,10 +97,14 @@ try{
   body:JSON.stringify({ok:true,template:null,canSaveTemplate:false})
  }));
 
- await page.goto(base,{waitUntil:'load'});
- await page.waitForFunction(()=>!document.getElementById('personPicker')?.hidden&&!!document.querySelector('#personPicker [data-person-value="11111111-1111-4111-8111-111111111111"]'),null,{timeout:15000});
- await page.locator(`#personPicker [data-person-value="${member}"]`).click();
+ await page.goto(base+'?member='+member,{waitUntil:'load'});
  await page.waitForFunction(()=>document.getElementById('personSelect')?.value==='11111111-1111-4111-8111-111111111111');
+ // The LINE preselection is deliberately collapsed; simulate entering the in-form picker state for this switch regression.
+ await page.evaluate(()=>{
+  const select=document.getElementById('personSelect');
+  select.dispatchEvent(new Event('change',{bubbles:true}));
+ });
+ await page.waitForFunction(()=>!document.getElementById('personPicker').hidden&&Array.from(document.querySelectorAll('#personPicker button')).some(button=>button.textContent.includes('เปลี่ยนบุคคล')),null,{timeout:15000});
  await page.waitForFunction(()=>{
   const open=document.getElementById('draftOpenArea'),button=document.getElementById('systemDraftOpen');
   return open&&button&&!open.hidden&&!button.disabled;
