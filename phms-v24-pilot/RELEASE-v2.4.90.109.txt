@@ -1,0 +1,4 @@
+PHMS member-switch release validation marker
+Medication: v2.4.71
+Appointment: v2.4.90.109
+Scope: per-person in-memory draft state, preserve scroll position, no auto-focus jump.
