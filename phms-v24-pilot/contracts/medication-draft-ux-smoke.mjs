@@ -79,7 +79,7 @@ try{
  await page.waitForSelector('#fields button[data-choice="kind"]',{state:'visible'});
  await page.locator('#fields button[data-choice="kind"]').first().click();
  await page.waitForSelector('#fields [data-key="name"]',{state:'visible'});
- assert.equal(await page.locator('#fields [data-key="name"]').inputValue(),'','A new person must not inherit another person's medication name');
+ assert.equal(await page.locator('#fields [data-key="name"]').inputValue(),'','A new person must not inherit prior medication data');
 
  await page.locator('#person').selectOption('ผู้ป่วยตัวอย่าง 1');
  await page.waitForFunction(()=>document.querySelector('#fields [data-key="name"]')?.value==='ยาทดสอบคนที่หนึ่ง รุ่นสอง');
