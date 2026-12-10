@@ -200,7 +200,7 @@ try {
    // with different viewport sizes, banners or account preferences.
    const layoutPage=await context.newPage();
    await layoutPage.route('https://static.line-scdn.net/liff/edge/2/sdk.js',route=>route.fulfill({status:200,contentType:'text/javascript',body:"window.liff={init:async()=>{},isLoggedIn:()=>true,getIDToken:()=> 'synthetic-layout-token',isInClient:()=>true}"}));
-   await layoutPage.route('**/functions/v1/phms-v24-medication-read',route=>route.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify({ok:true,people:[{id:member,name:'ยายปุ'}]})}));
+   await layoutPage.route('**/functions/v1/phms-v24-medication-read',route=>route.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify({ok:true,people:[{id:member,name:'ยายปุ',cardColor:'#aabbcc',avatarUrl},{id:member2,name:'สมาชิกทดสอบ 2',cardColor:'#ccbbaa',avatarUrl}]})}));
    await layoutPage.goto(base.replace('/prototype/index.html','/medication/index.html'),{waitUntil:'load'});
    await layoutPage.waitForFunction(()=>document.documentElement.dataset.phmsAccess==='ready');
    const layoutMetrics=(p,isMed)=>p.evaluate(m=>{
