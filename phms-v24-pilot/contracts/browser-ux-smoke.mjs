@@ -620,6 +620,7 @@ try {
     '📅 ใบนัด (ตรวจสอบวันเวลาอีกครั้ง)'
    ],'Default items must remain editable');
    await page.locator('#prepItems .checklist-row button.phms-delete-button').first().click();
+   await page.waitForFunction(()=>{const values=[...document.querySelectorAll('#prepItems .checklist-row textarea[aria-label^="แก้ไขรายการ"]')].map(el=>el.value);return values.length===1&&values[0]==='📅 ใบนัด (ตรวจสอบวันเวลาอีกครั้ง)';});
    assert.deepEqual(await checklistValues(),['📅 ใบนัด (ตรวจสอบวันเวลาอีกครั้ง)'],'Deleted default must disappear');
    const buttonDimensions=await page.locator('#prepItems .phms-delete-button').first().evaluate(button=>{
     const face=button.querySelector('.phms-delete-face');
