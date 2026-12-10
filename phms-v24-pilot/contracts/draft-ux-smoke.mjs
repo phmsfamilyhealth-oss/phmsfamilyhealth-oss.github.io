@@ -40,7 +40,7 @@ try{
  await page.route('**/functions/v1/phms-v24-appointment-read',async route=>{
   let request={};try{request=JSON.parse(route.request().postData()||'{}')}catch{}
   const response=request.action==='person_options'
-   ?{ok:true,people:[{id:member,name:'ผู้ป่วยทดสอบ'},{id:member2,name:'สมาชิกทดสอบ 2'}],activePersonId:member}
+   ?{ok:true,people:[{id:member,name:'ผู้ป่วยทดสอบ'},{id:member2,name:'สมาชิกทดสอบ 2'}],activePersonId:null}
    :request.action==='provider_catalog'
     ?{ok:true,catalog:{organizations:[{id:hospital,name:'โรงพยาบาลทดสอบ',display_name:'โรงพยาบาลทดสอบ'}],
       units:[{id:clinic,organization_id:hospital,name:'อายุรกรรม',is_verified:true}],
@@ -97,7 +97,9 @@ try{
   body:JSON.stringify({ok:true,template:null,canSaveTemplate:false})
  }));
 
- await page.goto(base+'?member='+member,{waitUntil:'load'});
+ await page.goto(base,{waitUntil:'load'});
+ await page.waitForFunction(()=>!document.getElementById('personPicker')?.hidden&&!!document.querySelector('#personPicker [data-person-value="11111111-1111-4111-8111-111111111111"]'),null,{timeout:15000});
+ await page.locator(`#personPicker [data-person-value="${member}"]`).click();
  await page.waitForFunction(()=>document.getElementById('personSelect')?.value==='11111111-1111-4111-8111-111111111111');
  await page.waitForFunction(()=>{
   const open=document.getElementById('draftOpenArea'),button=document.getElementById('systemDraftOpen');
@@ -110,6 +112,7 @@ try{
   deleteFolded:document.getElementById('draftManagement').hidden,
   saveHiddenInitially:getComputedStyle(document.getElementById('systemDraftBar')).display==='none',
   openText:document.getElementById('systemDraftOpen').textContent,
+   personChangeVisible:Array.from(document.querySelectorAll('#personPicker button')).some(button=>button.textContent.includes('เปลี่ยนบุคคล')),
    draftButtonWidth:document.getElementById('systemDraftOpen').getBoundingClientRect().width,
    draftAreaWidth:document.getElementById('draftOpenArea').getBoundingClientRect().width
  }));
@@ -118,6 +121,7 @@ try{
  assert.equal(layout.deleteFolded,true,'Legacy bulk-delete control must stay hidden');
  assert.equal(layout.saveHiddenInitially,true,'Save draft must remain hidden before minimum fields are complete');
  assert.match(layout.openText,/คลังร่างนัดหมาย/);
+ assert.equal(layout.personChangeVisible,true,'A selected person must remain visible with a change-person action in direct-entry mode');
  assert.ok(layout.draftButtonWidth<layout.draftAreaWidth*.75,`Draft library trigger must remain compact (button ${layout.draftButtonWidth}px / area ${layout.draftAreaWidth}px)`);
 
  // Empty library: no automatic prompt, and the library is opened only on request.
