@@ -1,6 +1,7 @@
 // Profile enrichment runs only after category authorization; additionally enforce persons/view.
 async function visualProfile(supabase,actor,rows,centralCanAccess,signPersonPhoto){
  const map=new Map();
+ let inlineBudget=3*1024*1024; // Bound the authorized response across all families.
  for(let offset=0;offset<rows.length;offset+=4){
   await Promise.all(rows.slice(offset,offset+4).map(async row=>{
    try{
@@ -8,7 +9,7 @@ async function visualProfile(supabase,actor,rows,centralCanAccess,signPersonPhot
     const [color,pref,photos]=await Promise.all([
      supabase.from('person_ui_preferences').select('card_color').eq('person_id',row.person_id).maybeSingle(),
      supabase.from('person_photo_preferences').select('photo_id').eq('viewer_user_id',actor.userId).eq('family_person_id',row.id).maybeSingle(),
-     supabase.from('person_photos').select('id,uploaded_by,visibility,is_person_shared_default,object_name,bucket_id,mime_type').eq('family_person_id',row.id).eq('family_id',row.family_id).eq('person_id',row.person_id).eq('status','active').order('created_at',{ascending:false}).limit(100)
+     supabase.from('person_photos').select('id,uploaded_by,visibility,is_person_shared_default,object_name,bucket_id,mime_type,byte_size').eq('family_person_id',row.id).eq('family_id',row.family_id).eq('person_id',row.person_id).eq('status','active').order('created_at',{ascending:false}).limit(100)
     ]);
     const value=String(color.data?.card_color||'');
     const profile={cardColor:/^#[0-9a-f]{6}$/i.test(value)?value:null,avatarUrl:null};
@@ -17,7 +18,10 @@ async function visualProfile(supabase,actor,rows,centralCanAccess,signPersonPhot
     const allowed=photos.data.filter(p=>(p.visibility==='shared'||p.uploaded_by===actor.userId)&&p.bucket_id==='phms-person-photos'&&typeof p.object_name==='string'&&/^image\/(jpeg|png|webp|gif)$/.test(p.mime_type||''));
     const photo=allowed.find(p=>p.id===pref.data?.photo_id)||allowed.find(p=>p.visibility==='shared'&&p.is_person_shared_default);
     if(!photo)return;
-    const signed=typeof signPersonPhoto==='function'?await signPersonPhoto(photo.bucket_id,photo.object_name):null;
+    const size=Number(photo.byte_size);
+    const inlineLimit=Number.isFinite(size)&&size>0&&size<=512*1024&&size<=inlineBudget?size:0;
+    inlineBudget-=inlineLimit;
+    const signed=typeof signPersonPhoto==='function'?await signPersonPhoto(photo.bucket_id,photo.object_name,photo.mime_type,inlineLimit):null;
     if(typeof signed==='string'&&signed)profile.avatarUrl=signed;
    }catch{/* profile failure never blocks existing authorized member list */}
   }));
