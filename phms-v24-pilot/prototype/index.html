@@ -4066,7 +4066,7 @@ function handoffMedicationAfterLiff(){
  // Keep the selected family-person UUID and the authenticated LINE bridge.
  const target=new URL('../medication/v2.4.75.html',location.href),member=resolveAppointmentMemberDeepLink();
  if(member)target.searchParams.set('member',member);
- target.searchParams.set('v','2.4.73');target.searchParams.set('from','liff');
+ target.searchParams.set('v','2.4.75');target.searchParams.set('from','liff');
  location.replace(target.href);return true;
 }
 
@@ -4576,10 +4576,12 @@ function removeChecklistItem(item){
  const index=checklistItems.indexOf(item);
  if(index<0)return;
  checklistItems.splice(index,1);
- renderChecklist();
- // Keep keyboard focus on the next accessible item if available.
- const remaining=$('prepItems').querySelectorAll('.checklist-delete');
- (remaining[Math.min(index,remaining.length-1)]||$('prepAdd')).focus({preventScroll:true});
+ requestAnimationFrame(()=>{
+  renderChecklist();
+  // Keep keyboard focus on the next accessible item if available.
+  const remaining=$('prepItems').querySelectorAll('.checklist-delete');
+  (remaining[Math.min(index,remaining.length-1)]||$('prepAdd')).focus({preventScroll:true});
+ });
 }
 function resetChecklistToDefaults(){
  checklistItems=DEFAULT_APPOINTMENT_CHECKLIST.map(title=>({title,status:'pending'}));
@@ -4609,7 +4611,14 @@ function renderChecklist(){
   const row=document.createElement('div');row.className='checklist-row';
   const checkbox=document.createElement('input');checkbox.type='checkbox';checkbox.checked=item.status==='completed';
   checkbox.setAttribute('aria-label','เตรียมแล้ว: '+item.title);
-  checkbox.addEventListener('change',()=>{item.status=checkbox.checked?'completed':'pending';renderChecklist();});
+  checkbox.addEventListener('change',()=>{
+   const focusIndex=index;
+   item.status=checkbox.checked?'completed':'pending';
+   requestAnimationFrame(()=>{
+    renderChecklist();
+    $('prepItems').querySelectorAll('input[type="checkbox"]')[focusIndex]?.focus({preventScroll:true});
+   });
+  });
   // Editable one-line by default, auto-growing only when the Thai text wraps.
   const name=document.createElement('textarea');name.className='checklist-name';name.rows=1;
   name.value=item.title;name.maxLength=160;name.setAttribute('aria-label','แก้ไขรายการที่ '+(index+1));
@@ -4617,7 +4626,7 @@ function renderChecklist(){
   name.addEventListener('change',()=>{
    const v=name.value.replace(/\s*\n\s*/g,' ').trim();
    if(!v||checklistItems.some((x,i)=>i!==index&&x.title.toLocaleLowerCase('th-TH')===v.toLocaleLowerCase('th-TH'))){name.value=item.title;return;}
-   item.title=v;renderChecklist();
+   item.title=v;requestAnimationFrame(()=>renderChecklist());
   });
   const remove=makePhmsDeleteButton('ลบ '+item.title,()=>removeChecklistItem(item));
   row.append(checkbox,name,remove);list.append(row);
