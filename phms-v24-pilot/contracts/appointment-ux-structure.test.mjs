@@ -495,9 +495,9 @@ test('private person photo metadata bypasses no permissions and uses only the au
 test('category canvases remain independent of the access gate',()=>{
  const layout=readFileSync(new URL('../shared/form-layout.css',import.meta.url),'utf8');
  const med=readFileSync(new URL('../medication/index.html',import.meta.url),'utf8');
- const versioned=readFileSync(new URL('../medication/v2.4.73.html',import.meta.url),'utf8');
+ const versioned=readFileSync(new URL('../medication/v2.4.75.html',import.meta.url),'utf8');
  assert.equal(med,versioned);
- assert.ok(med.includes('>v2.4.73</span>'));assert.ok(page.includes('id="phmsUiVersion" class="phms-ui-version">v2.4.90.113</span>'));
+ assert.ok(med.includes('>v2.4.75</span>'));assert.ok(page.includes('id="phmsUiVersion" class="phms-ui-version">v2.4.90.114</span>'));
  assert.ok(med.includes('data-phms-entry="medication" data-phms-access="pending"'));
  assert.ok(med.includes('medicationPersonStateCache'));
  assert.ok(page.includes('appointmentPersonStateCache'));
@@ -564,6 +564,8 @@ test('appointment person changes preserve per-person state and viewport without 
  assert.ok(page.includes('visitStops:visitStops.map'));
  assert.ok(page.includes('function maybeRestoreAppointmentProviderFields(person)'));
  assert.ok(page.includes('if(appointmentPersonSwitching)return;'));
+ assert.ok(page.includes('item.title=v;requestAnimationFrame(()=>renderChecklist());'));
+ assert.ok(page.includes('requestAnimationFrame(()=>renderChecklist());'));
 });
 test('shared person picker supports tap-again deselection',()=>{
  const picker=readFileSync(new URL('../shared/person-picker.mjs',import.meta.url),'utf8');
@@ -597,6 +599,6 @@ test('shared person picker avoids duplicate redraw after person change event',()
 });
 
 test('appointment medication handoff opens the current released medication version',()=>{
- assert.ok(page.includes("medication/v2.4.73.html"));
- assert.ok(page.includes("target.searchParams.set('v','2.4.73')"));
+ assert.ok(page.includes("medication/v2.4.75.html"));
+ assert.ok(page.includes("target.searchParams.set('v','2.4.75')"));
 });
