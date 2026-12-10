@@ -102,8 +102,9 @@ try{
 
  // Nonexistent draft returns actionable text; never erases the form.
  await page.locator('#systemDraftOpen').click();
- await page.waitForFunction(()=>document.getElementById('draftOpenStatus').textContent.includes('ยังไม่มีร่าง'));
+ await page.waitForFunction(()=>document.getElementById('draftLibraryDialog').open&&document.querySelector('#draftChoiceList .phms-draft-list-title')?.textContent.includes('ยังไม่มีร่างนัดหมาย'));
  assert.equal(stored,null);
+ await page.locator('#draftLibraryDialog .phms-draft-accept').click();
  await page.locator('#purpose').evaluate(el=>{el.value='ตรวจเข่าครั้งแรก';el.dispatchEvent(new Event('input',{bubbles:true}));});
  await page.locator('#additionalNote').evaluate(el=>{el.value='หมายเหตุทดสอบ';el.dispatchEvent(new Event('input',{bubbles:true}));});
  await page.locator('#systemDraftSave').click();
@@ -115,6 +116,8 @@ try{
  // A new unsaved value must not be silently replaced: show a clear confirmation.
  await page.locator('#purpose').evaluate(el=>{el.value='ข้อความที่ยังไม่ได้เก็บ';el.dispatchEvent(new Event('input',{bubbles:true}));});
  await page.locator('#systemDraftOpen').click();
+ await page.waitForFunction(()=>document.getElementById('draftLibraryDialog').open&&document.querySelectorAll('#draftChoiceList .phms-draft-list-item').length===1);
+ await page.locator('#draftChoiceList .phms-draft-list-open').first().click();
  await page.waitForFunction(()=>document.getElementById('draftOverwriteDialog').open);
  assert.equal(await page.locator('#purpose').inputValue(),'ข้อความที่ยังไม่ได้เก็บ');
  await page.locator('#draftOverwriteDialog .phms-draft-accept').click();
@@ -130,7 +133,7 @@ try{
  await page.waitForFunction(()=>document.getElementById('draftDeleteDialog').open);
  assert.ok(stored,'Delete must require confirmation');
  await page.locator('#draftDeleteDialog .phms-draft-danger').click();
- await page.waitForFunction(()=>document.getElementById('draftOpenStatus').textContent.includes('ลบร่างนี้แล้ว'));
+ await page.waitForFunction(()=>document.getElementById('draftOpenStatus').textContent.includes('ลบร่างแล้ว'));
  assert.equal(stored,null);
  assert.equal(await page.locator('#draftManagement').evaluate(el=>el.hidden),true);
  assert.equal(await page.locator('#purpose').inputValue(),'ตรวจเข่าครั้งแรก','Deleting stored draft must not clear current form');
