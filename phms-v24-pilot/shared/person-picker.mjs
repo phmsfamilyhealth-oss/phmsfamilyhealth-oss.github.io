@@ -29,9 +29,11 @@
   const p=profiles.get(id),el=document.createElement('span');el.className='phms-person-avatar';el.setAttribute('aria-hidden','true');el.textContent='👤';
   el.style.setProperty('--phms-avatar-color',profileColor(id)||'#9ca3af');
   try{
-   const url=new URL(p?.avatarUrl||'');
-   if(url.origin==='https://buxvdlfrikpwdscdlcfd.supabase.co'&&url.pathname.startsWith('/storage/v1/object/sign/phms-person-photos/')){
-    const img=document.createElement('img');img.alt='';img.referrerPolicy='no-referrer';img.addEventListener('error',()=>img.remove(),{once:true});img.src=url.href;el.append(img);
+   const src=String(p?.avatarUrl||'');
+   const inline=src.length<=700000&&/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/.test(src);
+   const url=new URL(src);
+   if(inline||(url.origin==='https://buxvdlfrikpwdscdlcfd.supabase.co'&&url.pathname.startsWith('/storage/v1/object/sign/phms-person-photos/'))){
+    const img=document.createElement('img');img.alt='';img.referrerPolicy='no-referrer';img.addEventListener('error',()=>img.remove(),{once:true});img.src=inline?src:url.href;el.append(img);
    }
   }catch{}
   return el;

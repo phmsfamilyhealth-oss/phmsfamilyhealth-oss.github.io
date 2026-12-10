@@ -24,8 +24,30 @@ if(env('SUPABASE_URL')&&env('SUPABASE_DB_URL')&&serviceKey()){
   const resolvePerson=makePhmsPersonResolver({supabase:client,centralCanAccess:authority.centralCanAccess});
   sources=makeAuthorizedAppointmentSources({supabase:client,verifyLineIdentity,resolvePerson,isReleaseEnabled:authority.isReleaseEnabled,centralCanAccess:authority.centralCanAccess});
   contacts=makeAuthorizedRescheduleContact({supabase:client,verifyLineIdentity,resolvePerson,isReleaseEnabled:authority.isReleaseEnabled,centralCanAccess:authority.centralCanAccess});
-  const signPersonPhoto=async(bucketId,objectName)=>{
+  const getPersonPhoto=async(actorUserId,familyPersonId)=>{
+   const rows=await sql.unsafe("select ph.bucket_id,ph.object_name,ph.mime_type,ph.byte_size\n    from public.family_persons fp\n    join public.person_photos ph on ph.family_person_id=fp.id and ph.family_id=fp.family_id and ph.person_id=fp.person_id\n    left join public.person_photo_preferences pref on pref.viewer_user_id=$1::uuid and pref.family_person_id=fp.id\n    where fp.id=$2::uuid and fp.status='active'\n      and private.user_can_access_family_person($1::uuid,fp.id,'persons','view')\n      and ph.status='active' and ph.bucket_id='phms-person-photos'\n      and (ph.visibility='shared' or ph.uploaded_by=$1::uuid)\n      and (pref.photo_id=ph.id or (ph.visibility='shared' and ph.is_person_shared_default=true))\n    order by (pref.photo_id=ph.id) desc nulls last, ph.is_person_shared_default desc, ph.created_at desc, ph.id\n    limit 1",[actorUserId,familyPersonId]);
+   return rows[0]||null;
+  };
+  const signPersonPhoto=async(bucketId,objectName,mimeType,inlineLimit)=>{
    if(bucketId!=='phms-person-photos'||typeof objectName!=='string'||!objectName.trim())return null;
+   // Deliver small authorized raster photos in the no-store JSON response.
+   // This avoids signed URL expiry, gateway and LIFF image-request failures.
+   if(inlineLimit>0&&['image/jpeg','image/png','image/webp','image/gif'].includes(mimeType)){
+    try{
+     const base=env('SUPABASE_URL').replace(/\/+$/,'');const key=serviceKey();
+     const path=objectName.split('/').map(encodeURIComponent).join('/');
+     const res=await fetch(base+'/storage/v1/object/authenticated/phms-person-photos/'+path,{headers:{apikey:key,authorization:'Bearer '+key},signal:AbortSignal.timeout(3500)});
+     if(res.ok){
+      const bytes=new Uint8Array(await res.arrayBuffer());
+      const valid=mimeType==='image/jpeg'?bytes[0]===255&&bytes[1]===216:mimeType==='image/png'?bytes[0]===137&&bytes[1]===80&&bytes[2]===78&&bytes[3]===71:mimeType==='image/gif'?bytes[0]===71&&bytes[1]===73&&bytes[2]===70:bytes[0]===82&&bytes[1]===73&&bytes[2]===70&&bytes[3]===70&&bytes[8]===87&&bytes[9]===69&&bytes[10]===66&&bytes[11]===80;
+      if(valid&&bytes.length>0&&bytes.length<=inlineLimit&&bytes.length<=512*1024){
+       let binary='';for(let offset=0;offset<bytes.length;offset+=8192)binary+=String.fromCharCode(...bytes.subarray(offset,offset+8192));
+       return 'data:'+mimeType+';base64,'+btoa(binary);
+      }
+      console.warn('phms_person_photo_inline_invalid');
+     }else{await res.body?.cancel();console.warn('phms_person_photo_inline_failed',res.status);}
+    }catch{console.warn('phms_person_photo_inline_error');}
+   }
    try{
     const base=env('SUPABASE_URL').replace(/\/+$/,'');const key=serviceKey();
     const path=objectName.split('/').map(encodeURIComponent).join('/');
@@ -46,7 +68,7 @@ if(env('SUPABASE_URL')&&env('SUPABASE_DB_URL')&&serviceKey()){
    );
    return rows.length===1?String(rows[0].id):null;
   };
-  options=makeAuthorizedPersonPicker({supabase:client,verifyLineIdentity,isReleaseEnabled:authority.isReleaseEnabled,centralCanAccess:authority.centralCanAccess,getActivePerson,signPersonPhoto});
+  options=makeAuthorizedPersonPicker({supabase:client,verifyLineIdentity,isReleaseEnabled:authority.isReleaseEnabled,centralCanAccess:authority.centralCanAccess,getActivePerson,signPersonPhoto,getPersonPhoto});
   const fetchMaster=async()=>{const tables=[['healthcare_organizations','id,name,display_name,deleted_at'],['healthcare_service_units','id,organization_id,name,code,location_detail,building_name,floor_label,contact_point,contact_note,is_verified,deleted_at'],['healthcare_clinicians','id,organization_id,service_unit_id,display_name,deleted_at']];const values=await Promise.all(tables.map(async ([table,cols])=>[...await sql.unsafe('select '+cols+' from public.'+table+' where deleted_at is null limit 1000')]));return {organizations:values[0],units:values[1],clinicians:values[2]};};
   catalog=makeAuthorizedProviderCatalogHandler({supabase:client,verifyLineIdentity,resolvePerson,isReleaseEnabled:authority.isReleaseEnabled,centralCanAccess:authority.centralCanAccess,fetchMaster});
  }catch{options=null;catalog=null}
