@@ -378,14 +378,21 @@ try {
   if(scenario==='line-selected'){
    const typeCard=page.locator('#scenarioFlow .scenario-option[data-scenario="booked"]');
    await typeCard.click();
-   page.once('dialog',d=>d.dismiss());await typeCard.click();
-   assert.equal(await typeCard.getAttribute('aria-pressed'),'true');
-   page.once('dialog',d=>d.accept());await typeCard.click();
+   let emptyTypeDialogs=0;const emptyTypeHandler=d=>{emptyTypeDialogs++;void d.dismiss();};
+   page.on('dialog',emptyTypeHandler);await typeCard.click();page.off('dialog',emptyTypeHandler);
+   assert.equal(emptyTypeDialogs,0,'Empty appointment category must not prompt');
    assert.equal(await typeCard.getAttribute('aria-pressed'),'false');
    assert.equal(await page.locator('#mainFlow').isVisible(),false);
    await typeCard.click();
    assert.equal(await typeCard.getAttribute('aria-pressed'),'true');
-   console.log('APPOINTMENT_REPEAT_REQUIRED_PASS');
+   const walkCard=page.locator('#scenarioFlow .scenario-option[data-scenario="walk_in"]');
+   await page.locator('#time').evaluate(node=>{node.value='09:00';node.dispatchEvent(new Event('input',{bubbles:true}));});
+   page.once('dialog',d=>d.dismiss());await walkCard.click();
+   assert.equal(await typeCard.getAttribute('aria-pressed'),'true');assert.equal(await page.locator('#time').inputValue(),'09:00');
+   page.once('dialog',d=>d.accept());await walkCard.click();
+   assert.equal(await walkCard.getAttribute('aria-pressed'),'true');assert.equal(await page.locator('#time').inputValue(),'');
+   await typeCard.click();
+   console.log('APPOINTMENT_EMPTY_AND_DIRTY_CHOICE_PASS');
    await page.locator('.phms-mode-segment[data-mode="full"]').click();
    // One elder-first question tracks a history count in Detailed mode, not current booking lifecycle.
    assert.equal(await page.locator('#appointmentOriginCards .phms-state-card').count(),2);
@@ -831,7 +838,7 @@ try {
    assert.equal(await page.locator('#medicationStartup').isVisible(),true);
    assert.equal(await page.locator('#medicationStartup h1').textContent(),'💊 เพิ่มข้อมูลยา');
    assert.equal(await page.locator('#medicationStartup .startup-person').textContent(),'กำลังเตรียมข้อมูล…');
-   assert.equal(await page.locator('#medicationStartup .startup-version').textContent(),'v2.4.77');
+   assert.equal(await page.locator('#medicationStartup .startup-version').textContent(),'v2.4.78');
    assert.equal(await page.locator('#medicationStartup .startup-version').evaluate(el=>getComputedStyle(el).fontSize),'11px');
    assert.equal(await page.locator('#startupFontToggle').evaluate(el=>getComputedStyle(el).height),'44px');
    assert.equal(await page.locator('#editor').isVisible(),false,'Appointment editor must never paint during medication startup');
@@ -853,8 +860,8 @@ try {
   await page.waitForFunction(()=>typeof window.__finishLiffInit==='function');
   // LIFF may normalize the URL after init: original route and member must survive.
   await page.evaluate(()=>{history.replaceState(null,'',location.pathname);window.__finishLiffInit()});
-  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.77\.html/,{timeout:8000});
-  assert.equal(new URL(page.url()).searchParams.get('v'),'2.4.77','Medication handoff version query must match the released page');
+  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.78\.html/,{timeout:8000});
+  assert.equal(new URL(page.url()).searchParams.get('v'),'2.4.78','Medication handoff version query must match the released page');
   await page.waitForFunction(()=>document.getElementById('lineHint')?.textContent.includes('ขั้นที่ 3/3'),null,{timeout:8000});
   assert.equal(await page.locator('.phms-medication-header h1').textContent(),'💊 เพิ่มข้อมูลยา');
   assert.equal(await page.locator('#requiredLegend').isVisible(),false);
@@ -879,7 +886,7 @@ try {
    font:document.documentElement.style.fontFamily||getComputedStyle(document.documentElement).fontFamily
   }));
   assert.equal(errors.length,0,'Medication LIFF gateway must boot without browser errors');
-  assert.equal(med.version,'v2.4.77','Medication UI must load released version');
+  assert.equal(med.version,'v2.4.78','Medication UI must load released version');
   assert.equal(med.personBanner,'👤 เพิ่มยาให้: ยายปุ','LINE-selected patient must appear only in header');
   assert.equal(await page.locator('#headerPerson').textContent(),'👤 เพิ่มยาให้: ยายปุ','Medication header must follow shared selected-person wording');
   const medCorner=await page.locator('#edit').evaluate(el=>({radius:getComputedStyle(el).borderTopLeftRadius,otherRadius:getComputedStyle(el).borderTopRightRadius,stripe:getComputedStyle(el).borderTopWidth,pseudo:getComputedStyle(el,'::before').content}));
@@ -915,7 +922,7 @@ try {
    body:JSON.stringify({ok:true,people:many,activePersonId:member})
   }));
   await page.goto(base+'?view=medication',{waitUntil:'load'});
-  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.77\.html/,{timeout:8000});
+  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.78\.html/,{timeout:8000});
   await page.locator('#medPersonCards .phms-person-more').waitFor({state:'visible'});
   assert.equal(await page.locator('#person').inputValue(),'');
   assert.equal(await page.locator('#headerPerson').textContent(),'กรุณาเลือกบุคคล');
@@ -934,11 +941,17 @@ try {
   assert.equal(await page.locator('#personArea').isVisible(),true);
   const medKind=page.locator('.kind-cards button').first();
   await medKind.click();assert.equal(await medKind.getAttribute('aria-pressed'),'true');
-  page.once('dialog',d=>d.dismiss());await medKind.click();assert.equal(await medKind.getAttribute('aria-pressed'),'true');
-  page.once('dialog',d=>d.accept());await medKind.click();assert.equal(await medKind.getAttribute('aria-pressed'),'false');
+  let emptyMedDialogs=0;const emptyMedHandler=d=>{emptyMedDialogs++;void d.dismiss();};
+  page.on('dialog',emptyMedHandler);await medKind.click();page.off('dialog',emptyMedHandler);
+  assert.equal(emptyMedDialogs,0,'Empty medication category must not prompt');assert.equal(await medKind.getAttribute('aria-pressed'),'false');
   assert.equal(await page.locator('#reviewBtn').isDisabled(),true);
   await medKind.click();assert.equal(await medKind.getAttribute('aria-pressed'),'true');
-  console.log('MEDICATION_REPEAT_REQUIRED_PASS');
+  const firstForm=page.locator('.adaptive-form-cards button[data-choice="form"]').first();
+  await firstForm.click();await firstForm.click();assert.equal(await page.locator('.adaptive-form-cards button[aria-pressed="true"][data-choice="form"]').count(),0);
+  await firstForm.click();await page.locator('#strength').fill('500');
+  page.once('dialog',d=>d.dismiss());await firstForm.click();assert.equal(await page.locator('#strength').inputValue(),'500');
+  page.once('dialog',d=>d.accept());await firstForm.click();assert.equal(await page.locator('#strength').count(),0);
+  console.log('MEDICATION_EMPTY_AND_DIRTY_CHOICE_PASS');
   // Scope and ranking are independent; ranking never changes the selected field.
   await page.evaluate(ids=>{
    window.phmsSetPersonPickerScope('medication','a'.repeat(64));
@@ -959,7 +972,7 @@ try {
    body:JSON.stringify({ok:false,error:'unauthenticated'})
   }));
   await page.goto(base+'?view=medication&member='+member,{waitUntil:'load'});
-  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.77\.html/,{timeout:8000});
+  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.78\.html/,{timeout:8000});
   await page.waitForFunction(()=>document.getElementById('connectLine')?.hidden===false,{timeout:8000});
   assert.equal(await page.locator('#person').count(),0,'Production failure cannot show sample patient picker');
   assert.equal(await page.locator('#saveDraft').isDisabled(),true,'Production failure must disable draft save');

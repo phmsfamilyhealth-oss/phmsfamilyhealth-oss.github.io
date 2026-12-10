@@ -1,11 +1,12 @@
-/* PHMS repeat selection policy v1.0. UI state only; no authorization or data writes. */
+/* PHMS repeat selection policy v2.0 — confirm only real dependent-data impact. */
 (function(root){
  'use strict';
- function next(current,value,{required=false,retain=false,empty='',warning=''}={}){
-  if(current!==value)return {apply:true,value};
-  if(retain){root.alert(warning||'รายการนี้ต้องมีค่าเสมอ กรุณาเลือกตัวเลือกอื่นแทน');return {apply:false,value:current};}
-  if(required&&!root.confirm(warning||'ยกเลิกตัวเลือกนี้หรือไม่? จำเป็นต้องเลือกใหม่ก่อนบันทึก'))return {apply:false,value:current};
-  return {apply:true,value:empty};
+ function next(current,value,{impact=false,retain=false,empty='',warning=''}={}){
+  const repeated=current===value;
+  if(repeated&&retain)return {apply:false,value:current};
+  const target=repeated?empty:value;
+  if(impact&&!root.confirm(warning||'ข้อมูลที่กรอกในหมวดนี้อาจหายหรือไม่ถูกนำไปบันทึก ต้องการเปลี่ยนตัวเลือกหรือไม่?'))return {apply:false,value:current};
+  return {apply:true,value:target};
  }
  root.phmsChoice=Object.freeze({next});
 })(window);
