@@ -26,6 +26,7 @@ const port = server.address().port;
 const base = 'http://127.0.0.1:'+port+'/phms-v24-pilot/prototype/index.html';
 let browser;
 const member='11111111-1111-4111-8111-111111111111';
+const member2='11111111-1111-4111-8111-111111111112';
 const avatarUrl='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 async function assertLoadingSurface(page,category,changeState=false){
  const actual=await page.evaluate(({category,changeState})=>{
@@ -87,7 +88,7 @@ try {
   await page.route('**/functions/v1/phms-v24-appointment-read',async route=>{
    let data={};try{data=JSON.parse(route.request().postData()||'{}')}catch{}
    const body=data.action==='person_options'
-    ?{ok:true,people:[{id:member,name:'ยายปุ',cardColor:'#aabbcc',avatarUrl}],activePersonId:member}
+    ?{ok:true,people:[{id:member,name:'ยายปุ',cardColor:'#aabbcc',avatarUrl},{id:member2,name:'สมาชิกทดสอบ 2',cardColor:'#ccbbaa',avatarUrl}],activePersonId:member}
     :data.action==='provider_catalog'
       ?{ok:true,catalog:{
        organizations:[
@@ -199,7 +200,7 @@ try {
    // with different viewport sizes, banners or account preferences.
    const layoutPage=await context.newPage();
    await layoutPage.route('https://static.line-scdn.net/liff/edge/2/sdk.js',route=>route.fulfill({status:200,contentType:'text/javascript',body:"window.liff={init:async()=>{},isLoggedIn:()=>true,getIDToken:()=> 'synthetic-layout-token',isInClient:()=>true}"}));
-   await layoutPage.route('**/functions/v1/phms-v24-medication-read',route=>route.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify({ok:true,people:[{id:member,name:'ยายปุ'}]})}));
+   await layoutPage.route('**/functions/v1/phms-v24-medication-read',route=>route.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify({ok:true,people:[{id:member,name:'ยายปุ',cardColor:'#aabbcc',avatarUrl},{id:member2,name:'สมาชิกทดสอบ 2',cardColor:'#ccbbaa',avatarUrl}]})}));
    await layoutPage.goto(base.replace('/prototype/index.html','/medication/index.html'),{waitUntil:'load'});
    await layoutPage.waitForFunction(()=>document.documentElement.dataset.phmsAccess==='ready');
    const layoutMetrics=(p,isMed)=>p.evaluate(m=>{
@@ -226,6 +227,27 @@ try {
    }
    await page.setViewportSize({width:390,height:844});await layoutPage.close();
    console.log('BROWSER_SHARED_FORM_LAYOUT_PARITY_PASS');
+    // Direct-entry picker: selecting another person must not reset scroll or focus the appointment-name field.
+    await page.waitForFunction(()=>!!document.querySelector('#personPicker [data-person-value="11111111-1111-4111-8111-111111111111"]'));
+    await page.locator(`#personPicker [data-person-value="${member}"]`).click();
+    await page.waitForFunction(()=>document.getElementById('personSelect').value==='11111111-1111-4111-8111-111111111111');
+    await page.waitForFunction(()=>Array.from(document.querySelectorAll('#personPicker button')).some(button=>button.textContent.includes('เปลี่ยนบุคคล')));
+    const scrollBefore=await page.evaluate(()=>{
+     const max=Math.max(0,document.documentElement.scrollHeight-window.innerHeight);
+     window.scrollTo(0,Math.min(320,max));
+     return window.scrollY;
+    });
+    assert.ok(scrollBefore>100,'Direct-entry person-switch test must start from a non-zero scroll position');
+    await page.evaluate(id=>{
+     const select=document.getElementById('personSelect');select.value=id;
+     select.dispatchEvent(new Event('change',{bubbles:true}));
+    },member2);
+    await page.waitForFunction(()=>document.getElementById('personSelect').value==='11111111-1111-4111-8111-111111111112');
+    await page.waitForTimeout(100);
+    const scrollAfter=await page.evaluate(()=>({scrollY:window.scrollY,active:document.activeElement?.id||''}));
+    assert.ok(Math.abs(scrollAfter.scrollY-scrollBefore)<=2,`Person switch must retain scroll: before=${scrollBefore}, after=${scrollAfter.scrollY}`);
+    assert.notEqual(scrollAfter.active,'purpose','Person switch must not auto-focus appointment name');
+    console.log('BROWSER_PERSON_SWITCH_SCROLL_PASS',JSON.stringify({before:scrollBefore,...scrollAfter}));
 
   }
   // The font toggle is a compact visual pill inside a 44px hit target, not a choice card.
@@ -763,7 +785,7 @@ try {
    assert.equal(await page.locator('#medicationStartup').isVisible(),true);
    assert.equal(await page.locator('#medicationStartup h1').textContent(),'💊 เพิ่มข้อมูลยา');
    assert.equal(await page.locator('#medicationStartup .startup-person').textContent(),'กำลังเตรียมข้อมูล…');
-   assert.equal(await page.locator('#medicationStartup .startup-version').textContent(),'v2.4.71');
+   assert.equal(await page.locator('#medicationStartup .startup-version').textContent(),'v2.4.72');
    assert.equal(await page.locator('#medicationStartup .startup-version').evaluate(el=>getComputedStyle(el).fontSize),'11px');
    assert.equal(await page.locator('#startupFontToggle').evaluate(el=>getComputedStyle(el).height),'44px');
    assert.equal(await page.locator('#editor').isVisible(),false,'Appointment editor must never paint during medication startup');
@@ -785,8 +807,8 @@ try {
   await page.waitForFunction(()=>typeof window.__finishLiffInit==='function');
   // LIFF may normalize the URL after init: original route and member must survive.
   await page.evaluate(()=>{history.replaceState(null,'',location.pathname);window.__finishLiffInit()});
-  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.68\.html/,{timeout:8000});
-  assert.equal(new URL(page.url()).searchParams.get('v'),'2.4.67','Medication handoff version query must match the released page');
+  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.72\.html/,{timeout:8000});
+  assert.equal(new URL(page.url()).searchParams.get('v'),'2.4.72','Medication handoff version query must match the released page');
   await page.waitForFunction(()=>document.getElementById('lineHint')?.textContent.includes('ขั้นที่ 3/3'),null,{timeout:8000});
   assert.equal(await page.locator('.phms-medication-header h1').textContent(),'💊 เพิ่มข้อมูลยา');
   assert.equal(await page.locator('#requiredLegend').isVisible(),false);
@@ -811,7 +833,7 @@ try {
    font:document.documentElement.style.fontFamily||getComputedStyle(document.documentElement).fontFamily
   }));
   assert.equal(errors.length,0,'Medication LIFF gateway must boot without browser errors');
-  assert.equal(med.version,'v2.4.71','Medication UI must load released version');
+  assert.equal(med.version,'v2.4.72','Medication UI must load released version');
   assert.equal(med.personBanner,'👤 เพิ่มยาให้: ยายปุ','LINE-selected patient must appear only in header');
   assert.equal(await page.locator('#headerPerson').textContent(),'👤 เพิ่มยาให้: ยายปุ','Medication header must follow shared selected-person wording');
   const medCorner=await page.locator('#edit').evaluate(el=>({radius:getComputedStyle(el).borderTopLeftRadius,otherRadius:getComputedStyle(el).borderTopRightRadius,stripe:getComputedStyle(el).borderTopWidth,pseudo:getComputedStyle(el,'::before').content}));
@@ -847,7 +869,7 @@ try {
    body:JSON.stringify({ok:true,people:many,activePersonId:member})
   }));
   await page.goto(base+'?view=medication',{waitUntil:'load'});
-  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.68\.html/,{timeout:8000});
+  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.72\.html/,{timeout:8000});
   await page.locator('#medPersonCards .phms-person-more').waitFor({state:'visible'});
   assert.equal(await page.locator('#person').inputValue(),'');
   assert.equal(await page.locator('#headerPerson').textContent(),'กรุณาเลือกบุคคล');
@@ -884,7 +906,7 @@ try {
    body:JSON.stringify({ok:false,error:'unauthenticated'})
   }));
   await page.goto(base+'?view=medication&member='+member,{waitUntil:'load'});
-  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.68\.html/,{timeout:8000});
+  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.72\.html/,{timeout:8000});
   await page.waitForFunction(()=>document.getElementById('connectLine')?.hidden===false,{timeout:8000});
   assert.equal(await page.locator('#person').count(),0,'Production failure cannot show sample patient picker');
   assert.equal(await page.locator('#saveDraft').isDisabled(),true,'Production failure must disable draft save');

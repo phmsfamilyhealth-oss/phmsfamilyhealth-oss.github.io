@@ -1,0 +1,10 @@
+PHMS Family Health — Medication Form
+Release: v2.4.72
+Date: 10 Dec 2026
+
+- Adds a compact draft-library workflow with multiple drafts per person.
+- Prompts only when saved drafts exist for the selected person.
+- Supports continue/edit, view details, delete, and start new.
+- Uses a full-width draft-save action when the minimum required medication fields are complete.
+- Preserves the selected person's draft/editor state when switching people.
+- Restores the viewport after switching and retains LINE-selected person locking.

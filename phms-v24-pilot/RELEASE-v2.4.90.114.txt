@@ -1,0 +1,15 @@
+PHMS Family Health — Appointment Form
+Release: v2.4.90.114
+Date: 10 Dec 2026
+
+- Integrates the draft-library UX on top of the latest main release v2.4.90.109.
+- Uses a compact draft-library action in the form header; saved drafts open in a focused dialog.
+- Prompts only when the selected person has saved drafts; no prompt appears for an empty library.
+- Supports multiple drafts per person, continue/edit, view details, delete, and start new.
+- Shows the full-width “บันทึกไว้กรอกต่อ” action only after person, appointment type, and appointment name are complete.
+- Preserves each person's in-progress form session, including linked/journey fields and attached photos, before switching.
+- Restores only that person's session; clinical data is not carried across members.
+- Captures the outgoing session before other change handlers clear linked fields.
+- Restores the viewport after person changes and avoids auto-focusing the appointment-name field.
+- Retains LINE authorization and existing server-side person-access checks.
+- Updates the medication handoff to v2.4.72.

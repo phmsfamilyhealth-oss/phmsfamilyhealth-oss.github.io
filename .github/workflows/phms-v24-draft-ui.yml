@@ -5,6 +5,10 @@ on:
     paths:
       - 'phms-v24-pilot/**'
       - '.github/workflows/phms-v24-draft-ui.yml'
+  pull_request:
+    paths:
+      - 'phms-v24-pilot/**'
+      - '.github/workflows/phms-v24-draft-ui.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -23,3 +27,7 @@ jobs:
           npx playwright install --with-deps --only-shell chromium
       - name: Verify private draft UI using synthetic LINE and mock Supabase
         run: node phms-v24-pilot/contracts/draft-ux-smoke.mjs
+      - name: Verify medication draft library, per-person cache and choice toggles
+        run: node phms-v24-pilot/contracts/medication-draft-ux-smoke.mjs
+      - name: Run appointment structure and draft API contracts
+        run: node --test phms-v24-pilot/contracts/appointment-ux-structure.test.mjs phms-v24-pilot/contracts/liff-appointment-draft-client.test.mjs
