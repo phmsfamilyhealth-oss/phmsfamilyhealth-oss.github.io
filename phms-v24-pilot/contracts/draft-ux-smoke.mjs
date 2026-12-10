@@ -154,6 +154,7 @@ try{
  await page.waitForFunction(()=>document.getElementById('purpose').value==='');
  await page.locator('.scenario-option[data-scenario="booked"]').click();
  await page.locator('#purpose').fill('ติดตามเบาหวาน');
+ await page.locator('#prepDisclosure-notes > summary').click();
  await page.locator('#additionalNote').fill('ติดตามผลครั้งที่สอง');
  await page.locator('#systemDraftSave').click();
  await page.waitForFunction(()=>document.getElementById('draftSaveStatus').textContent.includes('บันทึกร่างแล้ว'));
