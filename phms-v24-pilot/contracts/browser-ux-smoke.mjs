@@ -73,7 +73,7 @@ try {
   const context=await browser.newContext({viewport:{width:390,height:844},locale:'th-TH'});
   const page=await context.newPage();
   const errors=[];
-  page.on('pageerror', e=>errors.push(e.message));
+  page.on('pageerror', e=>{errors.push(e.stack||e.message);console.log('BROWSER_PAGEERROR_STACK',e.stack||e.message)});
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
   await page.route('https://buxvdlfrikpwdscdlcfd.supabase.co/storage/v1/object/sign/phms-person-photos/**',route=>route.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="2" height="2"><rect width="2" height="2" fill="black"/></svg>'}));
   await page.route('https://static.line-scdn.net/liff/edge/2/sdk.js',route=>route.fulfill({
@@ -785,7 +785,7 @@ try {
   await page.waitForFunction(()=>typeof window.__finishLiffInit==='function');
   // LIFF may normalize the URL after init: original route and member must survive.
   await page.evaluate(()=>{history.replaceState(null,'',location.pathname);window.__finishLiffInit()});
-  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.72\.html/,{timeout:8000});
+  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.73\.html/,{timeout:8000});
   assert.equal(new URL(page.url()).searchParams.get('v'),'2.4.73','Medication handoff version query must match the released page');
   await page.waitForFunction(()=>document.getElementById('lineHint')?.textContent.includes('ขั้นที่ 3/3'),null,{timeout:8000});
   assert.equal(await page.locator('.phms-medication-header h1').textContent(),'💊 เพิ่มข้อมูลยา');
@@ -847,7 +847,7 @@ try {
    body:JSON.stringify({ok:true,people:many,activePersonId:member})
   }));
   await page.goto(base+'?view=medication',{waitUntil:'load'});
-  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.72\.html/,{timeout:8000});
+  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.73\.html/,{timeout:8000});
   await page.locator('#medPersonCards .phms-person-more').waitFor({state:'visible'});
   assert.equal(await page.locator('#person').inputValue(),'');
   assert.equal(await page.locator('#headerPerson').textContent(),'กรุณาเลือกบุคคล');
@@ -884,7 +884,7 @@ try {
    body:JSON.stringify({ok:false,error:'unauthenticated'})
   }));
   await page.goto(base+'?view=medication&member='+member,{waitUntil:'load'});
-  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.72\.html/,{timeout:8000});
+  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.73\.html/,{timeout:8000});
   await page.waitForFunction(()=>document.getElementById('connectLine')?.hidden===false,{timeout:8000});
   assert.equal(await page.locator('#person').count(),0,'Production failure cannot show sample patient picker');
   assert.equal(await page.locator('#saveDraft').isDisabled(),true,'Production failure must disable draft save');
