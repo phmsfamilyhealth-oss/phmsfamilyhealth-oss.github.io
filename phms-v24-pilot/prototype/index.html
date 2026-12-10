@@ -3712,53 +3712,49 @@ html[data-phms-entry="medication"] body main > #medicationStartup{
 #medicationStartup .startup-mode span:first-child{background:#963f50;color:#fff}
 html[data-phms-entry="medication"] #connectionStatus[data-state="loading"]{--phms-connection-bg:#fff4f6;--phms-connection-border:#d9a5b1;--phms-connection-ink:#823548}
 
-/* v2.4.90.114 — match medication kind cards: dimensions, centered content, typography and spacing. */
-.scenario-grid{
+/* v2.4.90.115 — shared PHMS choice-card pattern, matched to medication v2.4.75. */
+#editor #scenarioFlow .scenario-grid{
  display:grid!important;
  grid-template-columns:repeat(3,minmax(0,1fr))!important;
- gap:8px!important;
- margin:7px 0 12px!important;
+ gap:7px!important;
+ margin:8px 0 12px!important;
  align-items:stretch!important;
 }
-.scenario-grid > .scenario-option{
+#editor #scenarioFlow .scenario-grid>.scenario-option{
  box-sizing:border-box!important;
  display:flex!important;
  flex-direction:column!important;
  align-items:center!important;
  justify-content:center!important;
- gap:4px!important;
+ text-align:center!important;
  width:100%!important;
  min-width:0!important;
- min-height:180px!important;
- padding:10px 11px!important;
- margin:0!important;
- text-align:center!important;
+ min-height:114px!important;
+ padding:9px 4px!important;
+ gap:5px!important;
  white-space:normal!important;
  overflow-wrap:anywhere!important;
- font-size:1rem!important;
- font-weight:650!important;
+ font-size:.95rem!important;
  line-height:1.4!important;
  border:2px solid #c9c6c8!important;
- border-radius:18px!important;
- background:#f1eff0!important;
+ border-radius:14px!important;
+ background:#f0eef0!important;
  color:#38272d!important;
  box-shadow:none!important;
 }
-.scenario-grid > .scenario-option .scenario-symbol{
+#editor #scenarioFlow .scenario-grid>.scenario-option .scenario-symbol{
  display:block!important;
- width:100%!important;
+ font-size:1.35rem!important;
+ line-height:1.2!important;
  margin:0!important;
  padding:0!important;
- font-size:1.18rem!important;
- line-height:1.2!important;
- text-align:center!important;
 }
-.scenario-grid > .scenario-option .scenario-copy{
+#editor #scenarioFlow .scenario-grid>.scenario-option .scenario-copy{
  display:flex!important;
  flex-direction:column!important;
  align-items:center!important;
  justify-content:center!important;
- gap:4px!important;
+ gap:3px!important;
  width:100%!important;
  min-width:0!important;
  margin:0!important;
@@ -3766,39 +3762,57 @@ html[data-phms-entry="medication"] #connectionStatus[data-state="loading"]{--phm
  text-align:center!important;
  line-height:1.4!important;
 }
-.scenario-grid > .scenario-option .scenario-copy strong{
+#editor #scenarioFlow .scenario-grid>.scenario-option strong{
  display:block!important;
  width:100%!important;
  margin:0!important;
  padding:0!important;
- font-size:1rem!important;
+ font-size:.93rem!important;
+ line-height:1.4!important;
  font-weight:700!important;
- line-height:1.35!important;
  text-align:center!important;
 }
-.scenario-grid > .scenario-option .scenario-copy small{
+#editor #scenarioFlow .scenario-grid>.scenario-option small{
  display:block!important;
  width:100%!important;
  margin:0!important;
  padding:0!important;
- font-size:.84rem!important;
+ font-size:.79rem!important;
+ line-height:1.4!important;
  font-weight:400!important;
  color:#625b60!important;
- line-height:1.4!important;
  text-align:center!important;
 }
-.scenario-grid > .scenario-option[aria-pressed="true"]{
- background:#f1eff0!important;
- border:2px solid #c9c6c8!important;
- color:#38272d!important;
+#editor #scenarioFlow .scenario-grid>.scenario-option:disabled{
+ opacity:1!important;
+ background:#f0eef0!important;
+ border-color:#c9c6c8!important;
+ color:#82777b!important;
+ cursor:not-allowed!important;
 }
-.scenario-grid > .scenario-option:focus-visible{outline:3px solid #bc925f!important;outline-offset:2px!important}
-@media(max-width:520px){
- .scenario-grid{gap:6px!important}
- .scenario-grid > .scenario-option{min-height:148px!important;padding:9px 7px!important}
- .scenario-grid > .scenario-option .scenario-copy strong{font-size:.98rem!important}
- .scenario-grid > .scenario-option .scenario-copy small{font-size:.82rem!important}
- .scenario-grid > .scenario-option .scenario-symbol{font-size:1.4rem!important}
+#editor #scenarioFlow .scenario-grid>.scenario-option:disabled small{color:#82777b!important}
+#editor #scenarioFlow .scenario-grid>.scenario-option[aria-pressed="true"]{
+ background:#963f50!important;
+ border-color:#963f50!important;
+ color:#fff!important;
+}
+#editor #scenarioFlow .scenario-grid>.scenario-option[aria-pressed="true"] small,
+#editor #scenarioFlow .scenario-grid>.scenario-option[aria-pressed="true"] .scenario-symbol{color:#fff!important}
+#editor #personFirstHint{
+ margin:8px 0 10px!important;
+ padding:10px 12px!important;
+ border-radius:11px!important;
+ background:#fff7eb!important;
+ color:#704c25!important;
+ font-size:.96rem!important;
+ line-height:1.5!important;
+}
+#editor #scenarioFlow .required-star{color:#d12f36!important;font-weight:800!important}
+@media(max-width:360px){
+ #editor #scenarioFlow .scenario-grid{gap:5px!important}
+ #editor #scenarioFlow .scenario-grid>.scenario-option{padding:8px 3px!important}
+ #editor #scenarioFlow .scenario-grid>.scenario-option strong{font-size:.87rem!important}
+ #editor #scenarioFlow .scenario-grid>.scenario-option small{font-size:.75rem!important}
 }
 </style></head><body><main>
 
@@ -3808,7 +3822,7 @@ html[data-phms-entry="medication"] #connectionStatus[data-state="loading"]{--phm
  <header class="startup-header"><div class="startup-top"><div class="phms-header-identity"><h1>💊 เพิ่มข้อมูลยา</h1><p class="startup-person" data-phms-person-state="pending">กำลังเตรียมข้อมูล…</p></div><div class="startup-tools" aria-hidden="true"><span class="startup-version">v2.4.75</span><button id="startupFontToggle" type="button" class="startup-font" aria-pressed="true" tabindex="-1" inert><span class="font-symbol">กก</span><span data-font-label>ตัวใหญ่</span></button></div></div><div class="startup-mode" aria-hidden="true"><span>✨ แบบง่าย</span><span>🛠️ แบบละเอียด</span></div></header><script>(function(){const root=document.documentElement;const normal=root.dataset.phmsType==='normal';const category=root.dataset.phmsEntry;const button=document.getElementById(category==='medication'&&document.getElementById('startupFontToggle')?'startupFontToggle':'phmsFontToggle');if(button){button.setAttribute('aria-pressed',String(!normal));button.querySelector('[data-font-label]').textContent=normal?'ปกติ':'ตัวใหญ่'}})();</script>
 </section>
 <section id="personPicker" class="box hidden"><h2></h2><label for="personSelect">👤 เพิ่มนัดให้ใคร <span class="required-star" aria-label="จำเป็นต้องเลือก">*</span></label><select id="personSelect"><option value="">เลือกบุคคล</option></select><p class="error" id="personStatus" role="status"></p></section>
-<section id="editor" class="box simple-ui unified-appointment-editor"><header class="phms-appointment-header" aria-label="เพิ่มนัดหมายใหม่"><div class="phms-appointment-header-top"><div class="phms-header-identity"><h1>📅 เพิ่มนัดหมาย</h1><p id="appointmentHeaderPerson" data-phms-person-state="pending">กำลังเตรียมข้อมูล…</p></div><div class="phms-font-tools"><span id="phmsUiVersion" class="phms-ui-version">v2.4.90.114</span><button id="phmsFontToggle" type="button" aria-label="ปรับขนาดตัวอักษร" aria-pressed="true"><span class="font-symbol" aria-hidden="true">กก</span><span data-font-label>ตัวใหญ่</span></button></div></div><div class="phms-header-person-mode-row"><div class="appointment-mode-bar phms-header-mode-switch"><div class="mode-choices phms-mode-segmented" role="group" aria-label="วิธีกรอกข้อมูล"><button type="button" class="phms-mode-segment is-active" data-mode="simple" aria-pressed="true">✨ แบบง่าย</button><button type="button" class="phms-mode-segment" data-mode="full" aria-pressed="false">🛠️ แบบละเอียด</button></div></div></div></header><script>(function(){const root=document.documentElement;const normal=root.dataset.phmsType==='normal';const category=root.dataset.phmsEntry;const button=document.getElementById(category==='medication'&&document.getElementById('startupFontToggle')?'startupFontToggle':'phmsFontToggle');if(button){button.setAttribute('aria-pressed',String(!normal));button.querySelector('[data-font-label]').textContent=normal?'ปกติ':'ตัวใหญ่'}})();</script><h2>รายละเอียดการนัด</h2><p id="requiredLegend" class="phms-required-legend"><span class="phms-required-mark" aria-hidden="true">*</span> <span>จำเป็นต้องกรอก</span></p><p id="selectedPersonLabel" role="status">กรุณาเลือกบุคคล</p>
+<section id="editor" class="box simple-ui unified-appointment-editor"><header class="phms-appointment-header" aria-label="เพิ่มนัดหมายใหม่"><div class="phms-appointment-header-top"><div class="phms-header-identity"><h1>📅 เพิ่มนัดหมาย</h1><p id="appointmentHeaderPerson" data-phms-person-state="pending">กำลังเตรียมข้อมูล…</p></div><div class="phms-font-tools"><span id="phmsUiVersion" class="phms-ui-version">v2.4.90.115</span><button id="phmsFontToggle" type="button" aria-label="ปรับขนาดตัวอักษร" aria-pressed="true"><span class="font-symbol" aria-hidden="true">กก</span><span data-font-label>ตัวใหญ่</span></button></div></div><div class="phms-header-person-mode-row"><div class="appointment-mode-bar phms-header-mode-switch"><div class="mode-choices phms-mode-segmented" role="group" aria-label="วิธีกรอกข้อมูล"><button type="button" class="phms-mode-segment is-active" data-mode="simple" aria-pressed="true">✨ แบบง่าย</button><button type="button" class="phms-mode-segment" data-mode="full" aria-pressed="false">🛠️ แบบละเอียด</button></div></div></div></header><script>(function(){const root=document.documentElement;const normal=root.dataset.phmsType==='normal';const category=root.dataset.phmsEntry;const button=document.getElementById(category==='medication'&&document.getElementById('startupFontToggle')?'startupFontToggle':'phmsFontToggle');if(button){button.setAttribute('aria-pressed',String(!normal));button.querySelector('[data-font-label]').textContent=normal?'ปกติ':'ตัวใหญ่'}})();</script><h2>รายละเอียดการนัด</h2><p id="requiredLegend" class="phms-required-legend"><span class="phms-required-mark" aria-hidden="true">*</span> <span>จำเป็นต้องกรอก</span></p><p id="selectedPersonLabel" role="status">กรุณาเลือกบุคคล</p>
 <label for="detail">วิธีกรอกข้อมูล</label><select id="detail"><option value="simple">แบบง่าย</option><option value="full">แบบละเอียด</option></select>
 <label for="scenario">รูปแบบการนัด <span class="required-star" aria-label="จำเป็นต้องกรอก">*</span></label><select id="scenario"><option value="booked">นัดตามวันและเวลาที่โรงพยาบาลแจ้ง</option><option value="walk_in">ไปโรงพยาบาลโดยไม่ได้นัด (Walk-in)</option><option value="historical">บันทึกวันที่ไปมาแล้ว</option></select>
 <label for="date">วันที่ <span class="required-star" aria-label="จำเป็นต้องกรอก">*</span></label><input type="date" id="date" required aria-describedby="dateThaiPreview dateRule"><p id="dateRule" class="help" role="status"></p><p id="dateThaiPreview" class="help thai-preview" aria-live="polite" hidden></p>
@@ -4051,7 +4065,7 @@ function liffLoginRedirect(){
  if(view){target.searchParams.set('view',view);target.searchParams.set('entry',view);}
  if(member)target.searchParams.set('member',member);
  const version=resolveLiffEntryParam('version');if(version)target.searchParams.set('v',version);
- target.searchParams.set('entry_rev','20261210m');
+ target.searchParams.set('entry_rev','20261210n');
  return target.href;
 }
 function resolveAppointmentMemberDeepLink(){
@@ -6753,7 +6767,11 @@ for(const [value,symbol,name,description] of scenarioChoices){
 function syncScenarioCards(){
  const allowed=!!$('personSelect').value;
  scenarioGrid.classList.toggle('person-required',!allowed);
- $('personFirstHint')?.classList.toggle('hidden',allowed);
+ const personHint=$('personFirstHint');
+ if(personHint){
+  personHint.classList.remove('hidden');
+  personHint.textContent=allowed?'✓ เลือกบุคคลแล้ว — กรุณาเลือกประเภทนัด':'👤 เลือกบุคคลด้านบนก่อน จึงจะเลือกประเภทนัดได้';
+ }
  // The person is the primary gate; never leave an old appointment visible after deselection.
  if(!allowed){
   for(const id of ['mainFlow','timeFlow','extrasFlow']){const node=$(id);if(!node)continue;node.classList.add('hidden');node.hidden=true;}
@@ -6829,6 +6847,11 @@ $('detail').classList.add('visually-hidden-form');$('detail').setAttribute('tabi
 // Scenario selection remains a real form select so the existing validation and state stay intact.
 const scenarioSection=makeFlowSection('scenarioFlow','1. นัดแบบไหน');
 flowRoot.append(scenarioSection);
+const scenarioSectionHeading=scenarioSection.querySelector('h3,.section-title,.flow-section-title');
+if(scenarioSectionHeading&&!scenarioSectionHeading.querySelector('.required-star')){
+ const star=document.createElement('span');star.className='required-star';star.textContent=' *';star.setAttribute('aria-label','จำเป็นต้องเลือก');
+ scenarioSectionHeading.append(star);
+}
 const originalScenarioLabel=document.querySelector('label[for="scenario"]');originalScenarioLabel.classList.add('visually-hidden-form');$('scenario').setAttribute('tabindex','-1');$('scenario').setAttribute('aria-hidden','true');
 const personFirstHint=document.createElement('p');
 personFirstHint.id='personFirstHint';personFirstHint.className='help person-first-hint';
@@ -8384,5 +8407,5 @@ document.getElementById('pilotNotice')?.remove();
  window.addEventListener('pageshow',sync);
  sync();
 })();
-</script><!-- release validation rerun for appointment member-switch v2.4.90.114 -->
+</script><!-- release validation rerun for appointment member-switch v2.4.90.115 -->
 </body></html>
