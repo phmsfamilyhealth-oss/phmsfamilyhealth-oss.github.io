@@ -166,11 +166,13 @@ try{
  await page.waitForFunction(()=>document.getElementById('systemDraftOpen')?.textContent==='📂 คลังร่างนัดหมาย');
  assert.equal(await page.locator('#draftPromptDialog').evaluate(el=>el.open),false,
   'A person with no drafts must not receive a draft prompt');
+ assert.equal(await page.locator('#purpose').inputValue(),'','A different person must never inherit the previous person's form data');
  await page.evaluate(id=>{
   const select=document.getElementById('personSelect');select.value=id;
   select.dispatchEvent(new Event('change',{bubbles:true}));
  },member);
  await page.waitForFunction(()=>document.getElementById('draftPromptDialog').open);
+ assert.equal(await page.locator('#purpose').inputValue(),'ติดตามเบาหวาน','Switching back must restore only that same person's unfinished form');
  assert.match(await page.locator('#draftPromptText').textContent(),/ผู้ป่วยทดสอบ.*2 รายการ/);
  await page.locator('#draftPromptDialog button').filter({hasText:'ดูคลังร่างทั้งหมด'}).click();
  await page.waitForFunction(()=>document.getElementById('draftLibraryDialog').open);
