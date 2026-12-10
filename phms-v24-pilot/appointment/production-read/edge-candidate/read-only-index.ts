@@ -24,8 +24,26 @@ if(env('SUPABASE_URL')&&env('SUPABASE_DB_URL')&&serviceKey()){
   const resolvePerson=makePhmsPersonResolver({supabase:client,centralCanAccess:authority.centralCanAccess});
   sources=makeAuthorizedAppointmentSources({supabase:client,verifyLineIdentity,resolvePerson,isReleaseEnabled:authority.isReleaseEnabled,centralCanAccess:authority.centralCanAccess});
   contacts=makeAuthorizedRescheduleContact({supabase:client,verifyLineIdentity,resolvePerson,isReleaseEnabled:authority.isReleaseEnabled,centralCanAccess:authority.centralCanAccess});
-  const signPersonPhoto=async(bucketId,objectName)=>{
+  const signPersonPhoto=async(bucketId,objectName,mimeType,inlineLimit)=>{
    if(bucketId!=='phms-person-photos'||typeof objectName!=='string'||!objectName.trim())return null;
+   // Deliver small authorized raster photos in the no-store JSON response.
+   // This avoids signed URL expiry, gateway and LIFF image-request failures.
+   if(inlineLimit>0&&['image/jpeg','image/png','image/webp','image/gif'].includes(mimeType)){
+    try{
+     const base=env('SUPABASE_URL').replace(/\/+$/,'');const key=serviceKey();
+     const path=objectName.split('/').map(encodeURIComponent).join('/');
+     const res=await fetch(base+'/storage/v1/object/authenticated/phms-person-photos/'+path,{headers:{apikey:key,authorization:'Bearer '+key},signal:AbortSignal.timeout(3500)});
+     if(res.ok){
+      const bytes=new Uint8Array(await res.arrayBuffer());
+      const valid=mimeType==='image/jpeg'?bytes[0]===255&&bytes[1]===216:mimeType==='image/png'?bytes[0]===137&&bytes[1]===80&&bytes[2]===78&&bytes[3]===71:mimeType==='image/gif'?bytes[0]===71&&bytes[1]===73&&bytes[2]===70:bytes[0]===82&&bytes[1]===73&&bytes[2]===70&&bytes[3]===70&&bytes[8]===87&&bytes[9]===69&&bytes[10]===66&&bytes[11]===80;
+      if(valid&&bytes.length>0&&bytes.length<=inlineLimit&&bytes.length<=512*1024){
+       let binary='';for(let offset=0;offset<bytes.length;offset+=8192)binary+=String.fromCharCode(...bytes.subarray(offset,offset+8192));
+       return 'data:'+mimeType+';base64,'+btoa(binary);
+      }
+      console.warn('phms_person_photo_inline_invalid');
+     }else{await res.body?.cancel();console.warn('phms_person_photo_inline_failed',res.status);}
+    }catch{console.warn('phms_person_photo_inline_error');}
+   }
    try{
     const base=env('SUPABASE_URL').replace(/\/+$/,'');const key=serviceKey();
     const path=objectName.split('/').map(encodeURIComponent).join('/');
