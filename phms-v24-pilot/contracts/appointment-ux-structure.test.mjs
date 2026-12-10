@@ -89,7 +89,7 @@ test('LINE login or active context never preselects a patient without an explici
  assert.ok(script.includes("if(memberId&&!people.people.some(x=>x.id===memberId)){memberId=''"));
  assert.ok(script.includes("authorizedPersonFromLine=false;select.dataset.phmsLinePerson='0'"));
  assert.ok(script.includes("!!requested&&selected===requested&&authorizedPersonFromLine&&selected===memberId"));
- assert.ok(page.includes('../shared/person-picker.mjs?v=3'));
+ assert.ok(page.includes('../shared/person-picker.mjs?v=4'));
  assert.ok(page.includes('id="save" disabled'));
 });
 test('real person-header fallback execution hides repeated selection only when LINE person is already chosen',()=>{
@@ -455,7 +455,7 @@ test('shared person picker paints each family member outline from the saved pers
  assert.ok(sharedJs.includes("--phms-person-card-color"));
  assert.ok(sharedCss.includes("border-color:var(--phms-person-card-color,var(--phms-person-accent))!important"));
  assert.ok(page.includes('../shared/person-picker.css?v=4'));
- assert.ok(page.includes('../shared/person-picker.mjs?v=3'));
+ assert.ok(page.includes('../shared/person-picker.mjs?v=4'));
 });
 
 
@@ -463,4 +463,16 @@ test('empty appointment person status cannot add legacy paragraph spacing',()=>{
  const sharedCss=readFileSync(new URL('../shared/person-picker.css',import.meta.url),'utf8');
  assert.ok(sharedCss.includes('#personStatus:empty{display:none!important'));
  assert.ok(page.includes('../shared/person-picker.css?v=4'));
+});
+
+
+test('profile photo transport is bounded and authorized',()=>{
+ const shared=readFileSync(new URL('../shared/person-picker.mjs',import.meta.url),'utf8');
+ assert.ok(shared.includes('src.length<=700000'));
+ for(const category of ['medication','appointment']){
+  const contract=readFileSync(new URL('../'+category+'/production-read/contracts/authorized-person-picker.mjs',import.meta.url),'utf8');
+  assert.ok(contract.includes("centralCanAccess(actor.userId,row.id,'persons','view')"));
+  assert.ok(contract.includes('inlineBudget=3*1024*1024'));
+  assert.ok(contract.includes('photo.mime_type,inlineLimit'));
+ }
 });
