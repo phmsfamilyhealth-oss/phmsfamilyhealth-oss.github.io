@@ -1,5 +1,5 @@
 # PHMS Shared Header UI Standard
-Reference: medication v2.4.59 / appointment v2.4.90.96.
+Reference: medication v2.4.60 / appointment v2.4.90.97.
 - Selected member: `👤 เพิ่ม[ประเภทข้อมูล]ให้: [ชื่อบุคคล]`, derived from the selected authorized member (not URL display text). Medication: `👤 เพิ่มยาให้: …`; appointment: `👤 เพิ่มนัดให้: …`.
 - No selection: `ยังไม่ได้เลือกบุคคล`.
 - Preserve this wording on LINE entry and direct member selection.
@@ -70,3 +70,5 @@ Photo preferences and metadata use the existing trusted SQL connection with expl
 **Extra-light outer canvas v1.7:** Medication outer canvas #FBF8FA; appointment outer canvas #FCFAF5. Preserve approved original header fills #FFF4F6 and #FFF8EC, white form body, frame colors, controls and access behavior. Apply the same canvas throughout LIFF startup and ready states. Increment UI versions and shared CSS cache key; preserve older medication paths as compatible aliases.
 
 **Reference-matched neutral canvas v1.8:** Appointment outer canvas #F7F6F2 (sampled dominant background from approved reference screenshot); medication outer canvas #F8F5F6 (analogous near-neutral rose tint). Lower color saturation rather than raising brightness toward pure white; keep a visible boundary with the white body. Preserve original header fills #FFF4F6 and #FFF8EC, all controls and access logic. Same canvas for startup and ready. Increment visible UI versions and CSS cache key, preserving legacy medication aliases.
+
+**Elder-friendly person status v1.9:** The first paint and all pending access phases use “กำลังเตรียมข้อมูล…” in the person line, not “ยังไม่ได้เลือกบุคคล”. Only ready/preview may show “กรุณาเลือกบุคคล” when unselected or the authorized avatar/name when selected. Blocked access shows “ไม่สามารถโหลดข้อมูลได้” with existing detailed retry/error banner. Use muted category ink and regular weight for temporary status, retaining accessible font size. Shared renderer observes access transitions and error status; no change to authorization, routing permissions, patient selection rules, background palette or writes. Increment visible versions and cache keys.

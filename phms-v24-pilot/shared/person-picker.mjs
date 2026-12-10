@@ -38,12 +38,42 @@
   }catch{}
   return el;
  }
+ // Person status follows the actual access gate, never an unverified URL or
+ // empty selector during startup. Keep pending selection in memory until ready.
+ const headers=new Map();
+ function accessState(){
+  const state=document.documentElement?.dataset?.phmsAccess;
+  const banner=document.querySelector('#lineHint, #connectionStatus');
+  if(state==='blocked'||(state==='pending'&&banner?.dataset.state==='error'))return 'blocked';
+  return state==='pending'?'pending':'ready';
+ }
+ function paintHeader(el,entry){
+  const access=accessState(),state=access==='blocked'?'blocked':access==='pending'?'pending':entry.name?'selected':'unselected';
+  const signature=JSON.stringify([state,entry.verb,entry.name,entry.id]);
+  if(entry.signature===signature)return;
+  entry.signature=signature;el.dataset.phmsPersonState=state;
+  if(state!=='selected'){
+   el.classList.remove('phms-person-header-line');
+   el.textContent=state==='blocked'?'ไม่สามารถโหลดข้อมูลได้':state==='pending'?'กำลังเตรียมข้อมูล…':'กรุณาเลือกบุคคล';
+   return;
+  }
+  const label=document.createElement('span');label.className='phms-person-header-name';label.textContent=' '+entry.verb+': '+entry.name;
+  el.classList.add('phms-person-header-line');el.replaceChildren(avatar(entry.id),label);
+ }
  window.phmsRenderPersonHeader=function(el,verb,name,id){
   if(!el)return;
-  if(!name){el.classList.remove('phms-person-header-line');el.textContent='ยังไม่ได้เลือกบุคคล';return;}
-  const label=document.createElement('span');label.className='phms-person-header-name';label.textContent=' '+verb+': '+name;
-  el.classList.add('phms-person-header-line');el.replaceChildren(avatar(id),label);
+  const entry={verb,name,id,signature:null};headers.set(el,entry);paintHeader(el,entry);
  };
+ function refreshPersonHeaders(){
+  for(const [el,entry] of headers)paintHeader(el,entry);
+  const startup=document.querySelector('#medicationStartup .startup-person');
+  if(startup){const blocked=accessState()==='blocked';startup.dataset.phmsPersonState=blocked?'blocked':'pending';startup.textContent=blocked?'ไม่สามารถโหลดข้อมูลได้':'กำลังเตรียมข้อมูล…';}
+ }
+ if(typeof MutationObserver==='function'){
+  new MutationObserver(refreshPersonHeaders).observe(document.documentElement,{attributes:true,attributeFilter:['data-phms-access']});
+  const watchBanner=()=>{const banner=document.querySelector('#lineHint, #connectionStatus');if(banner)new MutationObserver(refreshPersonHeaders).observe(banner,{attributes:true,attributeFilter:['data-state']});refreshPersonHeaders();};
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',watchBanner,{once:true});else watchBanner();
+ }
 
  window.phmsRenderPersonPicker=function(host,select,opts={}){
   if(!host||!select)return;

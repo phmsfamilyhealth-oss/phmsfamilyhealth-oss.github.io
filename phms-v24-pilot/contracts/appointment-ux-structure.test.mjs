@@ -89,7 +89,7 @@ test('LINE login or active context never preselects a patient without an explici
  assert.ok(script.includes("if(memberId&&!people.people.some(x=>x.id===memberId)){memberId=''"));
  assert.ok(script.includes("authorizedPersonFromLine=false;select.dataset.phmsLinePerson='0'"));
  assert.ok(script.includes("!!requested&&selected===requested&&authorizedPersonFromLine&&selected===memberId"));
- assert.ok(page.includes('../shared/person-picker.mjs?v=4'));
+ assert.ok(page.includes('../shared/person-picker.mjs?v=5'));
  assert.ok(page.includes('id="save" disabled'));
 });
 test('real person-header fallback execution hides repeated selection only when LINE person is already chosen',()=>{
@@ -99,7 +99,7 @@ test('real person-header fallback execution hides repeated selection only when L
  const render=({person='',fromLine=false,member='',active=false}={})=>{
   const callbacks={};
   const picker={hidden:false,classList:{add(){},remove(){}}};
-  const header={textContent:'ยังไม่ได้เลือกบุคคล',hidden:false};
+  const header={textContent:'กรุณาเลือกบุคคล',hidden:false};
   const select={
    value:person,options:[{value:'',textContent:'เลือกบุคคล'},{value:uuid,textContent:'ยายปุ'}],
    dataset:{phmsLinePerson:active?'1':'0'},addEventListener(name,callback){callbacks[name]=callback}
@@ -125,7 +125,7 @@ test('real person-header fallback execution hides repeated selection only when L
  assert.equal(direct.picker.hidden,false,'Direct link must retain a person-change control');
  const unselected=render({fromLine:true});
  assert.equal(unselected.picker.hidden,false,'Do not hide picker without verified selection');
- assert.equal(unselected.header.textContent,'ยังไม่ได้เลือกบุคคล');
+ assert.equal(unselected.header.textContent,'กรุณาเลือกบุคคล');
  assert.ok(!page.includes('<h2>1. เลือกบุคคลที่จะเพิ่มนัด</h2>'));
 });
 
@@ -289,7 +289,7 @@ test('LINE boot uses shared phase controller and bounded authorized member read'
  for(const form of [page,med]){
   assert.ok(form.includes('../shared/connection-status.mjs?v=2'));
   assert.ok(form.includes('../shared/connection-status.css?v=3'));
-  assert.ok(form.includes('../shared/form-layout.css?v=7'));
+  assert.ok(form.includes('../shared/form-layout.css?v=8'));
   assert.ok(form.includes('window.phmsConnection.openLine'));
   assert.ok(form.includes('window.phmsConnection.readPeople'));
   assert.ok(form.includes('data-phms-access="pending"'));
@@ -455,7 +455,7 @@ test('shared person picker paints each family member outline from the saved pers
  assert.ok(sharedJs.includes("--phms-person-card-color"));
  assert.ok(sharedCss.includes("border-color:var(--phms-person-card-color,var(--phms-person-accent))!important"));
  assert.ok(page.includes('../shared/person-picker.css?v=4'));
- assert.ok(page.includes('../shared/person-picker.mjs?v=4'));
+ assert.ok(page.includes('../shared/person-picker.mjs?v=5'));
 });
 
 
@@ -501,10 +501,22 @@ test('category canvases remain independent of the access gate',()=>{
  assert.equal(med,readFileSync(new URL('../medication/v2.4.57.html',import.meta.url),'utf8'));
  assert.equal(med,readFileSync(new URL('../medication/v2.4.58.html',import.meta.url),'utf8'));
  assert.equal(med,readFileSync(new URL('../medication/v2.4.59.html',import.meta.url),'utf8'));
- assert.ok(med.includes('>v2.4.59</span>'));assert.ok(page.includes('>v2.4.90.96</span>'));
+ assert.equal(med,readFileSync(new URL('../medication/v2.4.60.html',import.meta.url),'utf8'));
+ assert.ok(med.includes('>v2.4.60</span>'));assert.ok(page.includes('>v2.4.90.97</span>'));
  assert.ok(med.includes('data-phms-entry="medication" data-phms-access="pending"'));
  assert.ok(layout.includes('--phms-page-bg:#f8f5f6;--phms-header-bg:#fff4f6'));
  assert.ok(layout.includes('--phms-page-bg:#f7f6f2;--phms-header-bg:#fff8ec'));
  assert.ok(!med.includes('color:#292529;background:#f7f6f3'));
  assert.ok(page.includes('html[data-phms-entry="medication"] body{background:#f8f5f6!important}'));
+});
+
+test('header uses plain pending wording and shared state-based person copy',()=>{
+ const med=readFileSync(new URL('../medication/index.html',import.meta.url),'utf8');
+ const person=readFileSync(new URL('../shared/person-picker.mjs',import.meta.url),'utf8');
+ for(const form of [page,med]){
+  assert.ok(form.includes('data-phms-person-state="pending">กำลังเตรียมข้อมูล…'));
+  assert.ok(!form.includes('ยังไม่ได้เลือกบุคคล'));
+ }
+ for(const text of ['กำลังเตรียมข้อมูล…','กรุณาเลือกบุคคล','ไม่สามารถโหลดข้อมูลได้'])assert.ok(person.includes(text));
+ assert.ok(person.includes("attributeFilter:['data-phms-access']"));
 });

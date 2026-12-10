@@ -156,3 +156,13 @@ html[data-phms-entry="medication"]:is([data-phms-access="pending"],[data-phms-ac
 html[data-phms-entry="appointment"]:is([data-phms-access="pending"],[data-phms-access="blocked"]) body main #editor#editor.unified-appointment-editor{
  background:var(--phms-header-bg)!important;
 }
+
+/* Shared elderly-friendly person status: temporary copy is quieter, not smaller. */
+html body main #edit#edit .phms-medication-header #headerPerson:is([data-phms-person-state="pending"],[data-phms-person-state="blocked"]),
+html body main #medicationStartup .startup-person:is([data-phms-person-state="pending"],[data-phms-person-state="blocked"]){
+ color:#78525c!important;font-weight:550!important;
+}
+html body main #editor#editor .phms-appointment-header #appointmentHeaderPerson:is([data-phms-person-state="pending"],[data-phms-person-state="blocked"]),
+html body main > .phms-appointment-header #appointmentHeaderPerson:is([data-phms-person-state="pending"],[data-phms-person-state="blocked"]){
+ color:#71583f!important;font-weight:550!important;
+}
