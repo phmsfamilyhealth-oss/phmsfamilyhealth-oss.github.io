@@ -289,7 +289,7 @@ test('LINE boot uses shared phase controller and bounded authorized member read'
  for(const form of [page,med]){
   assert.ok(form.includes('../shared/connection-status.mjs?v=2'));
   assert.ok(form.includes('../shared/connection-status.css?v=3'));
-  assert.ok(form.includes('../shared/form-layout.css?v=4'));
+  assert.ok(form.includes('../shared/form-layout.css?v=5'));
   assert.ok(form.includes('window.phmsConnection.openLine'));
   assert.ok(form.includes('window.phmsConnection.readPeople'));
   assert.ok(form.includes('data-phms-access="pending"'));
@@ -498,10 +498,11 @@ test('category canvases remain independent of the access gate',()=>{
  const versioned=readFileSync(new URL('../medication/v2.4.55.html',import.meta.url),'utf8');
  assert.equal(med,versioned);
  assert.equal(med,readFileSync(new URL('../medication/v2.4.56.html',import.meta.url),'utf8'));
- assert.ok(med.includes('>v2.4.56</span>'));assert.ok(page.includes('>v2.4.90.93</span>'));
+ assert.equal(med,readFileSync(new URL('../medication/v2.4.57.html',import.meta.url),'utf8'));
+ assert.ok(med.includes('>v2.4.57</span>'));assert.ok(page.includes('>v2.4.90.94</span>'));
  assert.ok(med.includes('data-phms-entry="medication" data-phms-access="pending"'));
- assert.ok(layout.includes('--phms-page-bg:#f7f2f5;--phms-header-bg:#fbeaf0'));
- assert.ok(layout.includes('--phms-page-bg:#f8f5ee;--phms-header-bg:#faf0df'));
+ assert.ok(layout.includes('--phms-page-bg:#f7f2f5;--phms-header-bg:#fff4f6'));
+ assert.ok(layout.includes('--phms-page-bg:#f8f5ee;--phms-header-bg:#fff8ec'));
  assert.ok(!med.includes('color:#292529;background:#f7f6f3'));
  assert.ok(page.includes('html[data-phms-entry="medication"] body{background:#f7f2f5!important}'));
 });
