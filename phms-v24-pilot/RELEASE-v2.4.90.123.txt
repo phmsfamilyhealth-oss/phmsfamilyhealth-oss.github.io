@@ -1,0 +1,33 @@
+PHMS Shared Choice Section parity release
+Medication: unchanged at v2.4.77
+Appointment: v2.4.90.123
+Shared stylesheet: shared/choice-section.css?v=1
+
+Scope
+- Remove appointment JavaScript inline !important card geometry that overrode shared CSS.
+- Match section heading, person-first guidance, three-column grid, card dimensions, padding, spacing, typography, icon sizing and radius to the medication form.
+- Card minimum height: 132px in large typography and 100px in normal typography.
+- Keep medication pink and appointment cream/brown selection palettes; disabled cards use the same neutral treatment.
+- Hide the appointment person-first hint after a person is selected, matching medication behavior.
+- Reserve the desktop scrollbar gutter and remove choice-card transitions to reduce visual width/paint jumps.
+- Update the appointment-to-medication handoff to v2.4.77. Preserve LINE identity, patient authorization, appointment and medication data, drafts, save behavior and clinical logic.
+
+Verification
+- Browser geometry parity contract runs for large/normal typography at 935px, 390px and 360px.
+- Existing appointment/medication boot and Pages HTTPS smoke workflows remain enabled.
+
+
+v2.4.90.123 — Explicitly collapse hidden related-appointment and reschedule-history disclosures; no hidden 45px rows or margins may remain in the initial scenario panel.
+
+
+v2.4.90.123 — Initial choice panel bottom-edge parity: collapse appointment grid/section trailing margins and empty error paragraph, reserve the existing medication spacing tokens once in the outer panel. Measure real rendered card-bottom to panel-border distance in Chromium at 360, 390 and 680px, in both typography modes. Medication HTML and shared CSS unchanged.
+
+Protect pending/blocked loading surface: bottom gap applies only to rendered form content, not loading or authorization error.
+
+
+v2.4.90.123 — Extend terminal clearance to selected-person / no-scenario states with or without related appointments. Keep related appointment access visible; measure from the last visible element. Loading surface and selected-scenario flow excluded. Medication unchanged.
+
+v2.4.90.123 — Use non-nested :has selectors (nested relational pseudo-classes are invalid). Retain the existing 35px clearance in all unchosen-scenario states.
+
+
+v2.4.90.123 / medication v2.4.77 — Shared repeat-choice policy. Optional cards clear actual state, required kind/scenario/route/regimen confirm before clearing; medication form, default arrival lead, appointment origin, and dependent notice units retain value with explanation. Preserve existing person authorization, multi-choice toggles, explicit form mode and clinical data safety. Existing appointment photos protected against accidental repeat-clear. Calendar repeats invoke existing clear routines. No database changes.
