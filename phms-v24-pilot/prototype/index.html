@@ -5215,7 +5215,7 @@ $('save').addEventListener('click',async()=>{
   $('reauthAfterDraft').hidden=!expired;
  }
 });
-$('back').addEventListener('click',()=>{if($('back').disabled)return;$('confirmation').classList.add('hidden');$('editor').classList.remove('hidden');updateProgressiveLayout();window.scrollTo({top:0,behavior:'instant'});});
+$('back').addEventListener('click',()=>{if($('back').disabled)return;$('confirmation').classList.add('hidden');$('editor').classList.remove('hidden');updateProgressiveLayout();window.scrollTo({top:0,behavior:'auto'});});
 let procedurePreviewItems=[];
 
 const PROCEDURE_PRESETS=[
@@ -7212,7 +7212,7 @@ $('personSelect').addEventListener('change',()=>{
  appointmentPersonStateKey=nextPerson;
  syncScenarioCards();updateProgressiveLayout();syncPersonSelectionCard();
  requestAnimationFrame(()=>requestAnimationFrame(()=>{
-  window.scrollTo({top:retainedScrollY,behavior:'instant'});
+  window.scrollTo({top:retainedScrollY,behavior:'auto'});
  }));
 });
 new MutationObserver(syncPersonSelectionCard).observe($('personSelect'),{childList:true});
