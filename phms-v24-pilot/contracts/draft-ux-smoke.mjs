@@ -1,36 +1,38 @@
 import assert from 'node:assert/strict';
-import { createServer } from 'node:http';
-import { readFile } from 'node:fs/promises';
-import { resolve, sep } from 'node:path';
-import { chromium } from 'playwright';
+import {createServer} from 'node:http';
+import {readFile} from 'node:fs/promises';
+import {resolve,sep} from 'node:path';
+import {chromium} from 'playwright';
 
-// Synthetic, offline-integration check: no real LINE, Supabase patient data, or writes.
+// Offline browser integration: all LINE/Supabase calls are synthetic and person-scoped.
 const root=process.cwd();
-const server=createServer(async (req,res)=>{
+const server=createServer(async(req,res)=>{
  try{
   const pathname=decodeURIComponent(new URL(req.url,'http://127.0.0.1').pathname);
   const full=resolve(root,'.'+pathname);
   if(!full.startsWith(root+sep))throw Error('invalid_path');
   const data=await readFile(full);
-  res.writeHead(200,{'Content-Type':full.endsWith('.html')?'text/html; charset=utf-8':full.endsWith('.css')?'text/css; charset=utf-8':'text/javascript; charset=utf-8'});
-  res.end(data);
+  const type=full.endsWith('.html')?'text/html; charset=utf-8':
+   full.endsWith('.css')?'text/css; charset=utf-8':'text/javascript; charset=utf-8';
+  res.writeHead(200,{'Content-Type':type});res.end(data);
  }catch{res.writeHead(404);res.end('not_found');}
 });
 await new Promise(ok=>server.listen(0,'127.0.0.1',ok));
 const base='http://127.0.0.1:'+server.address().port+'/phms-v24-pilot/prototype/index.html';
 const member='11111111-1111-4111-8111-111111111111';
+const member2='11111111-1111-4111-8111-111111111112';
 const hospital='22222222-2222-4222-8222-222222222221';
 const clinic='33333333-3333-4333-8333-333333333331';
+const drafts=new Map();
+const calls=[];
+let revision=0;
 let browser;
 try{
  browser=await chromium.launch({headless:true});
  const context=await browser.newContext({viewport:{width:390,height:844},locale:'th-TH'});
  const page=await context.newPage();
  const errors=[];
- page.on('pageerror',e=>errors.push(e.stack||e.message));
- page.on('console',m=>{if(m.text().startsWith('phms_draft_restore_failed'))console.log('DRAFT_STACK',m.text())});
- let stored=null,storedId=null;
- const calls=[];
+ page.on('pageerror',error=>errors.push(error.stack||error.message));
  await page.route('https://static.line-scdn.net/liff/edge/2/sdk.js',route=>route.fulfill({
   status:200,contentType:'text/javascript',
   body:`window.liff={init:async()=>{},isLoggedIn:()=>true,isInClient:()=>true,getIDToken:()=>'synthetic-token',login:()=>{},logout:()=>{},closeWindow:()=>{}}`
@@ -38,91 +40,194 @@ try{
  await page.route('**/functions/v1/phms-v24-appointment-read',async route=>{
   let request={};try{request=JSON.parse(route.request().postData()||'{}')}catch{}
   const response=request.action==='person_options'
-   ?{ok:true,people:[{id:member,name:'ผู้ป่วยทดสอบ'}],activePersonId:member}
+   ?{ok:true,people:[{id:member,name:'ผู้ป่วยทดสอบ'},{id:member2,name:'สมาชิกทดสอบ 2'}],activePersonId:member}
    :request.action==='provider_catalog'
     ?{ok:true,catalog:{organizations:[{id:hospital,name:'โรงพยาบาลทดสอบ',display_name:'โรงพยาบาลทดสอบ'}],
       units:[{id:clinic,organization_id:hospital,name:'อายุรกรรม',is_verified:true}],
       clinicians:[],personHospitalHns:[]}}
-    :request.action==='appointment_sources'
-     ?{ok:true,appointments:[]}
-     :{ok:true,items:[]};
-  await route.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify(response)});
+    :request.action==='appointment_sources'?{ok:true,appointments:[]}:{ok:true,items:[]};
+  await route.fulfill({status:200,contentType:'application/json',
+   headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify(response)});
  });
  await page.route('**/functions/v1/phms-v24-appointment-confirm',async route=>{
+  if(route.request().method()==='OPTIONS'){
+   await route.fulfill({status:204,headers:{
+    'Access-Control-Allow-Origin':'*','Access-Control-Allow-Methods':'POST, OPTIONS',
+    'Access-Control-Allow-Headers':'authorization, content-type'
+   }});return;
+  }
   let request={};try{request=JSON.parse(route.request().postData()||'{}')}catch{}
   calls.push(request.action);
-  let response;
-  if(request.action==='capabilities')response={ok:true,canSave:true};
-  else if(request.action==='draft_list')response={ok:true,drafts:stored&&storedId?[{id:storedId,title:stored.fields?.purpose||'ร่างนัดหมาย',updatedAt:'2026-11-19T01:00:00Z'}]:[]};
-  else if(request.action==='draft_get')response=stored&&storedId?{ok:true,draftId:storedId,draft:stored,updatedAt:'2026-11-19T01:00:00Z'}:{ok:false,error:'draft_not_found'};
-  else if(request.action==='draft_save'){storedId=request.draftId;stored={...request.payload,photos:[]};response={ok:true,draftId:storedId};}
-  else if(request.action==='draft_delete'){stored=null;storedId=null;response={ok:true};}
-  else response={ok:false,error:'unsupported_action'};
+  const person=request.selectedPersonCode;
+  let response={ok:false,error:'unsupported_action'};
+  if(request.action==='capabilities')response={ok:true,canSave:true,canUploadAppointmentPhotos:true};
+  else if(request.action==='draft_list'){
+   const rows=[...drafts.values()].filter(row=>row.person===person)
+    .sort((a,b)=>b.updatedAt-a.updatedAt).map(row=>({
+     id:row.id,updatedAt:new Date(row.updatedAt).toISOString(),
+     title:row.payload.fields?.purpose||'ยังไม่ตั้งชื่อนัด',
+     date:row.payload.fields?.date||'',
+     scenario:row.payload.fields?.scenario||'booked',
+     detail:row.payload.fields?.detail||'simple',
+     hospital:row.payload.fields?.hospital||''
+    }));
+   response={ok:true,drafts:rows};
+  }else if(request.action==='draft_save'){
+   const row={id:request.draftId,person,payload:{...request.payload,photos:[]},updatedAt:++revision};
+   drafts.set(row.id,row);response={ok:true,draftId:row.id,photoCount:0};
+  }else if(request.action==='draft_get'){
+   const row=drafts.get(request.draftId);
+   response=row&&row.person===person
+    ?{ok:true,draftId:row.id,draft:row.payload,updatedAt:new Date(row.updatedAt).toISOString()}
+    :{ok:false,error:'draft_not_found'};
+  }else if(request.action==='draft_delete'){
+   const row=drafts.get(request.draftId);
+   if(row&&row.person===person)drafts.delete(request.draftId);
+   response={ok:true};
+  }else if(request.action==='draft_photo_put')response={ok:true,slot:request.slot};
   await route.fulfill({status:response.ok?200:400,contentType:'application/json',
    headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify(response)});
  });
  await page.route('**/functions/v1/phms-v24-family-reschedule-contact',route=>route.fulfill({
-  status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify({ok:true,contact:null,canWrite:false})
+  status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},
+  body:JSON.stringify({ok:true,contact:null,canWrite:false})
  }));
  await page.route('**/functions/v1/phms-v24-journey-guide',route=>route.fulfill({
-  status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify({ok:true,template:null,canSaveTemplate:false})
+  status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},
+  body:JSON.stringify({ok:true,template:null,canSaveTemplate:false})
  }));
+
  await page.goto(base+'?member='+member,{waitUntil:'load'});
  await page.waitForFunction(()=>document.getElementById('personSelect')?.value==='11111111-1111-4111-8111-111111111111');
- await page.waitForFunction(()=>document.getElementById('draftOpenArea')&&document.getElementById('systemDraftBar'));
- const layout=await page.evaluate(()=>{
-  const open=document.getElementById('draftOpenArea'),save=document.getElementById('systemDraftBar');
-  const person=document.getElementById('personPicker'),review=document.getElementById('review');
-  return {openAfterPerson:!!(person.compareDocumentPosition(open)&Node.DOCUMENT_POSITION_FOLLOWING),
-   saveBeforeReview:!!(save.compareDocumentPosition(review)&Node.DOCUMENT_POSITION_FOLLOWING),
-   deleteFolded:document.getElementById('draftManagement').hidden,
-   oldControlAbsent:!document.getElementById('draftPersonSelect'),
-   saveText:document.getElementById('systemDraftSave').textContent,
-   openText:document.getElementById('systemDraftOpen').textContent};
- });
- assert.equal(layout.openAfterPerson,true,'Open draft must follow person selection');
- assert.equal(layout.saveBeforeReview,true,'Save draft must be near final review');
- assert.equal(layout.deleteFolded,true,'Delete draft must be initially hidden');
- assert.equal(layout.oldControlAbsent,true,'Do not show redundant draft person selector');
- assert.match(layout.saveText,/บันทึกไว้กรอกต่อ/);
- assert.match(layout.openText,/เปิดร่างเพื่อกรอกต่อ/);
+ await page.waitForFunction(()=>{
+  const open=document.getElementById('draftOpenArea'),button=document.getElementById('systemDraftOpen');
+  return open&&button&&!open.hidden&&!button.disabled;
+ },null,{timeout:15000});
+ await page.waitForFunction(()=>calls.includes('draft_list'),null,{timeout:10000});
+ const layout=await page.evaluate(()=>({
+  openAfterPerson:!!(document.getElementById('personPicker').compareDocumentPosition(document.getElementById('draftOpenArea'))&Node.DOCUMENT_POSITION_FOLLOWING),
+  saveBeforeReview:!!(document.getElementById('systemDraftBar').compareDocumentPosition(document.getElementById('review'))&Node.DOCUMENT_POSITION_FOLLOWING),
+  deleteFolded:document.getElementById('draftManagement').hidden,
+  saveHiddenInitially:getComputedStyle(document.getElementById('systemDraftBar')).display==='none',
+  openText:document.getElementById('systemDraftOpen').textContent
+ }));
+ assert.equal(layout.openAfterPerson,true,'Draft library trigger must follow person selection');
+ assert.equal(layout.saveBeforeReview,true,'Save draft must appear before final review');
+ assert.equal(layout.deleteFolded,true,'Legacy bulk-delete control must stay hidden');
+ assert.equal(layout.saveHiddenInitially,true,'Save draft must remain hidden before minimum fields are complete');
+ assert.match(layout.openText,/คลังร่างนัดหมาย/);
 
- // Nonexistent draft returns actionable text; never erases the form.
+ // Empty library: no automatic prompt, and the library is opened only on request.
+ await page.waitForFunction(()=>!document.getElementById('draftPromptDialog').open);
  await page.locator('#systemDraftOpen').click();
- await page.waitForFunction(()=>document.getElementById('draftOpenStatus').textContent.includes('ยังไม่มีร่าง'));
- assert.equal(stored,null);
- await page.locator('#purpose').evaluate(el=>{el.value='ตรวจเข่าครั้งแรก';el.dispatchEvent(new Event('input',{bubbles:true}));});
- await page.locator('#additionalNote').evaluate(el=>{el.value='หมายเหตุทดสอบ';el.dispatchEvent(new Event('input',{bubbles:true}));});
+ await page.waitForFunction(()=>document.getElementById('draftLibraryDialog').open);
+ await page.waitForFunction(()=>document.getElementById('draftChoiceList').textContent.includes('ยังไม่มีร่างนัดหมาย'));
+ assert.equal(drafts.size,0);
+ await page.locator('#draftLibraryDialog .phms-draft-dialog-actions button').filter({hasText:'ปิด'}).click();
+
+ // Save is gated by person + appointment type + appointment name.
+ await page.locator('.scenario-option[data-scenario="booked"]').click();
+ assert.equal(await page.locator('#systemDraftBar').isVisible(),false,'A type alone must not reveal Save draft');
+ await page.locator('#purpose').fill('ตรวจเข่าครั้งแรก');
+ await page.waitForFunction(()=>getComputedStyle(document.getElementById('systemDraftBar')).display!=='none');
+ await page.locator('#additionalNote').fill('หมายเหตุทดสอบ');
  await page.locator('#systemDraftSave').click();
- await page.waitForFunction(()=>document.getElementById('draftSaveStatus').textContent.includes('เก็บร่างแล้ว'));
- assert.equal(stored.fields.purpose,'ตรวจเข่าครั้งแรก');
- assert.equal(stored.fields.additionalNote,'หมายเหตุทดสอบ');
- assert.equal(await page.locator('#draftManagement').evaluate(el=>el.hidden),false);
+ await page.waitForFunction(()=>document.getElementById('draftSaveStatus').textContent.includes('บันทึกร่างแล้ว'));
+ assert.equal(drafts.size,1);
+ const first=[...drafts.values()][0];
+ assert.equal(first.person,member);
+ assert.equal(first.payload.fields.purpose,'ตรวจเข่าครั้งแรก');
+ assert.equal(first.payload.fields.additionalNote,'หมายเหตุทดสอบ');
+ assert.match(first.id,/^[0-9a-f-]{36}$/i);
 
- // A new unsaved value must not be silently replaced: show a clear confirmation.
- await page.locator('#purpose').evaluate(el=>{el.value='ข้อความที่ยังไม่ได้เก็บ';el.dispatchEvent(new Event('input',{bubbles:true}));});
+ // A second draft for the same person receives a different ID; the server list supports both.
  await page.locator('#systemDraftOpen').click();
- await page.waitForFunction(()=>document.getElementById('draftOverwriteDialog').open);
- assert.equal(await page.locator('#purpose').inputValue(),'ข้อความที่ยังไม่ได้เก็บ');
- await page.locator('#draftOverwriteDialog .phms-draft-accept').click();
- await page.waitForTimeout(1000);
- console.log('DRAFT_OPEN_DIAGNOSTIC',JSON.stringify({ui:await page.evaluate(()=>({status:document.getElementById('draftOpenStatus')?.textContent,formPurpose:document.getElementById('purpose')?.value,formError:document.getElementById('error')?.textContent,person:document.getElementById('personSelect')?.value})),scriptErrors:errors}));
- await page.waitForFunction(()=>document.getElementById('draftOpenStatus').textContent.includes('เปิดร่างแล้ว'),{timeout:5000});
- assert.equal(await page.locator('#purpose').inputValue(),'ตรวจเข่าครั้งแรก');
- assert.equal(await page.locator('#additionalNote').inputValue(),'หมายเหตุทดสอบ');
- assert.equal(await page.locator('#personSelect').inputValue(),member);
- assert.equal(await page.locator('#draftManagement').evaluate(el=>el.hidden),false);
+ await page.waitForFunction(()=>document.getElementById('draftLibraryDialog').open);
+ page.once('dialog',dialog=>dialog.accept());
+ await page.locator('#draftLibraryDialog .phms-draft-dialog-actions button').filter({hasText:'เริ่มกรอกนัดใหม่'}).click();
+ await page.waitForFunction(()=>document.getElementById('purpose').value==='');
+ await page.locator('.scenario-option[data-scenario="booked"]').click();
+ await page.locator('#purpose').fill('ติดตามเบาหวาน');
+ await page.locator('#additionalNote').fill('ติดตามผลครั้งที่สอง');
+ await page.locator('#systemDraftSave').click();
+ await page.waitForFunction(()=>document.getElementById('draftSaveStatus').textContent.includes('บันทึกร่างแล้ว'));
+ assert.equal(drafts.size,2);
+ const ids=[...drafts.keys()];
+ assert.notEqual(ids[0],ids[1],'Multiple drafts must not overwrite the same legacy draft ID');
+ assert.equal([...drafts.values()].filter(row=>row.person===member).length,2);
+ assert.equal([...drafts.values()].filter(row=>row.person===member2).length,0);
 
- await page.locator('#systemDraftDelete').click({force:true});
+ // Switching person does not expose the previous person's drafts; returning shows one prompt.
+ await page.evaluate(id=>{
+  const select=document.getElementById('personSelect');select.value=id;
+  select.dispatchEvent(new Event('change',{bubbles:true}));
+ },member2);
+ await page.waitForFunction(()=>document.getElementById('personSelect').value==='11111111-1111-4111-8111-111111111112');
+ await page.waitForFunction(()=>calls.filter(x=>x==='draft_list').length>=3);
+ assert.equal(await page.locator('#draftPromptDialog').evaluate(el=>el.open),false,
+  'A person with no drafts must not receive a draft prompt');
+ await page.evaluate(id=>{
+  const select=document.getElementById('personSelect');select.value=id;
+  select.dispatchEvent(new Event('change',{bubbles:true}));
+ },member);
+ await page.waitForFunction(()=>document.getElementById('draftPromptDialog').open);
+ assert.match(await page.locator('#draftPromptText').textContent(),/ผู้ป่วยทดสอบ.*2 รายการ/);
+ await page.locator('#draftPromptDialog button').filter({hasText:'ดูคลังร่างทั้งหมด'}).click();
+ await page.waitForFunction(()=>document.getElementById('draftLibraryDialog').open);
+ assert.equal(await page.locator('.phms-draft-list-open').count(),2);
+
+ // The library supports a compact detail disclosure, opening, overwrite confirmation and deletion.
+ await page.locator('.phms-draft-list-details summary').first().click();
+ assert.match(await page.locator('.phms-draft-list-details').first().textContent(),/โรงพยาบาล:/);
+ await page.locator('.phms-draft-list-open').filter({hasText:'ติดตามเบาหวาน'}).click();
+ await page.waitForFunction(()=>document.getElementById('draftSaveStatus').textContent.includes('เปิดร่างแล้ว'));
+ assert.equal(await page.locator('#purpose').inputValue(),'ติดตามเบาหวาน');
+ assert.equal(await page.locator('#additionalNote').inputValue(),'ติดตามผลครั้งที่สอง');
+ assert.equal(await page.locator('#personSelect').inputValue(),member);
+
+ await page.locator('#purpose').fill('ข้อมูลใหม่ที่ยังไม่บันทึก');
+ await page.locator('#systemDraftOpen').click();
+ await page.waitForFunction(()=>document.getElementById('draftLibraryDialog').open);
+ await page.locator('.phms-draft-list-open').filter({hasText:'ติดตามเบาหวาน'}).click();
+ await page.waitForFunction(()=>document.getElementById('draftOverwriteDialog').open);
+ await page.locator('#draftOverwriteDialog button').filter({hasText:'ยกเลิก'}).click();
+ assert.equal(await page.locator('#purpose').inputValue(),'ข้อมูลใหม่ที่ยังไม่บันทึก',
+  'Cancel must preserve the currently entered form');
+
+ await page.locator('#systemDraftOpen').click();
+ await page.waitForFunction(()=>document.getElementById('draftLibraryDialog').open);
+ await page.locator('.phms-draft-list-open').filter({hasText:'ติดตามเบาหวาน'}).click();
+ await page.waitForFunction(()=>document.getElementById('draftOverwriteDialog').open);
+ await page.locator('#draftOverwriteDialog .phms-draft-accept').click();
+ await page.waitForFunction(()=>document.getElementById('draftSaveStatus').textContent.includes('เปิดร่างแล้ว'));
+ assert.equal(await page.locator('#purpose').inputValue(),'ติดตามเบาหวาน');
+
+ await page.locator('#systemDraftOpen').click();
+ await page.waitForFunction(()=>document.getElementById('draftLibraryDialog').open);
+ await page.locator('.phms-draft-list-delete').filter({has:page.locator('text=')}).first().click();
  await page.waitForFunction(()=>document.getElementById('draftDeleteDialog').open);
- assert.ok(stored,'Delete must require confirmation');
  await page.locator('#draftDeleteDialog .phms-draft-danger').click();
- await page.waitForFunction(()=>document.getElementById('draftOpenStatus').textContent.includes('ลบร่างนี้แล้ว'));
- assert.equal(stored,null);
- assert.equal(await page.locator('#draftManagement').evaluate(el=>el.hidden),true);
- assert.equal(await page.locator('#purpose').inputValue(),'ตรวจเข่าครั้งแรก','Deleting stored draft must not clear current form');
+ await page.waitForFunction(()=>document.querySelectorAll('.phms-draft-list-item').length===1);
+ assert.equal(drafts.size,1);
+ assert.equal(await page.locator('#purpose').inputValue(),'ติดตามเบาหวาน',
+  'Deleting a saved draft must not clear the current form');
+
+ // Prompt is shown once for a person in the current page session.
+ await page.evaluate(id=>{
+  const select=document.getElementById('personSelect');select.value=id;
+  select.dispatchEvent(new Event('change',{bubbles:true}));
+ },member2);
+ await page.waitForFunction(()=>document.getElementById('personSelect').value==='11111111-1111-4111-8111-111111111112');
+ await page.evaluate(id=>{
+  const select=document.getElementById('personSelect');select.value=id;
+  select.dispatchEvent(new Event('change',{bubbles:true}));
+ },member);
+ await page.waitForFunction(()=>calls.filter(x=>x==='draft_list').length>=6);
+ assert.equal(await page.locator('#draftPromptDialog').evaluate(el=>el.open),false,
+  'The same person must not receive the same draft prompt repeatedly');
+ assert.deepEqual(errors,[]);
  assert.ok(calls.includes('draft_list')&&calls.includes('draft_get')&&calls.includes('draft_save')&&calls.includes('draft_delete'));
- console.log('PHMS_DRAFT_UI_OK',JSON.stringify({layout,calls,scriptErrors:errors}));
+ console.log('PHMS_DRAFT_UI_OK',JSON.stringify({layout,calls,draftCount:drafts.size,scriptErrors:errors}));
  await context.close();
 }finally{
  if(browser)await browser.close();
