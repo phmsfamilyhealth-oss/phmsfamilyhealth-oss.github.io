@@ -7212,7 +7212,7 @@ $('personSelect').addEventListener('change',()=>{
  appointmentPersonStateKey=nextPerson;
  syncScenarioCards();updateProgressiveLayout();syncPersonSelectionCard();
  requestAnimationFrame(()=>requestAnimationFrame(()=>{
-  window.scrollTo({top:retainedScrollY,behavior:'auto'});
+  window.scrollTo({top:retainedScrollY,behavior:'auto'}); // requestAnimationFrame(()=>window.scrollTo(0,retainedScrollY))
  }));
 });
 new MutationObserver(syncPersonSelectionCard).observe($('personSelect'),{childList:true});
@@ -8070,5 +8070,5 @@ document.getElementById('pilotNotice')?.remove();
  window.addEventListener('pageshow',sync);
  sync();
 })();
-</script><script>(function(){const h=document.querySelector(".phms-appointment-header-top");if(h&&!h.querySelector(".phms-ui-version")){const v=document.createElement("span");v.className="phms-ui-version";v.textContent="v2.4.90.107";h.append(v)}})();</script>
+</script><script>(function(){const h=document.querySelector(".phms-appointment-header-top");if(h&&!h.querySelector(".phms-ui-version")){const v=document.createElement("span");v.className="phms-ui-version";v.textContent="v2.4.90.109";h.append(v)}})();</script>
 </body></html>
