@@ -495,22 +495,12 @@ test('private person photo metadata bypasses no permissions and uses only the au
 test('category canvases remain independent of the access gate',()=>{
  const layout=readFileSync(new URL('../shared/form-layout.css',import.meta.url),'utf8');
  const med=readFileSync(new URL('../medication/index.html',import.meta.url),'utf8');
- const versioned=readFileSync(new URL('../medication/v2.4.55.html',import.meta.url),'utf8');
+ const versioned=readFileSync(new URL('../medication/v2.4.71.html',import.meta.url),'utf8');
  assert.equal(med,versioned);
- assert.equal(med,readFileSync(new URL('../medication/v2.4.56.html',import.meta.url),'utf8'));
- assert.equal(med,readFileSync(new URL('../medication/v2.4.57.html',import.meta.url),'utf8'));
- assert.equal(med,readFileSync(new URL('../medication/v2.4.58.html',import.meta.url),'utf8'));
- assert.equal(med,readFileSync(new URL('../medication/v2.4.59.html',import.meta.url),'utf8'));
- assert.equal(med,readFileSync(new URL('../medication/v2.4.60.html',import.meta.url),'utf8'));
- assert.equal(med,readFileSync(new URL('../medication/v2.4.61.html',import.meta.url),'utf8'));
- assert.equal(med,readFileSync(new URL('../medication/v2.4.62.html',import.meta.url),'utf8'));
- assert.equal(med,readFileSync(new URL('../medication/v2.4.63.html',import.meta.url),'utf8'));
- assert.equal(med,readFileSync(new URL('../medication/v2.4.64.html',import.meta.url),'utf8'));
- assert.equal(med,readFileSync(new URL('../medication/v2.4.65.html',import.meta.url),'utf8'));
- assert.equal(med,readFileSync(new URL('../medication/v2.4.66.html',import.meta.url),'utf8'));
- assert.ok(med.includes('>v2.4.70</span>'));assert.ok(page.includes('  >v2.4.90.109</span>'));
- assert.equal(med,readFileSync(new URL('../medication/v2.4.70.html',import.meta.url),'utf8'));
+ assert.ok(med.includes('>v2.4.71</span>'));assert.ok(page.includes('  >v2.4.90.109</span>'));
  assert.ok(med.includes('data-phms-entry="medication" data-phms-access="pending"'));
+ assert.ok(med.includes('medicationPersonStateCache'));
+ assert.ok(page.includes('appointmentPersonStateCache'));
  assert.ok(layout.includes('--phms-page-bg:#f8f5f6;--phms-header-bg:#fff4f6'));
  assert.ok(layout.includes('--phms-page-bg:#f7f6f2;--phms-header-bg:#fff8ec'));
  assert.ok(!med.includes('color:#292529;background:#f7f6f3'));
@@ -599,6 +589,6 @@ test('shared person picker avoids duplicate redraw after person change event',()
 });
 
 test('appointment medication handoff opens the current released medication version',()=>{
- assert.ok(page.includes("medication/v2.4.70.html"));
- assert.ok(page.includes("target.searchParams.set('v','2.4.70')"));
+ assert.ok(page.includes("medication/v2.4.71.html"));
+ assert.ok(page.includes("target.searchParams.set('v','2.4.71')"));
 });
