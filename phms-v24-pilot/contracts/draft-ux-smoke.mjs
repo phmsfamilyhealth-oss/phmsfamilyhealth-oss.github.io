@@ -175,7 +175,10 @@ try{
  },member2);
  assert.ok(scrollBefore>100,'Person-switch test must start from a real non-zero scroll position');
  await page.waitForFunction(()=>document.getElementById('personSelect').value==='11111111-1111-4111-8111-111111111112');
- await page.waitForFunction(()=>Math.abs(window.scrollY-window.__scrollBeforePersonSwitch)<=2,null,{timeout:3000});
+ await page.waitForTimeout(100);
+ const scrollAfter=await page.evaluate(()=>({scrollY:window.scrollY,activeElement:document.activeElement?.id||'',expected:window.__scrollBeforePersonSwitch}));
+ console.log('PERSON_SWITCH_SCROLL_DIAGNOSTIC',JSON.stringify({before:scrollBefore,...scrollAfter}));
+ assert.ok(Math.abs(scrollAfter.scrollY-scrollBefore)<=2,`Person switch must retain scroll: before=${scrollBefore}, after=${scrollAfter.scrollY}, active=${scrollAfter.activeElement}`);
  const switchFocus=await page.evaluate(()=>document.activeElement?.id||'');
  assert.notEqual(switchFocus,'purpose','Changing person must not auto-focus the appointment name field');
  await page.waitForFunction(()=>document.getElementById('systemDraftOpen')?.textContent==='📂 คลังร่างนัดหมาย');
