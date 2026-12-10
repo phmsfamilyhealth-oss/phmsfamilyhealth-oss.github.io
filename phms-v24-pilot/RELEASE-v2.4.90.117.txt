@@ -10,7 +10,7 @@ Scope
 - Keep medication pink and appointment cream/brown selection palettes; disabled cards use the same neutral treatment.
 - Hide the appointment person-first hint after a person is selected, matching medication behavior.
 - Reserve the desktop scrollbar gutter and remove choice-card transitions to reduce visual width/paint jumps.
-- Preserve LINE identity, patient authorization, appointment and medication data, drafts, save behavior and clinical logic.
+- Update the appointment-to-medication handoff to v2.4.76. Preserve LINE identity, patient authorization, appointment and medication data, drafts, save behavior and clinical logic.
 
 Verification
 - Browser geometry parity contract runs for large/normal typography at 935px, 390px and 360px.
