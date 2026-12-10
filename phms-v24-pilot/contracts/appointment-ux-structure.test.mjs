@@ -497,7 +497,7 @@ test('category canvases remain independent of the access gate',()=>{
  const med=readFileSync(new URL('../medication/index.html',import.meta.url),'utf8');
  const versioned=readFileSync(new URL('../medication/v2.4.75.html',import.meta.url),'utf8');
  assert.equal(med,versioned);
- assert.ok(med.includes('>v2.4.75</span>'));assert.ok(page.includes('id="phmsUiVersion" class="phms-ui-version">v2.4.90.115</span>'));
+ assert.ok(med.includes('>v2.4.75</span>'));assert.ok(page.includes('id="phmsUiVersion" class="phms-ui-version">v2.4.90.116</span>'));
  assert.ok(med.includes('data-phms-entry="medication" data-phms-access="pending"'));
  assert.ok(med.includes('medicationPersonStateCache'));
  assert.ok(page.includes('appointmentPersonStateCache'));
@@ -564,6 +564,9 @@ test('appointment person changes preserve per-person state and viewport without 
  assert.ok(page.includes('visitStops:visitStops.map'));
  assert.ok(page.includes('function maybeRestoreAppointmentProviderFields(person)'));
  assert.ok(page.includes('if(appointmentPersonSwitching)return;'));
+ assert.ok(page.includes('async function systemDraftRequest(action,payload={})'));
+ assert.ok(page.includes("selectedPersonCode:person"));
+ assert.ok(page.includes("['draft_list','draft_get','draft_save','draft_delete']"));
  assert.ok(page.includes('item.title=v;requestAnimationFrame(()=>renderChecklist());'));
  assert.ok(page.includes('requestAnimationFrame(()=>renderChecklist());'));
 });
