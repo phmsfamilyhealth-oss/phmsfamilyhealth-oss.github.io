@@ -18,12 +18,12 @@ if(env('SUPABASE_URL')&&env('SUPABASE_DB_URL')&&serviceKey()){
   const signPersonPhoto=async(bucketId:string,objectName:string)=>{
    if(bucketId!=='phms-person-photos'||typeof objectName!=='string'||!objectName.trim())return null;
    try{
-    const base=env('SUPABASE_URL').replace(/\\/+$/,'');const key=serviceKey();
+    const base=env('SUPABASE_URL').replace(/\/+$/,'');const key=serviceKey();
     const path=objectName.split('/').map(encodeURIComponent).join('/');
     const response=await fetch(base+'/storage/v1/object/sign/phms-person-photos/'+path,{method:'POST',headers:{apikey:key,authorization:'Bearer '+key,'content-type':'application/json'},body:JSON.stringify({expiresIn:900}),signal:AbortSignal.timeout(6000)});
     if(!response.ok){console.warn('phms_person_photo_sign_failed',response.status);return null;}
     const data=await response.json();const raw=String(data?.signedURL||data?.signedUrl||'');if(!raw)return null;
-    const absolute=raw.startsWith('http')?raw:raw.startsWith('/storage/v1/')?base+raw:raw.startsWith('/object/')?base+'/storage/v1'+raw:base+'/storage/v1/'+raw.replace(/^\\/+/, '');
+    const absolute=raw.startsWith('http')?raw:raw.startsWith('/storage/v1/')?base+raw:raw.startsWith('/object/')?base+'/storage/v1'+raw:base+'/storage/v1/'+raw.replace(/^\/+/, '');
     const parsed=new URL(absolute);if(parsed.origin!==new URL(base).origin||!parsed.pathname.startsWith('/storage/v1/object/sign/phms-person-photos/'))return null;
     return parsed.href;
    }catch(error){console.warn('phms_person_photo_sign_error',String(error).slice(0,120));return null;}
