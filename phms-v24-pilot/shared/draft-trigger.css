@@ -1,0 +1,9 @@
+/* PHMS shared draft trigger — equal metrics for both form themes and type modes. */
+html body :is(#edit#edit,#editor#editor) #draftOpenArea#draftOpenArea > button.phms-draft-trigger-button {
+ box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;
+ width:100%!important;min-height:44px!important;margin:0!important;padding:9px 12px!important;border-radius:11px!important;
+ font-family:inherit!important;font-size:var(--phms-type-help,16px)!important;font-weight:700!important;line-height:1.5!important;text-align:left!important;
+}
+html body :is(#edit,#editor) #draftOpenArea .phms-draft-trigger-button > span{font:inherit!important;color:inherit!important}
+html body :is(#edit,#editor) #draftOpenArea .phms-draft-count{flex:none;white-space:nowrap;text-align:right}
+html body :is(#edit,#editor) #draftOpenArea[hidden]{display:none!important}
