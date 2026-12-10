@@ -232,6 +232,10 @@ try {
     await page.locator(`#personPicker [data-person-value="${member}"]`).click();
     await page.waitForFunction(()=>document.getElementById('personSelect').value==='11111111-1111-4111-8111-111111111111');
     await page.waitForFunction(()=>Array.from(document.querySelectorAll('#personPicker button')).some(button=>button.textContent.includes('เปลี่ยนบุคคล')));
+    await page.evaluate(()=>{
+     const spacer=document.createElement('div');spacer.id='__phmsScrollRegressionSpacer';
+     spacer.style.height='1200px';spacer.style.width='1px';document.body.appendChild(spacer);
+    });
     const scrollBefore=await page.evaluate(()=>{
      const max=Math.max(0,document.documentElement.scrollHeight-window.innerHeight);
      window.scrollTo(0,Math.min(320,max));
@@ -248,6 +252,7 @@ try {
     assert.ok(Math.abs(scrollAfter.scrollY-scrollBefore)<=2,`Person switch must retain scroll: before=${scrollBefore}, after=${scrollAfter.scrollY}`);
     assert.notEqual(scrollAfter.active,'purpose','Person switch must not auto-focus appointment name');
     console.log('BROWSER_PERSON_SWITCH_SCROLL_PASS',JSON.stringify({before:scrollBefore,...scrollAfter}));
+    await page.evaluate(()=>document.getElementById('__phmsScrollRegressionSpacer')?.remove());
 
   }
   // The font toggle is a compact visual pill inside a 44px hit target, not a choice card.
