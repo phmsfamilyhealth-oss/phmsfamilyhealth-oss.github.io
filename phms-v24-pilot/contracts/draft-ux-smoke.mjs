@@ -102,7 +102,16 @@ try{
 
  // Nonexistent draft returns actionable text; never erases the form.
  await page.locator('#systemDraftOpen').click();
- await page.waitForFunction(()=>document.getElementById('draftLibraryDialog').open&&document.querySelector('#draftChoiceList .phms-draft-list-title')?.textContent.includes('ยังไม่มีร่างนัดหมาย'));
+ try{
+  await page.waitForFunction(()=>document.getElementById('draftLibraryDialog').open&&document.querySelector('#draftChoiceList .phms-draft-list-title')?.textContent.includes('ยังไม่มีร่างนัดหมาย'),{timeout:7000});
+ }catch(error){
+  const diagnostic=await page.evaluate(()=>{
+   const dlg=document.getElementById('draftLibraryDialog'),list=document.getElementById('draftChoiceList'),area=document.getElementById('draftOpenArea'),button=document.getElementById('systemDraftOpen');
+   return {dialogOpen:dlg?.open,listText:list?.textContent,status:document.getElementById('draftOpenStatus')?.textContent,areaHidden:area?.hidden,buttonDisabled:button?.disabled,person:document.getElementById('personSelect')?.value,token:window.liff?.getIDToken?.(),gate:document.documentElement.dataset.phmsAccess,connection:document.getElementById('connectionStatus')?.textContent};
+  });
+  console.log('DRAFT_LIBRARY_DIAGNOSTIC',JSON.stringify({diagnostic,calls}));
+  throw error;
+ }
  assert.equal(stored,null);
  await page.locator('#draftLibraryDialog .phms-draft-accept').click();
  await page.locator('#purpose').evaluate(el=>{el.value='ตรวจเข่าครั้งแรก';el.dispatchEvent(new Event('input',{bubbles:true}));});
