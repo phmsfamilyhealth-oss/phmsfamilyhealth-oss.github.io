@@ -1,7 +1,6 @@
 // Profile enrichment runs only after category authorization; additionally enforce persons/view.
-async function visualProfile(supabase,actor,rows,centralCanAccess){
+async function visualProfile(supabase,actor,rows,centralCanAccess,signPersonPhoto){
  const map=new Map();
- if(!supabase.storage)return map; // compatibility with older test clients
  for(let offset=0;offset<rows.length;offset+=4){
   await Promise.all(rows.slice(offset,offset+4).map(async row=>{
    try{
@@ -18,8 +17,8 @@ async function visualProfile(supabase,actor,rows,centralCanAccess){
     const allowed=photos.data.filter(p=>(p.visibility==='shared'||p.uploaded_by===actor.userId)&&p.bucket_id==='phms-person-photos'&&typeof p.object_name==='string'&&/^image\/(jpeg|png|webp|gif)$/.test(p.mime_type||''));
     const photo=allowed.find(p=>p.id===pref.data?.photo_id)||allowed.find(p=>p.visibility==='shared'&&p.is_person_shared_default);
     if(!photo)return;
-    const signed=await supabase.storage.from(photo.bucket_id).createSignedUrl(photo.object_name,900);
-    if(!signed.error&&typeof signed.data?.signedUrl==='string')profile.avatarUrl=signed.data.signedUrl;
+    const signed=typeof signPersonPhoto==='function'?await signPersonPhoto(photo.bucket_id,photo.object_name):null;
+    if(typeof signed==='string'&&signed)profile.avatarUrl=signed;
    }catch{/* profile failure never blocks existing authorized member list */}
   }));
  }
@@ -27,7 +26,7 @@ async function visualProfile(supabase,actor,rows,centralCanAccess){
 }
 // Trusted owner-pilot member discovery. No family or actor identifier is accepted from the browser.
 const response=(body,status=200)=>new Response(JSON.stringify(body),{status,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store'}});
-export function makeAuthorizedPersonPicker({supabase,verifyLineIdentity,isReleaseEnabled,centralCanAccess,getActivePerson}={}){
+export function makeAuthorizedPersonPicker({supabase,verifyLineIdentity,isReleaseEnabled,centralCanAccess,getActivePerson,signPersonPhoto}={}){
  if(!supabase?.from||[verifyLineIdentity,isReleaseEnabled,centralCanAccess].some(x=>typeof x!=='function'))throw Error('person_picker_not_configured');
  return async function listPeople(request,raw){
   if(request.method!=='POST'||raw?.action!=='person_options')return response({ok:false,error:'invalid_request'},400);
@@ -69,7 +68,7 @@ export function makeAuthorizedPersonPicker({supabase,verifyLineIdentity,isReleas
     const n=byId.get(row.person_id);
     return n?{id:row.id,name:String(customById.get(row.id)||String(n.nickname||'').trim()||[n.first_name,n.last_name].filter(Boolean).join(' ').trim()||String(n.display_name||'').trim()||'สมาชิกครอบครัว').slice(0,160)}:null;
    }).filter(Boolean);
-   const visuals=await visualProfile(supabase,actor,authorized,centralCanAccess);
+   const visuals=await visualProfile(supabase,actor,authorized,centralCanAccess,signPersonPhoto);
    for(const p of people)Object.assign(p,visuals.get(p.id)||{cardColor:null,avatarUrl:null});
    // Only share the currently selected PHMS LINE context when that person is in
    // the actor's independently authorized appointment-create list.

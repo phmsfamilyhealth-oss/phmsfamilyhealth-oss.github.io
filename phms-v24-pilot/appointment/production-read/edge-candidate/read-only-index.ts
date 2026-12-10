@@ -24,6 +24,19 @@ if(env('SUPABASE_URL')&&env('SUPABASE_DB_URL')&&serviceKey()){
   const resolvePerson=makePhmsPersonResolver({supabase:client,centralCanAccess:authority.centralCanAccess});
   sources=makeAuthorizedAppointmentSources({supabase:client,verifyLineIdentity,resolvePerson,isReleaseEnabled:authority.isReleaseEnabled,centralCanAccess:authority.centralCanAccess});
   contacts=makeAuthorizedRescheduleContact({supabase:client,verifyLineIdentity,resolvePerson,isReleaseEnabled:authority.isReleaseEnabled,centralCanAccess:authority.centralCanAccess});
+  const signPersonPhoto=async(bucketId,objectName)=>{
+   if(bucketId!=='phms-person-photos'||typeof objectName!=='string'||!objectName.trim())return null;
+   try{
+    const base=env('SUPABASE_URL').replace(/\\/+$/,'');const key=serviceKey();
+    const path=objectName.split('/').map(encodeURIComponent).join('/');
+    const response=await fetch(base+'/storage/v1/object/sign/phms-person-photos/'+path,{method:'POST',headers:{apikey:key,authorization:'Bearer '+key,'content-type':'application/json'},body:JSON.stringify({expiresIn:900}),signal:AbortSignal.timeout(6000)});
+    if(!response.ok){console.warn('phms_person_photo_sign_failed',response.status);return null;}
+    const data=await response.json();const raw=String(data?.signedURL||data?.signedUrl||'');if(!raw)return null;
+    const absolute=raw.startsWith('http')?raw:raw.startsWith('/storage/v1/')?base+raw:raw.startsWith('/object/')?base+'/storage/v1'+raw:base+'/storage/v1/'+raw.replace(/^\\/+/, '');
+    const parsed=new URL(absolute);if(parsed.origin!==new URL(base).origin||!parsed.pathname.startsWith('/storage/v1/object/sign/phms-person-photos/'))return null;
+    return parsed.href;
+   }catch(error){console.warn('phms_person_photo_sign_error',String(error).slice(0,120));return null;}
+  };
   const getActivePerson=async actorUserId=>{
    // Read the PHMS context for this verified account, never a browser-supplied ID.
    // Multiple distinct active LINE identities are intentionally ambiguous.
@@ -33,7 +46,7 @@ if(env('SUPABASE_URL')&&env('SUPABASE_DB_URL')&&serviceKey()){
    );
    return rows.length===1?String(rows[0].id):null;
   };
-  options=makeAuthorizedPersonPicker({supabase:client,verifyLineIdentity,isReleaseEnabled:authority.isReleaseEnabled,centralCanAccess:authority.centralCanAccess,getActivePerson});
+  options=makeAuthorizedPersonPicker({supabase:client,verifyLineIdentity,isReleaseEnabled:authority.isReleaseEnabled,centralCanAccess:authority.centralCanAccess,getActivePerson,signPersonPhoto});
   const fetchMaster=async()=>{const tables=[['healthcare_organizations','id,name,display_name,deleted_at'],['healthcare_service_units','id,organization_id,name,code,location_detail,building_name,floor_label,contact_point,contact_note,is_verified,deleted_at'],['healthcare_clinicians','id,organization_id,service_unit_id,display_name,deleted_at']];const values=await Promise.all(tables.map(async ([table,cols])=>[...await sql.unsafe('select '+cols+' from public.'+table+' where deleted_at is null limit 1000')]));return {organizations:values[0],units:values[1],clinicians:values[2]};};
   catalog=makeAuthorizedProviderCatalogHandler({supabase:client,verifyLineIdentity,resolvePerson,isReleaseEnabled:authority.isReleaseEnabled,centralCanAccess:authority.centralCanAccess,fetchMaster});
  }catch{options=null;catalog=null}
