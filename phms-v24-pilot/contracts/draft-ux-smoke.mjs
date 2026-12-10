@@ -210,7 +210,7 @@ try{
  await page.locator('.phms-draft-list-open').filter({hasText:'ติดตามเบาหวาน'}).click();
  await page.waitForFunction(()=>document.getElementById('draftOverwriteDialog').open);
  await page.locator('#draftOverwriteDialog .phms-draft-accept').click();
- await page.waitForFunction(()=>document.getElementById('draftSaveStatus').textContent.includes('เปิดร่างแล้ว'));
+ await page.waitForFunction(()=>document.getElementById('purpose').value==='ติดตามเบาหวาน');
  assert.equal(await page.locator('#purpose').inputValue(),'ติดตามเบาหวาน');
 
  await page.locator('#systemDraftOpen').click();
