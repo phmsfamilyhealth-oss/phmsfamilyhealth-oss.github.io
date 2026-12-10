@@ -454,6 +454,13 @@ test('shared person picker paints each family member outline from the saved pers
  const sharedCss=readFileSync(new URL('../shared/person-picker.css',import.meta.url),'utf8');
  assert.ok(sharedJs.includes("--phms-person-card-color"));
  assert.ok(sharedCss.includes("border-color:var(--phms-person-card-color,var(--phms-person-accent))!important"));
- assert.ok(page.includes('../shared/person-picker.css?v=3'));
+ assert.ok(page.includes('../shared/person-picker.css?v=4'));
  assert.ok(page.includes('../shared/person-picker.mjs?v=3'));
+});
+
+
+test('empty appointment person status cannot add legacy paragraph spacing',()=>{
+ const sharedCss=readFileSync(new URL('../shared/person-picker.css',import.meta.url),'utf8');
+ assert.ok(sharedCss.includes('#personStatus:empty{display:none!important'));
+ assert.ok(page.includes('../shared/person-picker.css?v=4'));
 });
