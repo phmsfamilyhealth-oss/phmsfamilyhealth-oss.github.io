@@ -7166,6 +7166,7 @@ $('editor').querySelector('h2').classList.add('visually-hidden');
 const personSelectionCard=document.createElement('div');
 personSelectionCard.id='personSelectionCard';personSelectionCard.className='phms-person-grid';
 let editingAppointmentPerson=false;
+let appointmentPersonStateKey=$('personSelect')?.value||'';
 function authorizedLinePersonLocked(){
  const selected=$('personSelect').value,requested=resolveAppointmentMemberDeepLink();
  return !!selected&&!!requested&&selected===requested&&authorizedPersonFromLine&&selected===memberId;
@@ -7182,14 +7183,37 @@ function syncPersonSelectionCard(){
   }});
  }
 }
+const appointmentPersonStateCache=new Map();
+function snapshotAppointmentPersonFields(){
+ const values=[];
+ for(const el of editor.querySelectorAll('input,select,textarea')){
+  if(!el.id||el.id==='personSelect'||el.type==='file')continue;
+  values.push({id:el.id,value:el.value,checked:!!el.checked,type:el.type});
+ }
+ return values;
+}
+function restoreAppointmentPersonFields(values){
+ for(const item of values||[]){
+  const el=$(item.id);if(!el||el.type==='file')continue;
+  if(item.type==='checkbox'||item.type==='radio')el.checked=item.checked;
+  else el.value=item.value;
+  el.dispatchEvent(new Event('input',{bubbles:true}));
+  el.dispatchEvent(new Event('change',{bubbles:true}));
+ }
+}
 $('personSelect').addEventListener('change',()=>{
- const retainedScrollY=window.scrollY;
+ const retainedScrollY=window.scrollY,previousPerson=appointmentPersonStateKey||'';
+ const nextPerson=$('personSelect').value;
+ if(previousPerson)appointmentPersonStateCache.set(previousPerson,snapshotAppointmentPersonFields());
  editingAppointmentPerson=false;
- resetCurrentAppointmentDraft(); // Clear previous person's clinical data; never carry it to another person.
- syncScenarioCards();updateProgressiveLayout();
- syncPersonSelectionCard();
- requestAnimationFrame(()=>window.scrollTo(0,retainedScrollY));
- if(!$('personSelect').value)$('personSelect').focus({preventScroll:true});
+ resetCurrentAppointmentDraft(); // Clear only the newly selected person's editor before restoring that person's own cached values.
+ const cached=nextPerson?appointmentPersonStateCache.get(nextPerson):null;
+ if(cached)restoreAppointmentPersonFields(cached);
+ appointmentPersonStateKey=nextPerson;
+ syncScenarioCards();updateProgressiveLayout();syncPersonSelectionCard();
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  window.scrollTo({top:retainedScrollY,behavior:'instant'});
+ }));
 });
 new MutationObserver(syncPersonSelectionCard).observe($('personSelect'),{childList:true});
 const personSection=$('personPicker');
@@ -8046,4 +8070,5 @@ document.getElementById('pilotNotice')?.remove();
  window.addEventListener('pageshow',sync);
  sync();
 })();
-</script></body></html>
+</script><script>(function(){const h=document.querySelector(".phms-appointment-header-top");if(h&&!h.querySelector(".phms-ui-version")){const v=document.createElement("span");v.className="phms-ui-version";v.textContent="v2.4.90.107";h.append(v)}})();</script>
+</body></html>
