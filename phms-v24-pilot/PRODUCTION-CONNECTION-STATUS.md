@@ -29,3 +29,10 @@
 - Medication v2.4.44: prevent patient changes during persistence, ignore stale draft-list responses, preserve active draft ID on list failure, require exact selected patient when reopening a draft, correct real vs demo review notice.
 - Appointment browser regression tests now target the current separate preparation disclosures, retaining checklist, badge, and geometry checks. Previous run failed because the retired parent summary no longer exists.
 - Prior Pages, HTTPS, medication release gates and appointment draft CI passed. New browser run and authenticated human acceptance not yet verified. No new clinical writes or permission changes in this patch.
+
+
+## 2026-12-10 UI consistency release
+- Medication UI: v2.4.67.
+- Appointment UI: v2.4.90.104.
+- Shared Header UI Standard v1.16 and shared layout stylesheet cache key v10.
+- Presentation-only change: align version/font controls, simple/detailed mode controls, and header geometry. No database schema, authorization, patient mapping, clinical calculation, or persistence behavior changed.

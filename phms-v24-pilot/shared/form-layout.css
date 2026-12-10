@@ -190,3 +190,258 @@ html body main #medicationStartup .startup-mode>span{height:48px!important;min-h
 @media(max-width:360px){html body main #medicationStartup .startup-mode>span{font-size:14px!important}}
 @media(max-width:375px){html body main #medicationStartup h1{font-size:clamp(20px,6.2vw,var(--phms-type-title))!important}}
 html:is([data-phms-access="pending"],[data-phms-access="blocked"]) body main :is(#edit,#editor) :is(#phmsFontToggle,.seg,.phms-header-mode-switch){pointer-events:none!important}
+
+
+/* PHMS Shared Header UI Standard v1.16 — one geometry contract for medication and appointment.
+   Header height remains content-driven so long authorized person names wrap instead of clipping. */
+:root{
+ --phms-header-tools-width:82px;
+ --phms-header-version-height:23px;
+ --phms-header-font-hit-height:44px;
+ --phms-header-mode-height:48px;
+ --phms-header-mode-gap:10px;
+}
+html[data-phms-entry="medication"]{
+ --phms-header-accent:#963f50;
+ --phms-header-soft:#f5e2e6;
+ --phms-header-ink:#742b3b;
+ --phms-header-outline:#c9a9b1;
+ --phms-header-version-bg:#f2e2e6;
+ --phms-header-version-ink:#78525c;
+}
+html[data-phms-entry="appointment"]{
+ --phms-header-accent:#76532f;
+ --phms-header-soft:#f4e9d9;
+ --phms-header-ink:#704f31;
+ --phms-header-outline:#d9c0a1;
+ --phms-header-version-bg:#f2e7d7;
+ --phms-header-version-ink:#765a36;
+}
+html body main #edit.panel.top,
+html body main #editor.unified-appointment-editor{
+ box-sizing:border-box!important;
+ border-radius:var(--phms-radius-form)!important;
+ border-top-width:6px!important;
+ overflow:hidden!important;
+}
+html body main #edit.panel > .phms-medication-header,
+html body main #editor.unified-appointment-editor > .phms-appointment-header{
+ box-sizing:border-box!important;
+ margin:0 calc(-1 * var(--phms-form-side)) var(--phms-header-body-gap)!important;
+ padding:15px 18px 17px!important;
+ border:0!important;
+ border-radius:0!important;
+}
+html body main #edit .header-top,
+html body main #editor .phms-appointment-header-top{
+ display:grid!important;
+ grid-template-columns:minmax(0,1fr) var(--phms-header-tools-width)!important;
+ align-items:center!important;
+ gap:8px!important;
+ width:100%!important;
+ min-width:0!important;
+ margin:0!important;
+ padding:0!important;
+}
+html body main #edit .header-top .phms-header-identity,
+html body main #editor .phms-appointment-header-top .phms-header-identity{
+ display:flex!important;
+ flex-direction:column!important;
+ justify-content:center!important;
+ gap:7px!important;
+ min-width:0!important;
+ margin:0!important;
+ padding:0!important;
+}
+html body main #edit .header-top .phms-header-identity h1,
+html body main #editor .phms-appointment-header-top .phms-header-identity h1{
+ min-width:0!important;
+ margin:0!important;
+ font-size:var(--phms-type-title)!important;
+ font-weight:750!important;
+ line-height:1.35!important;
+ white-space:normal!important;
+ overflow-wrap:anywhere!important;
+}
+html body main #edit #headerPerson,
+html body main #editor #appointmentHeaderPerson{
+ min-width:0!important;
+ margin:0!important;
+ font-size:var(--phms-type-label)!important;
+ font-weight:700!important;
+ line-height:1.4!important;
+ white-space:normal!important;
+ overflow-wrap:anywhere!important;
+}
+html body main #edit .phms-font-tools,
+html body main #editor .phms-font-tools{
+ display:grid!important;
+ grid-template-columns:minmax(0,1fr)!important;
+ grid-template-rows:var(--phms-header-version-height) var(--phms-header-font-hit-height)!important;
+ align-items:start!important;
+ justify-items:stretch!important;
+ align-self:center!important;
+ width:var(--phms-header-tools-width)!important;
+ min-width:var(--phms-header-tools-width)!important;
+ max-width:var(--phms-header-tools-width)!important;
+ gap:0!important;
+ flex:none!important;
+ margin:0!important;
+ padding:0!important;
+}
+html body main #edit .phms-font-tools .version,
+html body main #editor .phms-font-tools .phms-ui-version{
+ display:flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ box-sizing:border-box!important;
+ width:100%!important;
+ height:var(--phms-header-version-height)!important;
+ min-height:var(--phms-header-version-height)!important;
+ max-height:var(--phms-header-version-height)!important;
+ margin:0!important;
+ padding:0 4px!important;
+ border:0!important;
+ border-radius:var(--phms-radius-pill)!important;
+ background:var(--phms-header-version-bg)!important;
+ color:var(--phms-header-version-ink)!important;
+ font-size:11px!important;
+ font-weight:650!important;
+ line-height:1.2!important;
+ font-variant-numeric:tabular-nums;
+ white-space:nowrap!important;
+}
+html body main #edit .phms-font-tools #phmsFontToggle,
+html body main #editor .phms-font-tools #phmsFontToggle{
+ position:relative!important;
+ isolation:isolate!important;
+ display:inline-flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ gap:4px!important;
+ box-sizing:border-box!important;
+ width:100%!important;
+ min-width:100%!important;
+ max-width:100%!important;
+ height:var(--phms-header-font-hit-height)!important;
+ min-height:var(--phms-header-font-hit-height)!important;
+ max-height:var(--phms-header-font-hit-height)!important;
+ margin:0!important;
+ padding:0 3px 9px!important;
+ border:0!important;
+ border-radius:var(--phms-radius-pill)!important;
+ background:transparent!important;
+ color:var(--phms-header-ink)!important;
+ box-shadow:none!important;
+ font-family:inherit!important;
+ font-size:12px!important;
+ font-weight:650!important;
+ line-height:1.2!important;
+ white-space:nowrap!important;
+}
+html body main #edit .phms-font-tools #phmsFontToggle::before,
+html body main #editor .phms-font-tools #phmsFontToggle::before{
+ content:""!important;
+ position:absolute!important;
+ z-index:-1!important;
+ left:0!important;
+ right:0!important;
+ top:4px!important;
+ bottom:13px!important;
+ border:1px solid var(--phms-header-outline)!important;
+ border-radius:var(--phms-radius-pill)!important;
+ background:var(--phms-header-soft)!important;
+ pointer-events:none!important;
+}
+html body main #edit .phms-font-tools #phmsFontToggle[aria-pressed="true"],
+html body main #editor .phms-font-tools #phmsFontToggle[aria-pressed="true"]{
+ color:#fff!important;
+ background:transparent!important;
+}
+html body main #edit .phms-font-tools #phmsFontToggle[aria-pressed="true"]::before,
+html body main #editor .phms-font-tools #phmsFontToggle[aria-pressed="true"]::before{
+ border-color:var(--phms-header-accent)!important;
+ background:var(--phms-header-accent)!important;
+}
+html body main #edit .phms-font-tools #phmsFontToggle .font-symbol,
+html body main #editor .phms-font-tools #phmsFontToggle .font-symbol{
+ font-size:13px!important;
+ line-height:1.2!important;
+ font-weight:750!important;
+}
+html body main #edit .seg{
+ display:grid!important;
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ width:100%!important;
+ height:var(--phms-header-mode-height)!important;
+ min-height:var(--phms-header-mode-height)!important;
+ max-height:var(--phms-header-mode-height)!important;
+ margin:var(--phms-header-mode-gap) 0 0!important;
+ padding:0!important;
+ gap:0!important;
+ border:0!important;
+ border-radius:var(--phms-radius-mode)!important;
+ overflow:hidden!important;
+ background:var(--phms-header-soft)!important;
+ box-shadow:none!important;
+}
+html body main #editor .phms-header-person-mode-row{
+ display:block!important;
+ width:100%!important;
+ margin:var(--phms-header-mode-gap) 0 0!important;
+ padding:0!important;
+}
+html body main #editor .phms-header-person-mode-row .phms-header-mode-switch{
+ width:100%!important;
+ margin:0!important;
+ padding:0!important;
+}
+html body main #editor .phms-header-person-mode-row .phms-mode-segmented{
+ display:grid!important;
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ width:100%!important;
+ height:var(--phms-header-mode-height)!important;
+ min-height:var(--phms-header-mode-height)!important;
+ max-height:var(--phms-header-mode-height)!important;
+ margin:0!important;
+ padding:0!important;
+ gap:0!important;
+ border:0!important;
+ border-radius:var(--phms-radius-mode)!important;
+ overflow:hidden!important;
+ background:var(--phms-header-soft)!important;
+ box-shadow:none!important;
+}
+html body main #edit .seg>button,
+html body main #editor .phms-header-person-mode-row .phms-mode-segmented>button.phms-mode-segment{
+ display:inline-flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ box-sizing:border-box!important;
+ width:100%!important;
+ min-width:0!important;
+ height:var(--phms-header-mode-height)!important;
+ min-height:var(--phms-header-mode-height)!important;
+ max-height:var(--phms-header-mode-height)!important;
+ margin:0!important;
+ padding:0 8px!important;
+ border:0!important;
+ border-radius:0!important;
+ box-shadow:none!important;
+ font-family:inherit!important;
+ font-size:15px!important;
+ font-weight:700!important;
+ line-height:1.2!important;
+ white-space:nowrap!important;
+ overflow-wrap:normal!important;
+}
+html body main #edit .seg>button[aria-pressed="true"],
+html body main #editor .phms-header-person-mode-row .phms-mode-segmented>button[aria-pressed="true"]{
+ background:var(--phms-header-accent)!important;
+ color:#fff!important;
+}
+html body main #edit .seg>button[aria-pressed="false"],
+html body main #editor .phms-header-person-mode-row .phms-mode-segmented>button[aria-pressed="false"]{
+ background:var(--phms-header-soft)!important;
+ color:var(--phms-header-ink)!important;
+}

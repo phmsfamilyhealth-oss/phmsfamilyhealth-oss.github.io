@@ -289,7 +289,7 @@ test('LINE boot uses shared phase controller and bounded authorized member read'
  for(const form of [page,med]){
   assert.ok(form.includes('../shared/connection-status.mjs?v=2'));
   assert.ok(form.includes('../shared/connection-status.css?v=6'));
-  assert.ok(form.includes('../shared/form-layout.css?v=9'));
+  assert.ok(form.includes('../shared/form-layout.css?v=10'));
   assert.ok(form.includes('window.phmsConnection.openLine'));
   assert.ok(form.includes('window.phmsConnection.readPeople'));
   assert.ok(form.includes('data-phms-access="pending"'));
@@ -508,7 +508,8 @@ test('category canvases remain independent of the access gate',()=>{
  assert.equal(med,readFileSync(new URL('../medication/v2.4.64.html',import.meta.url),'utf8'));
  assert.equal(med,readFileSync(new URL('../medication/v2.4.65.html',import.meta.url),'utf8'));
  assert.equal(med,readFileSync(new URL('../medication/v2.4.66.html',import.meta.url),'utf8'));
- assert.ok(med.includes('>v2.4.66</span>'));assert.ok(page.includes('>v2.4.90.103</span>'));
+ assert.ok(med.includes('>v2.4.67</span>'));assert.ok(page.includes('>v2.4.90.104</span>'));
+ assert.equal(med,readFileSync(new URL('../medication/v2.4.67.html',import.meta.url),'utf8'));
  assert.ok(med.includes('data-phms-entry="medication" data-phms-access="pending"'));
  assert.ok(layout.includes('--phms-page-bg:#f8f5f6;--phms-header-bg:#fff4f6'));
  assert.ok(layout.includes('--phms-page-bg:#f7f6f2;--phms-header-bg:#fff8ec'));
@@ -540,3 +541,21 @@ test('large typography is the release default in both forms',()=>{const med=read
 test('person switch is immediate without confirmation',()=>{const picker=readFileSync(new URL('../shared/person-picker.mjs',import.meta.url),'utf8');assert.ok(!picker.includes('phms-person-change-notice'));assert.ok(picker.includes('commit();'));assert.ok(picker.includes('lum(solid)>.175'));});
 
 test('person colors and preview theme are shared',()=>{const css=readFileSync(new URL('../shared/person-picker.css',import.meta.url),'utf8');assert.ok(css.includes('--phms-person-card-solid'));assert.ok(css.includes('--phms-person-card-soft'));assert.ok(page.includes("liveLink.className='phms-preview-connect'"));});
+
+
+test('medication and appointment header controls use one shared geometry contract',()=>{
+ const layout=readFileSync(new URL('../shared/form-layout.css',import.meta.url),'utf8');
+ const med=readFileSync(new URL('../medication/index.html',import.meta.url),'utf8');
+ for(const token of [
+  '--phms-header-tools-width:82px',
+  '--phms-header-version-height:23px',
+  '--phms-header-font-hit-height:44px',
+  '--phms-header-mode-height:48px',
+  'grid-template-columns:minmax(0,1fr) var(--phms-header-tools-width)!important',
+  'height:var(--phms-header-version-height)!important',
+  'height:var(--phms-header-font-hit-height)!important',
+  'height:var(--phms-header-mode-height)!important'
+ ])assert.ok(layout.includes(token),'Missing shared header geometry: '+token);
+ assert.ok(med.includes('../shared/form-layout.css?v=10'));
+ assert.ok(page.includes('../shared/form-layout.css?v=10'));
+});

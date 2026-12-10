@@ -1,5 +1,5 @@
 # PHMS Shared Header UI Standard
-Reference: medication v2.4.61 / appointment v2.4.90.98.
+Reference: medication v2.4.67 / appointment v2.4.90.104.
 - Selected member: `👤 เพิ่ม[ประเภทข้อมูล]ให้: [ชื่อบุคคล]`, derived from the selected authorized member (not URL display text). Medication: `👤 เพิ่มยาให้: …`; appointment: `👤 เพิ่มนัดให้: …`.
 - No selection: `ยังไม่ได้เลือกบุคคล`.
 - Preserve this wording on LINE entry and direct member selection.
@@ -84,3 +84,12 @@ Photo preferences and metadata use the existing trusted SQL connection with expl
 **Person-centric palette and preview v1.14:** Saved person color controls pastel unselected and darker selected fill; contrast-selected black/white text, no checkmark. Missing color falls back to category. Preview banner uses category palette and identical copy, separate LINE action; preview remains non-writing. Medication v2.4.65 / appointment v2.4.90.102.
 
 **v1.15:** White selected member text only; darken saved hue to relative luminance <= .175 (white contrast >= 4.66:1). Immediate person switch, clear unsaved previous-person fields, preserve saved records and busy/access gates. Preview two-line themed notice and separate LINE action. Medication v2.4.66 / appointment v2.4.90.103.
+
+
+## PHMS Shared Header Geometry v1.16
+- Current UI: medication v2.4.67 / appointment v2.4.90.104; shared stylesheet cache key `form-layout.css?v=10`.
+- Both forms use one shared geometry contract: metadata column 82px; version pill 23px high; font-size control 44px touch target; mode switch and each mode button 48px high.
+- Header identity gap 7px; header padding 15px 18px 17px; mode gap 10px; mode radius 16px; outer card radius 17px with one 6px category-colored top stripe.
+- The visible version pill and font pill use the same 82px column width. Category-specific pink/burgundy and cream/brown colors remain separate.
+- Header height is content-driven in both forms. Equivalent content states have matching geometry; long person names may expand both headers naturally rather than being clipped.
+- Medication and appointment continue to use their existing independent access, patient mapping, validation, draft, and persistence logic. This release changes presentation only.
