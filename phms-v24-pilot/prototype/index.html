@@ -3713,7 +3713,7 @@ html[data-phms-entry="medication"] body main > #medicationStartup{
 html[data-phms-entry="medication"] #connectionStatus[data-state="loading"]{--phms-connection-bg:#fff4f6;--phms-connection-border:#d9a5b1;--phms-connection-ink:#823548}
 
 
-/* v2.4.90.124 — hidden appointment disclosures must not reserve layout space.
+/* v2.4.90.125 — hidden appointment disclosures must not reserve layout space.
    The folded rows have a fixed 45px height for visible use; [hidden] must win. */
 html body #editor #scenarioFlow > #relatedAppointmentBox[hidden],
 html body #editor #scenarioFlow > #appointmentHistoryDisclosure[hidden],
@@ -3729,7 +3729,7 @@ html body #editor #scenarioFlow > #appointmentHistoryDisclosure.hidden{
  overflow:hidden!important;
 }
 
-/* v2.4.90.124 — Match medication bottom clearance before any scenario is chosen,
+/* v2.4.90.125 — Match medication bottom clearance before any scenario is chosen,
    regardless of person selection. Keep existing appointment disclosure usable.
    The last visible element (grid or related appointment disclosure) is the reference. */
 html:not([data-phms-access="pending"]):not([data-phms-access="blocked"]) body main #editor#editor.unified-appointment-editor:has(#scenarioFlow .scenario-grid):not(:has(#scenarioFlow .scenario-grid>button[aria-pressed="true"])){
@@ -3762,7 +3762,7 @@ html:not([data-phms-access="pending"]):not([data-phms-access="blocked"]) body ma
  <header class="startup-header"><div class="startup-top"><div class="phms-header-identity"><h1>💊 เพิ่มข้อมูลยา</h1><p class="startup-person" data-phms-person-state="pending">กำลังเตรียมข้อมูล…</p></div><div class="startup-tools" aria-hidden="true"><span class="startup-version">v2.4.78</span><button id="startupFontToggle" type="button" class="startup-font" aria-pressed="true" tabindex="-1" inert><span class="font-symbol">กก</span><span data-font-label>ตัวใหญ่</span></button></div></div><div class="startup-mode" aria-hidden="true"><span>✨ แบบง่าย</span><span>🛠️ แบบละเอียด</span></div></header><script>(function(){const root=document.documentElement;const normal=root.dataset.phmsType==='normal';const category=root.dataset.phmsEntry;const button=document.getElementById(category==='medication'&&document.getElementById('startupFontToggle')?'startupFontToggle':'phmsFontToggle');if(button){button.setAttribute('aria-pressed',String(!normal));button.querySelector('[data-font-label]').textContent=normal?'ปกติ':'ตัวใหญ่'}})();</script>
 </section>
 <section id="personPicker" class="box hidden"><h2></h2><label for="personSelect">👤 เพิ่มนัดให้ใคร <span class="required-star" aria-label="จำเป็นต้องเลือก">*</span></label><select id="personSelect"><option value="">เลือกบุคคล</option></select><p class="error" id="personStatus" role="status"></p></section>
-<section id="editor" class="box simple-ui unified-appointment-editor"><header class="phms-appointment-header" aria-label="เพิ่มนัดหมายใหม่"><div class="phms-appointment-header-top"><div class="phms-header-identity"><h1>📅 เพิ่มนัดหมาย</h1><p id="appointmentHeaderPerson" data-phms-person-state="pending">กำลังเตรียมข้อมูล…</p></div><div class="phms-font-tools"><span id="phmsUiVersion" class="phms-ui-version">v2.4.90.124</span><button id="phmsFontToggle" type="button" aria-label="ปรับขนาดตัวอักษร" aria-pressed="true"><span class="font-symbol" aria-hidden="true">กก</span><span data-font-label>ตัวใหญ่</span></button></div></div><div class="phms-header-person-mode-row"><div class="appointment-mode-bar phms-header-mode-switch"><div class="mode-choices phms-mode-segmented" role="group" aria-label="วิธีกรอกข้อมูล"><button type="button" class="phms-mode-segment is-active" data-mode="simple" aria-pressed="true">✨ แบบง่าย</button><button type="button" class="phms-mode-segment" data-mode="full" aria-pressed="false">🛠️ แบบละเอียด</button></div></div></div></header><script>(function(){const root=document.documentElement;const normal=root.dataset.phmsType==='normal';const category=root.dataset.phmsEntry;const button=document.getElementById(category==='medication'&&document.getElementById('startupFontToggle')?'startupFontToggle':'phmsFontToggle');if(button){button.setAttribute('aria-pressed',String(!normal));button.querySelector('[data-font-label]').textContent=normal?'ปกติ':'ตัวใหญ่'}})();</script><h2>รายละเอียดการนัด</h2><p id="requiredLegend" class="phms-required-legend"><span class="phms-required-mark" aria-hidden="true">*</span> <span>จำเป็นต้องกรอก</span></p><p id="selectedPersonLabel" role="status">กรุณาเลือกบุคคล</p>
+<section id="editor" class="box simple-ui unified-appointment-editor"><header class="phms-appointment-header" aria-label="เพิ่มนัดหมายใหม่"><div class="phms-appointment-header-top"><div class="phms-header-identity"><h1>📅 เพิ่มนัดหมาย</h1><p id="appointmentHeaderPerson" data-phms-person-state="pending">กำลังเตรียมข้อมูล…</p></div><div class="phms-font-tools"><span id="phmsUiVersion" class="phms-ui-version">v2.4.90.125</span><button id="phmsFontToggle" type="button" aria-label="ปรับขนาดตัวอักษร" aria-pressed="true"><span class="font-symbol" aria-hidden="true">กก</span><span data-font-label>ตัวใหญ่</span></button></div></div><div class="phms-header-person-mode-row"><div class="appointment-mode-bar phms-header-mode-switch"><div class="mode-choices phms-mode-segmented" role="group" aria-label="วิธีกรอกข้อมูล"><button type="button" class="phms-mode-segment is-active" data-mode="simple" aria-pressed="true">✨ แบบง่าย</button><button type="button" class="phms-mode-segment" data-mode="full" aria-pressed="false">🛠️ แบบละเอียด</button></div></div></div></header><script>(function(){const root=document.documentElement;const normal=root.dataset.phmsType==='normal';const category=root.dataset.phmsEntry;const button=document.getElementById(category==='medication'&&document.getElementById('startupFontToggle')?'startupFontToggle':'phmsFontToggle');if(button){button.setAttribute('aria-pressed',String(!normal));button.querySelector('[data-font-label]').textContent=normal?'ปกติ':'ตัวใหญ่'}})();</script><h2>รายละเอียดการนัด</h2><p id="requiredLegend" class="phms-required-legend"><span class="phms-required-mark" aria-hidden="true">*</span> <span>จำเป็นต้องกรอก</span></p><p id="selectedPersonLabel" role="status">กรุณาเลือกบุคคล</p>
 <label for="detail">วิธีกรอกข้อมูล</label><select id="detail"><option value="simple">แบบง่าย</option><option value="full">แบบละเอียด</option></select>
 <label for="scenario">รูปแบบการนัด <span class="required-star" aria-label="จำเป็นต้องกรอก">*</span></label><select id="scenario"><option value="booked">นัดตามวันและเวลาที่โรงพยาบาลแจ้ง</option><option value="walk_in">ไปโรงพยาบาลโดยไม่ได้นัด (Walk-in)</option><option value="historical">บันทึกวันที่ไปมาแล้ว</option></select>
 <label for="date">วันที่ <span class="required-star" aria-label="จำเป็นต้องกรอก">*</span></label><input type="date" id="date" required aria-describedby="dateThaiPreview dateRule"><p id="dateRule" class="help" role="status"></p><p id="dateThaiPreview" class="help thai-preview" aria-live="polite" hidden></p>
@@ -4217,8 +4217,11 @@ function providerQuickChoices(kind,entries){
 }
 function providerChoiceImpact(kind){
  if(kind==='clinician')return false;
- const ids=kind==='hospital'?['providerUnit','unitSearch','providerClinician','clinicianSearch','hospital_hn','hospital_vn','location_detail','contact_phone']:['providerClinician','clinicianSearch','location_detail','contact_phone'];
- return ids.some(id=>String(document.getElementById(id)?.value||'').trim())||Boolean(typeof hasJourneyDetails==='function'&&hasJourneyDetails());
+ const ids=kind==='hospital'?['providerUnit','unitSearch','providerClinician','clinicianSearch','hospital_vn']:['providerClinician','clinicianSearch'];
+ const filled=id=>Boolean(String(document.getElementById(id)?.value||'').trim());
+ const manualHN=kind==='hospital'&&document.getElementById('hospital_hn')?.dataset.phmsSource==='manual'&&filled('hospital_hn');
+ const manualLocation=document.getElementById('location_detail')?.dataset.phmsSource==='manual'&&filled('location_detail');
+ return ids.some(filled)||manualHN||manualLocation||Boolean(typeof hasJourneyDetails==='function'&&hasJourneyDetails());
 }
 function drawAdaptiveProviderCards(kind,choices){
  const ui=adaptivePickers[kind];if(!ui)return;
@@ -8261,7 +8264,7 @@ try{
   locNote.textContent='เลือกโรงพยาบาลและแผนกเพื่อค้นหาจุดติดต่อ';location.after(locNote);
   let generation=0,hnKey='',locationKey='',hnManual=false,locationManual=false;
   hn.addEventListener('input',()=>{
-   hnManual=true;note.textContent='HN ที่แก้ไขใช้เฉพาะนัดนี้ ไม่เปลี่ยนทะเบียนกลาง';
+   hnManual=true;hn.dataset.phmsSource='manual';note.textContent='HN ที่แก้ไขใช้เฉพาะนัดนี้ ไม่เปลี่ยนทะเบียนกลาง';
   });
   location.addEventListener('input',()=>{
    locationManual=true;location.dataset.phmsSource='manual';
@@ -8289,7 +8292,7 @@ try{
    const nextHnKey=personCode+'|'+orgId;
    const nextLocationKey=personCode+'|'+orgId+'|'+unitId;
    if(hnKey!==nextHnKey){
-    hnKey=nextHnKey;hnManual=false;hn.value='';vn.value='';
+    hnKey=nextHnKey;hnManual=false;hn.dataset.phmsSource='';hn.value='';vn.value='';
     // Programmatic changes do not emit input/change events: refresh the filled badge.
     hn.dispatchEvent(new Event('change',{bubbles:true}));
     note.textContent='กำลังตรวจสอบ HN ของโรงพยาบาลที่เลือก';
@@ -8321,7 +8324,7 @@ try{
     if(!hnManual){
      const matches=(data.catalog?.personHospitalHns||[]).filter(x=>x.organizationId===orgId&&trim(x.value));
      if(matches.length===1){
-      hn.value=trim(matches[0].value);
+      hn.value=trim(matches[0].value);hn.dataset.phmsSource='master';
       hn.dispatchEvent(new Event('change',{bubbles:true}));
       note.textContent=matches[0].verified?'เติม HN จากทะเบียนกลางแล้ว (แก้ไขเฉพาะนัดนี้ได้)'
       :'เติม HN จากทะเบียนกลางแล้ว โปรดตรวจสอบกับบัตรโรงพยาบาล';
@@ -8401,5 +8404,5 @@ document.getElementById('pilotNotice')?.remove();
  window.addEventListener('pageshow',sync);
  sync();
 })();
-</script><!-- release validation rerun for appointment member-switch v2.4.90.124 -->
+</script><!-- release validation rerun for appointment member-switch v2.4.90.125 -->
 </body></html>

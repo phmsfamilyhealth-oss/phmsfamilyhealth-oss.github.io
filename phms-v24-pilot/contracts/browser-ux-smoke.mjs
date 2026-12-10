@@ -442,7 +442,9 @@ try {
    assert.match(await page.locator('#hospitalLocationSyncNote').textContent(),/ทะเบียนแผนก/,'Verified master location has provenance');
    assert.equal(await page.locator('#hospital_vn').inputValue(),'','VN starts blank for each new visit');
    await page.locator('#hospital_vn').evaluate(input=>{input.value='VN-FROM-FIRST-VISIT';input.dispatchEvent(new Event('input',{bubbles:true}));});
-   await hospitalButtons.nth(1).click();
+   page.once('dialog',d=>d.dismiss());await hospitalButtons.nth(1).click();
+   assert.equal(await page.locator('#hospital_vn').inputValue(),'VN-FROM-FIRST-VISIT');
+   page.once('dialog',d=>d.accept());await hospitalButtons.nth(1).click();
    await page.waitForFunction(()=>document.getElementById('hospital_hn').value==='HN-TEST-B');
    assert.equal(await page.locator('#location_detail').inputValue(),'','Changing hospital must remove the prior clinic location');
    await page.locator('#unitQuickCards .adaptive-provider-choice:not(.adaptive-provider-more)').first().click();
@@ -455,7 +457,7 @@ try {
    await page.locator('#hospital_hn').evaluate(input=>{input.value='HN-CORRECTED-IN-DRAFT';input.dispatchEvent(new Event('input',{bubbles:true}));});
    await page.waitForTimeout(200);
    assert.equal(await page.locator('#hospital_hn').inputValue(),'HN-CORRECTED-IN-DRAFT','Manual HN override must not be overwritten');
-   await hospitalButtons.nth(0).click();
+   page.once('dialog',d=>d.accept());await hospitalButtons.nth(0).click();
    await page.waitForFunction(()=>document.getElementById('hospital_hn').value==='HN-TEST-A');
    assert.equal(await page.locator('#location_detail').inputValue(),'','Old hospital location must never bleed into a new hospital');
    await page.locator('#unitQuickCards .adaptive-provider-choice:not(.adaptive-provider-more)').first().click();
