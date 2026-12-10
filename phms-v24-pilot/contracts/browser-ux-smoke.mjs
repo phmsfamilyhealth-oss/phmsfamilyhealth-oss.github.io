@@ -26,6 +26,7 @@ const port = server.address().port;
 const base = 'http://127.0.0.1:'+port+'/phms-v24-pilot/prototype/index.html';
 let browser;
 const member='11111111-1111-4111-8111-111111111111';
+const avatarUrl='https://buxvdlfrikpwdscdlcfd.supabase.co/storage/v1/object/sign/phms-person-photos/people/test-avatar.jpg?token=synthetic';
 try {
  browser=await chromium.launch({headless:true});
  for(const scenario of ['line-selected','direct-unselected']){
@@ -34,6 +35,7 @@ try {
   const errors=[];
   page.on('pageerror', e=>errors.push(e.message));
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
+  await page.route('https://buxvdlfrikpwdscdlcfd.supabase.co/storage/v1/object/sign/phms-person-photos/**',route=>route.fulfill({status:200,contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9Z0u0AAAAASUVORK5CYII=','base64')}));
   await page.route('https://static.line-scdn.net/liff/edge/2/sdk.js',route=>route.fulfill({
    status:200,contentType:'text/javascript',
    body:`window.liff={
@@ -45,7 +47,7 @@ try {
   await page.route('**/functions/v1/phms-v24-appointment-read',async route=>{
    let data={};try{data=JSON.parse(route.request().postData()||'{}')}catch{}
    const body=data.action==='person_options'
-    ?{ok:true,people:[{id:member,name:'ยายปุ',cardColor:'#aabbcc',avatarUrl:null}],activePersonId:member}
+    ?{ok:true,people:[{id:member,name:'ยายปุ',cardColor:'#aabbcc',avatarUrl}],activePersonId:member}
     :data.action==='provider_catalog'
       ?{ok:true,catalog:{
        organizations:[
@@ -735,7 +737,7 @@ try {
   assert.ok(!med.href.includes('synthetic-medication-token'),'Identity token must never be placed in URL');
   // An authenticated generic entry must NOT infer a patient from activePersonId.
   await page.unroute('**/functions/v1/phms-v24-medication-read');
-  const many=Array.from({length:5},(_,i)=>({id:'11111111-1111-4111-8111-11111111111'+(i+1),name:'สมาชิก '+(i+1),cardColor:'#aabbcc',avatarUrl:null}));
+  const many=Array.from({length:5},(_,i)=>({id:'11111111-1111-4111-8111-11111111111'+(i+1),name:'สมาชิก '+(i+1),cardColor:'#aabbcc',avatarUrl:i===0?avatarUrl:null}));
   await page.route('**/functions/v1/phms-v24-medication-read',route=>route.fulfill({
    status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},
    body:JSON.stringify({ok:true,people:many,activePersonId:member})
@@ -747,6 +749,7 @@ try {
   assert.equal(await page.locator('#headerPerson').textContent(),'ยังไม่ได้เลือกบุคคล');
   assert.equal(await page.locator('#medPersonCards .phms-person-member').count(),3);
   assert.equal(await page.locator('#medPersonCards .phms-person-avatar').first().evaluate(el=>getComputedStyle(el).borderTopColor),'rgb(170, 187, 204)');
+  assert.equal(await page.locator('#medPersonCards .phms-person-avatar img').first().evaluate(img=>img.complete&&img.naturalWidth>0),true,'Medication person avatar must render the signed profile photo');
   assert.equal(await page.locator('#medPersonCards .phms-person-member').first().evaluate(el=>getComputedStyle(el).borderTopColor),'rgb(170, 187, 204)');
   const more=page.locator('#medPersonCards .phms-person-more');
   assert.equal(await more.evaluate(el=>getComputedStyle(el).borderTopStyle),'dashed');
