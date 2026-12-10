@@ -89,7 +89,7 @@ test('LINE login or active context never preselects a patient without an explici
  assert.ok(script.includes("if(memberId&&!people.people.some(x=>x.id===memberId)){memberId=''"));
  assert.ok(script.includes("authorizedPersonFromLine=false;select.dataset.phmsLinePerson='0'"));
  assert.ok(script.includes("!!requested&&selected===requested&&authorizedPersonFromLine&&selected===memberId"));
- assert.ok(page.includes('../shared/person-picker.mjs?v=5'));
+ assert.ok(page.includes('../shared/person-picker.mjs?v=6'));
  assert.ok(page.includes('id="save" disabled'));
 });
 test('real person-header fallback execution hides repeated selection only when LINE person is already chosen',()=>{
@@ -454,15 +454,15 @@ test('shared person picker paints each family member outline from the saved pers
  const sharedCss=readFileSync(new URL('../shared/person-picker.css',import.meta.url),'utf8');
  assert.ok(sharedJs.includes("--phms-person-card-color"));
  assert.ok(sharedCss.includes("border-color:var(--phms-person-card-color,var(--phms-person-accent))!important"));
- assert.ok(page.includes('../shared/person-picker.css?v=4'));
- assert.ok(page.includes('../shared/person-picker.mjs?v=5'));
+ assert.ok(page.includes('../shared/person-picker.css?v=5'));
+ assert.ok(page.includes('../shared/person-picker.mjs?v=6'));
 });
 
 
 test('empty appointment person status cannot add legacy paragraph spacing',()=>{
  const sharedCss=readFileSync(new URL('../shared/person-picker.css',import.meta.url),'utf8');
  assert.ok(sharedCss.includes('#personStatus:empty{display:none!important'));
- assert.ok(page.includes('../shared/person-picker.css?v=4'));
+ assert.ok(page.includes('../shared/person-picker.css?v=5'));
 });
 
 
@@ -503,7 +503,8 @@ test('category canvases remain independent of the access gate',()=>{
  assert.equal(med,readFileSync(new URL('../medication/v2.4.59.html',import.meta.url),'utf8'));
  assert.equal(med,readFileSync(new URL('../medication/v2.4.60.html',import.meta.url),'utf8'));
  assert.equal(med,readFileSync(new URL('../medication/v2.4.61.html',import.meta.url),'utf8'));
- assert.ok(med.includes('>v2.4.61</span>'));assert.ok(page.includes('>v2.4.90.98</span>'));
+ assert.equal(med,readFileSync(new URL('../medication/v2.4.62.html',import.meta.url),'utf8'));
+ assert.ok(med.includes('>v2.4.62</span>'));assert.ok(page.includes('>v2.4.90.99</span>'));
  assert.ok(med.includes('data-phms-entry="medication" data-phms-access="pending"'));
  assert.ok(layout.includes('--phms-page-bg:#f8f5f6;--phms-header-bg:#fff4f6'));
  assert.ok(layout.includes('--phms-page-bg:#f7f6f2;--phms-header-bg:#fff8ec'));
@@ -527,3 +528,5 @@ test('appointment first paint contains final header and both mode controls witho
  assert.ok(!script.includes("prepend(document.querySelector('.phms-appointment-header'))"));
  assert.ok(page.includes('id="startupFontToggle"'));
 });
+
+test('person cards retain selected state without visual checkmark',()=>{const picker=readFileSync(new URL('../shared/person-picker.mjs',import.meta.url),'utf8');assert.ok(!picker.includes('phms-person-check'));assert.ok(picker.includes('o.value===select.value'));});
