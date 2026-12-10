@@ -118,7 +118,7 @@ try{
  assert.equal(layout.deleteFolded,true,'Legacy bulk-delete control must stay hidden');
  assert.equal(layout.saveHiddenInitially,true,'Save draft must remain hidden before minimum fields are complete');
  assert.match(layout.openText,/คลังร่างนัดหมาย/);
- assert.ok(layout.draftButtonWidth<layout.draftAreaWidth*.75,'Draft library trigger must remain compact');
+ assert.ok(layout.draftButtonWidth<layout.draftAreaWidth*.75,`Draft library trigger must remain compact (button ${layout.draftButtonWidth}px / area ${layout.draftAreaWidth}px)`);
 
  // Empty library: no automatic prompt, and the library is opened only on request.
  await page.waitForFunction(()=>!document.getElementById('draftPromptDialog').open);
