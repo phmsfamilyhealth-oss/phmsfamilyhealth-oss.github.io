@@ -110,12 +110,12 @@ details.section .inside{padding:0 0 12px}
 #draftResume .muted{font-size:.85rem;margin:3px 0}
 .draft-link{background:transparent;color:#963f50;text-decoration:underline;text-underline-offset:3px;padding:5px 4px;min-height:44px;font-size:.87rem;font-weight:600}
 #draftChoiceList{padding-top:9px;border-top:1px solid #e7cbd2;margin-top:12px}
-.draft-item{padding:0 10px 2px;margin:8px 0;background:#fff;border:1px solid #d8b0ba;border-radius:12px}
-.draft-item-main{display:flex;flex-direction:column;gap:4px;width:100%;text-align:left;background:white;color:#38272d;padding:11px 2px 4px;min-height:84px;overflow-wrap:anywhere}
+.draft-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;padding:0 10px 2px;margin:8px 0;background:#fff;border:1px solid #d8b0ba;border-radius:12px}
+.draft-item-main{grid-column:1/-1;display:flex;flex-direction:column;gap:4px;width:100%;text-align:left;background:white;color:#38272d;padding:11px 2px 4px;min-height:84px;overflow-wrap:anywhere}
 .draft-item-main span,.draft-item-main small{font-size:.87rem;font-weight:400;color:#78646a}
 .draft-item-main .draft-continue{font-weight:700;color:#963f50;align-self:flex-end}
 .draft-delete{display:block;margin-left:auto;color:#a52d22;font-weight:500}
-#draftChoiceList .draft-item-details{grid-column:1/-1;padding:0 7px;color:#78646a;font-size:.86rem;overflow-wrap:anywhere}
+#draftChoiceList .draft-item-details{grid-column:1/-1;display:block;padding:0 7px;color:#78646a;font-size:.86rem;overflow-wrap:anywhere}
 #draftChoiceList .draft-item-details summary{cursor:pointer;min-height:36px;display:flex;align-items:center;font-weight:700}
 #draftChoiceList .draft-item-details p{margin:4px 0 7px;line-height:1.55;font-size:.84rem}
 #draftFeedback{color:#742b3b;font-size:.9rem;margin:7px 0 0}
@@ -883,7 +883,7 @@ $('closeMedDraftDialog').onclick=()=>$('medDraftDialog').close();
 $('newMedicationFromDraft').onclick=()=>startNewMedicationDraft();
 $('resumeLatestMedicationDraft').onclick=()=>{const latest=drafts.slice().sort((a,b)=>new Date(b.savedAt||0)-new Date(a.savedAt||0))[0];$('medDraftPrompt').close();if(latest){draftListOpen=true;syncDraftPanel();const button=$('draftChoiceList').querySelector('[data-load="'+CSS.escape(latest.id)+'"]');button?.click()}};
 $('openMedicationDraftLibrary').onclick=()=>{$('medDraftPrompt').close();draftListOpen=true;syncDraftPanel();showMedDialog('medDraftDialog')};
-$('startNewMedicationDraft').onclick=()=>{ $('medDraftPrompt').close();startNewMedicationDraft(); };
+$('startNewMedicationDraft').onclick=()=>startNewMedicationDraft();
 
 $('saveDraft').onclick=async()=>{if(productionEntry&&!realSession())return;if(!kindReady())return;if(photoPending)return alert('กำลังอ่านรูป');if(isRealPerson(d)){if(realDraftBusy)return;setRealDraftBusy(true);$('saveDraft').disabled=true;try{await persistRealDraft();activeDraftSnapshot=medicationDraftSnapshot();medicationPersonSessionCache.set(d.person,{data:clone(d),mode,activeDraftId,activeDraftSnapshot,editing,drafts:clone(drafts)});draftListOpen=false;syncDraftPanel();draftFeedback('บันทึกร่างไว้ในระบบแล้ว')}catch(err){alert('บันทึกร่างไม่สำเร็จ: '+String(err?.message||'unknown'))}finally{setRealDraftBusy(false);$('saveDraft').disabled=false}return}const existing=drafts.find(x=>x.id===activeDraftId);const row={id:existing?.id||String(++draftSeq),data:clone(d),mode,savedAt:new Date().toISOString()};if(existing)drafts[drafts.indexOf(existing)]=row;else drafts.push(row);activeDraftId=row.id;activeDraftSnapshot=medicationDraftSnapshot();medicationPersonSessionCache.set(d.person,{data:clone(d),mode,activeDraftId,activeDraftSnapshot,editing,drafts:clone(drafts)});draftListOpen=false;syncDraftPanel();draftFeedback('บันทึกร่างในหน้านี้แล้ว')};
 // Draft library modal handlers are registered above.
