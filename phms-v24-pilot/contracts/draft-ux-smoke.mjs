@@ -114,6 +114,7 @@ try{
  }
  assert.equal(stored,null);
  await page.locator('#draftLibraryDialog .phms-draft-accept').click();
+ await page.locator('.scenario-option[data-scenario="booked"]').click();
  await page.locator('#purpose').evaluate(el=>{el.value='ตรวจเข่าครั้งแรก';el.dispatchEvent(new Event('input',{bubbles:true}));});
  await page.locator('#additionalNote').evaluate(el=>{el.value='หมายเหตุทดสอบ';el.dispatchEvent(new Event('input',{bubbles:true}));});
  await page.locator('#systemDraftSave').click();
