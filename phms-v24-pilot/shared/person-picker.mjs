@@ -82,7 +82,10 @@
   const options=ranked(Array.from(select.options).filter(o=>o.value&&!o.disabled));
   const selected=options.find(o=>o.value===select.value);
   if(state.last!==select.value){state.changing=false;state.expanded=false;state.last=select.value;}
-  host.replaceChildren();host.classList.add('phms-person-grid');host.setAttribute('role','group');host.setAttribute('aria-label',opts.label||'เลือกบุคคล');
+  if(state.rendering){state.pending=true;return;}
+  state.rendering=true;try{host.replaceChildren();}finally{state.rendering=false;}
+  if(state.pending){state.pending=false;queueMicrotask(()=>window.phmsRenderPersonPicker(host,select,opts));}
+  host.classList.add('phms-person-grid');host.setAttribute('role','group');host.setAttribute('aria-label',opts.label||'เลือกบุคคล');
   select.classList.add('phms-person-native');select.tabIndex=-1;select.setAttribute('aria-hidden','true');
   const redraw=()=>window.phmsRenderPersonPicker(host,select,opts);
   function button(text,cls,click,pressed){const el=document.createElement('button');el.type='button';el.className='phms-person-option '+cls;el.textContent=text;if(pressed!==undefined)el.setAttribute('aria-pressed',String(pressed));el.addEventListener('click',click);host.append(el);return el;}
