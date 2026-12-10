@@ -130,6 +130,7 @@ try{
  assert.equal(await page.locator('#systemDraftBar').isVisible(),false,'A type alone must not reveal Save draft');
  await page.locator('#purpose').fill('ตรวจเข่าครั้งแรก');
  await page.waitForFunction(()=>getComputedStyle(document.getElementById('systemDraftBar')).display!=='none');
+ await page.locator('#prepDisclosure-notes > summary').click();
  await page.locator('#additionalNote').fill('หมายเหตุทดสอบ');
  await page.locator('#systemDraftSave').click();
  await page.waitForFunction(()=>document.getElementById('draftSaveStatus').textContent.includes('บันทึกร่างแล้ว'));
