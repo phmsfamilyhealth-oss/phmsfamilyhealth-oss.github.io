@@ -27,3 +27,6 @@
 #edit#edit .phms-person-grid > button.phms-person-member{
  border-color:var(--phms-person-card-color,var(--phms-person-accent))!important;
 }
+
+/* Empty status nodes must not create browser-default paragraph margins between heading and picker cards. */
+#editor#editor #personPicker.embedded-person-picker #personStatus:empty{display:none!important;margin:0!important;padding:0!important}
