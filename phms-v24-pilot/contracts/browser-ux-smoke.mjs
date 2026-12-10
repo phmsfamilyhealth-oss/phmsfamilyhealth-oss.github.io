@@ -45,7 +45,7 @@ try {
   await page.route('**/functions/v1/phms-v24-appointment-read',async route=>{
    let data={};try{data=JSON.parse(route.request().postData()||'{}')}catch{}
    const body=data.action==='person_options'
-    ?{ok:true,people:[{id:member,name:'ยายปุ'}],activePersonId:member}
+    ?{ok:true,people:[{id:member,name:'ยายปุ',cardColor:'#aabbcc',avatarUrl:null}],activePersonId:member}
     :data.action==='provider_catalog'
       ?{ok:true,catalog:{
        organizations:[
@@ -747,6 +747,7 @@ try {
   assert.equal(await page.locator('#headerPerson').textContent(),'ยังไม่ได้เลือกบุคคล');
   assert.equal(await page.locator('#medPersonCards .phms-person-member').count(),3);
   assert.equal(await page.locator('#medPersonCards .phms-person-avatar').first().evaluate(el=>getComputedStyle(el).borderTopColor),'rgb(170, 187, 204)');
+  assert.equal(await page.locator('#medPersonCards .phms-person-member').first().evaluate(el=>getComputedStyle(el).borderTopColor),'rgb(170, 187, 204)');
   const more=page.locator('#medPersonCards .phms-person-more');
   assert.equal(await more.evaluate(el=>getComputedStyle(el).borderTopStyle),'dashed');
   await more.click();
