@@ -476,3 +476,18 @@ test('profile photo transport is bounded and authorized',()=>{
   assert.ok(contract.includes('photo.mime_type,inlineLimit'));
  }
 });
+
+
+test('private person photo metadata bypasses no permissions and uses only the authorized SQL adapter',()=>{
+ for(const [category,entry] of [['medication','medication-person-options-index.ts'],['appointment','read-only-index.ts']]){
+  const contract=readFileSync(new URL('../'+category+'/production-read/contracts/authorized-person-picker.mjs',import.meta.url),'utf8');
+  const server=readFileSync(new URL('../'+category+'/production-read/edge-candidate/'+entry,import.meta.url),'utf8');
+  assert.ok(contract.includes('getPersonPhoto(actor.userId,row.id)'));
+  assert.ok(!contract.includes("supabase.from('person_photos')"));
+  assert.ok(!contract.includes("supabase.from('person_photo_preferences')"));
+  assert.ok(server.includes("private.user_can_access_family_person($1::uuid,fp.id,'persons','view')"));
+  assert.ok(server.includes('pref.viewer_user_id=$1::uuid'));
+  assert.ok(server.includes("ph.visibility='shared' or ph.uploaded_by=$1::uuid"));
+  assert.ok(server.includes('getPersonPhoto}'));
+ }
+});
