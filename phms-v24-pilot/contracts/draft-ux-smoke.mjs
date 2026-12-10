@@ -67,7 +67,7 @@ try{
  await page.route('**/functions/v1/phms-v24-journey-guide',route=>route.fulfill({
   status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify({ok:true,template:null,canSaveTemplate:false})
  }));
- await page.goto(base+'?member='+member,{waitUntil:'load'});
+ await page.goto(base+'?view=appointment&v=2.4.90.115&member='+member,{waitUntil:'load'});
  await page.waitForFunction(()=>document.getElementById('personSelect')?.value==='11111111-1111-4111-8111-111111111111');
  try{
   await page.waitForFunction(()=>{
