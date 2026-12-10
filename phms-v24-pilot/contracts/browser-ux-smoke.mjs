@@ -685,21 +685,50 @@ try {
   page.on('pageerror',e=>errors.push(e.message));
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
   await page.route('https://buxvdlfrikpwdscdlcfd.supabase.co/storage/v1/object/sign/phms-person-photos/**',route=>route.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="2" height="2"><rect width="2" height="2" fill="black"/></svg>'}));
-  await page.route('https://static.line-scdn.net/liff/edge/2/sdk.js',route=>route.fulfill({
+  let releaseSdk;const sdkGate=new Promise(resolve=>releaseSdk=resolve);
+  let releasePeople;const peopleGate=new Promise(resolve=>releasePeople=resolve);
+  await page.route('https://static.line-scdn.net/liff/edge/2/sdk.js',async route=>{await sdkGate;return route.fulfill({
    status:200,contentType:'text/javascript',
-   body:`window.liff={init:async()=>{},isLoggedIn:()=>true,isInClient:()=>true,getIDToken:()=> 'synthetic-medication-token-abcdefghijklmnopqrstuvwxyz',login:()=>{},logout:()=>{}}`
-  }));
-  await page.route('**/functions/v1/phms-v24-medication-read',async route=>route.fulfill({
+   body:`window.liff={init:async()=>{if(!sessionStorage.getItem('test-init-done')){await new Promise(resolve=>window.__finishLiffInit=resolve);sessionStorage.setItem('test-init-done','1')}},isLoggedIn:()=>true,isInClient:()=>true,getIDToken:()=> 'synthetic-medication-token-abcdefghijklmnopqrstuvwxyz',login:()=>{},logout:()=>{}}`
+  })});
+  let unexpectedAppointmentCalls=0;
+  await page.route('**/functions/v1/phms-v24-appointment-read',route=>{unexpectedAppointmentCalls++;return route.abort()});
+  await page.route('**/functions/v1/phms-v24-medication-read',async route=>{await peopleGate;return route.fulfill({
    status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},
    body:JSON.stringify({ok:true,people:[{id:member,name:'ยายปุ',cardColor:'#aabbcc',avatarUrl}],activePersonId:member})
-  }));
+  })});
   await page.route('**/functions/v1/phms-v24-medication-write',async route=>{
    let data={};try{data=JSON.parse(route.request().postData()||'{}')}catch{}
    const body=data.action==='draft_list'?{ok:true,drafts:[]}:{ok:true};
    await route.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify(body)});
   });
-  await page.goto(base+'?view=medication&member='+member,{waitUntil:'load'});
+  await page.goto(base+'?liff.state='+encodeURIComponent('?view=medication&member='+member),{waitUntil:'domcontentloaded'});
+  async function assertStartupStage(step){
+   await page.waitForFunction(step=>document.getElementById('connectionStatus')?.textContent.includes('ขั้นที่ '+step+'/3'),step,{timeout:8000});
+   assert.equal(await page.locator('#medicationStartup').isVisible(),true);
+   assert.equal(await page.locator('#medicationStartup h1').textContent(),'💊 เพิ่มข้อมูลยา');
+   assert.equal(await page.locator('#editor').isVisible(),false,'Appointment editor must never paint during medication startup');
+   assert.equal(await page.locator('.phms-appointment-header').isVisible(),false);
+   assert.equal(await page.locator('#connectionStatus').getAttribute('data-theme'),'medication');
+   assert.equal(await page.locator('#connectionStatus').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 244, 246)');
+   assert.equal(await page.title(),'PHMS — เพิ่มข้อมูลยา');
+   console.log('BROWSER_MEDICATION_STARTUP_STAGE_'+step+'_PASS');
+  }
+  await assertStartupStage(1);
+  releaseSdk();
+  await assertStartupStage(2);
+  await page.waitForFunction(()=>typeof window.__finishLiffInit==='function');
+  // LIFF may normalize the URL after init: original route and member must survive.
+  await page.evaluate(()=>{history.replaceState(null,'',location.pathname);window.__finishLiffInit()});
   await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.55\.html/,{timeout:8000});
+  await page.waitForFunction(()=>document.getElementById('lineHint')?.textContent.includes('ขั้นที่ 3/3'),null,{timeout:8000});
+  assert.equal(await page.locator('.phms-medication-header h1').textContent(),'💊 เพิ่มข้อมูลยา');
+  assert.equal(await page.locator('#requiredLegend').isVisible(),false);
+  assert.equal(await page.locator('#lineHint').getAttribute('data-theme'),'medication');
+  assert.equal(await page.locator('.phms-appointment-header').count(),0);
+  assert.equal(unexpectedAppointmentCalls,0);
+  console.log('BROWSER_MEDICATION_STARTUP_STAGE_3_PASS');
+  releasePeople();
   await page.waitForFunction(()=>document.getElementById('headerPerson')?.textContent==='👤 เพิ่มยาให้: ยายปุ'&&document.getElementById('personArea')?.hidden===true&&!document.getElementById('person'),null,{timeout:8000});
   await page.waitForFunction(()=>{const img=document.querySelector('#headerPerson .phms-person-avatar img');return img?.complete&&img.naturalWidth>0;},null,{timeout:8000});
   console.log('BROWSER_MEDICATION_LOCKED_HEADER_AVATAR_PASS');
