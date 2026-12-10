@@ -166,3 +166,27 @@ html body main #editor#editor .phms-appointment-header #appointmentHeaderPerson:
 html body main > .phms-appointment-header #appointmentHeaderPerson:is([data-phms-person-state="pending"],[data-phms-person-state="blocked"]){
  color:#71583f!important;font-weight:550!important;
 }
+
+/* v1.10 first-paint header continuity. The real appointment card exists in HTML. */
+html body main #editor#editor.unified-appointment-editor .phms-header-person-mode-row{margin:10px 0 0!important;padding:0!important}
+html body main #editor#editor .phms-header-mode-switch .phms-mode-segmented{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:0!important;padding:0!important;margin:0!important;border:0!important;border-radius:16px!important;overflow:hidden;background:#f4e9d9!important}
+html body main #editor#editor .phms-header-mode-switch .phms-mode-segmented>button.phms-mode-segment{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:100%!important;min-width:0!important;height:48px!important;min-height:48px!important;max-height:48px!important;padding:0 8px!important;margin:0!important;border:0!important;box-shadow:none!important;border-radius:0!important;font-size:var(--phms-header-mode-font,15px)!important;font-weight:700!important;line-height:normal!important;font-family:inherit!important;white-space:nowrap!important}
+html body main #editor#editor .phms-header-mode-switch .phms-mode-segmented>button[aria-pressed="true"]{background:#76532f!important;color:#fff!important}
+html body main #editor#editor .phms-header-mode-switch .phms-mode-segmented>button[aria-pressed="false"]{background:#f4e9d9!important;color:#704f31!important}
+/* Match medication gateway metadata and mode geometry to the actual medication header. */
+html body main #medicationStartup .startup-top{display:grid!important;grid-template-columns:minmax(0,1fr) 82px!important;align-items:center!important;gap:8px!important;margin:0!important}
+html body main #medicationStartup .startup-header{padding:15px 18px 17px!important}
+html body main #medicationStartup h1{font-size:var(--phms-type-title)!important;font-weight:750!important;line-height:1.35!important;color:#2b2426!important}
+html body main #medicationStartup .startup-person{font-size:var(--phms-type-label)!important;line-height:1.4!important;margin:0!important}
+html body main #medicationStartup .startup-tools{display:grid!important;width:82px!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:23px 44px!important;gap:0!important;align-items:start!important;justify-items:stretch!important;align-self:center!important}
+html body main #medicationStartup .startup-version{box-sizing:border-box;height:23px!important;min-height:23px!important;width:100%!important;padding:0 4px!important;font-size:11px!important;line-height:1.2!important;font-weight:650!important;font-variant-numeric:tabular-nums;background:#f2e2e6!important;color:#78525c!important}
+html body main #medicationStartup .startup-font{box-sizing:border-box;position:relative;isolation:isolate;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:4px!important;width:100%!important;height:44px!important;min-height:44px!important;margin:0!important;padding:0 3px 9px!important;font-size:12px!important;line-height:1.2!important;font-weight:650!important;color:#963f50!important;background:transparent!important;border:0!important;box-shadow:none!important;white-space:nowrap!important}
+html body main #medicationStartup .startup-font::before{content:"";position:absolute;z-index:-1;left:0;right:0;top:4px;bottom:13px;border:1px solid #c9a9b1;border-radius:999px;background:#fffafb;pointer-events:none}
+html body main #medicationStartup .startup-font[aria-pressed="true"]{color:#fff!important}
+html body main #medicationStartup .startup-font[aria-pressed="true"]::before{background:#963f50;border-color:#963f50}
+html body main #medicationStartup .startup-font .font-symbol{font-size:13px!important;line-height:1.2!important;font-weight:750}
+html body main #medicationStartup .startup-mode{margin-top:10px!important;gap:0!important;border-radius:16px!important;background:#f5e2e6!important}
+html body main #medicationStartup .startup-mode>span{height:48px!important;min-height:48px!important;padding:0 8px!important;font-size:15px!important;font-weight:700!important;line-height:normal!important;white-space:nowrap!important;box-sizing:border-box}
+@media(max-width:360px){html body main #medicationStartup .startup-mode>span{font-size:14px!important}}
+@media(max-width:375px){html body main #medicationStartup h1{font-size:clamp(20px,6.2vw,var(--phms-type-title))!important}}
+html:is([data-phms-access="pending"],[data-phms-access="blocked"]) body main :is(#edit,#editor) :is(#phmsFontToggle,.seg,.phms-header-mode-switch){pointer-events:none!important}

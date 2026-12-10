@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="th" data-phms-access="pending"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PHMS — เพิ่มนัดหมาย</title><script id="phmsEntryBootstrap">
+<title>PHMS — กำลังเชื่อมต่อ LINE</title><script id="phmsEntryBootstrap">
 /* Routing metadata is presentation only; patient and account authorization remain server-side.
    LIFF performs a full-document primary/secondary redirect, not just history.replaceState. */
 (function(){
@@ -20,7 +20,7 @@
   const version=get('v');
   const category=explicit==='medication'||explicit==='appointment'?explicit:
    /^2\.4\.90(?:\.|$)/.test(version)?'appointment':
-   /^2\.4\.(?:44|45|55|56|57|58|59|60)$/.test(version)?'medication':
+   /^2\.4\.(?:44|45|55|56|57|58|59|60|61)$/.test(version)?'medication':
    get('preview')==='1'?'appointment':'unknown';
   return {view:category==='unknown'?'':category,member:get('member'),version,callback:layers.some(q=>q.has('code')||q.has('liff.state')||q.has('liffRedirectUri')||q.has('state'))};
  }
@@ -28,6 +28,8 @@
  window.phmsInitialLiffEntry=Object.freeze(readEntry());
  const category=window.phmsInitialLiffEntry.view||'unknown';
  document.documentElement.dataset.phmsEntry=category;
+ function startupType(category){try{const saved=sessionStorage.getItem('phms.ui.startup-type.'+category)||localStorage.getItem('phms.ui.typography.v3.'+category+'.guest');return saved==='normal'?'normal':'large'}catch{return 'large'}}
+ document.documentElement.dataset.phmsType=startupType(category);
  document.title=category==='medication'?'PHMS — เพิ่มข้อมูลยา':category==='appointment'?'PHMS — เพิ่มนัดหมาย':'PHMS — กำลังเชื่อมต่อ LINE';
 })();
 </script><link rel="preconnect" href="https://static.line-scdn.net" crossorigin><link rel="preconnect" href="https://buxvdlfrikpwdscdlcfd.supabase.co" crossorigin><link rel="preload" href="https://static.line-scdn.net/liff/edge/2/sdk.js" as="script"><meta name="phms-photo-ui" content="paired-v2-20261110"><meta name="phms-liff-id" content="2011619364-D0xazyre"><meta name="phms-confirm-api" content="https://buxvdlfrikpwdscdlcfd.supabase.co/functions/v1/phms-v24-appointment-confirm"><meta name="phms-read-api" content="https://buxvdlfrikpwdscdlcfd.supabase.co/functions/v1/phms-v24-appointment-read"><meta name="phms-family-contact-api" content="https://buxvdlfrikpwdscdlcfd.supabase.co/functions/v1/phms-v24-family-reschedule-contact"><meta name="phms-journey-api" content="https://buxvdlfrikpwdscdlcfd.supabase.co/functions/v1/phms-v24-journey-guide">
@@ -3661,7 +3663,7 @@ html body #editor .phms-appointment-header .phms-header-person-mode-row{
 html body #editor .phms-appointment-header .phms-header-person-mode-row .appointment-mode-bar.phms-header-mode-switch{
  display:block!important;width:100%!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important
 }
-</style><link rel="stylesheet" href="../shared/form-required-legend.css?v=1"><link rel="stylesheet" href="../shared/person-picker.css?v=4"><script src="../shared/person-picker.mjs?v=5"></script><link rel="stylesheet" href="../shared/connection-status.css?v=3"><script src="../shared/connection-status.mjs?v=2"></script><link rel="stylesheet" href="../shared/form-layout.css?v=8"><style id="phmsEntryCategoryStyle">
+</style><link rel="stylesheet" href="../shared/form-required-legend.css?v=1"><link rel="stylesheet" href="../shared/person-picker.css?v=4"><script src="../shared/person-picker.mjs?v=5"></script><link rel="stylesheet" href="../shared/connection-status.css?v=4"><script src="../shared/connection-status.mjs?v=2"></script><link rel="stylesheet" href="../shared/form-layout.css?v=9"><style id="phmsEntryCategoryStyle">
 /* Medication entry is only a loading header, not a second form or an authorization bypass. */
 /* Without a confirmed route, never flash the appointment UI during LIFF redirects. */
 #neutralStartup{display:none!important}
@@ -3695,13 +3697,13 @@ html[data-phms-entry="medication"] body main > #medicationStartup{
 html[data-phms-entry="medication"] #connectionStatus[data-state="loading"]{--phms-connection-bg:#fff4f6;--phms-connection-border:#d9a5b1;--phms-connection-ink:#823548}
 </style></head><body><main>
 
-<header class="phms-appointment-header" aria-label="เพิ่มนัดหมายใหม่"><div class="phms-appointment-header-top"><div class="phms-header-identity"><h1>📅 เพิ่มนัดหมาย</h1><p id="appointmentHeaderPerson" data-phms-person-state="pending">กำลังเตรียมข้อมูล…</p></div><div class="phms-font-tools"><span id="phmsUiVersion" class="phms-ui-version">v2.4.90.97</span><button id="phmsFontToggle" type="button" aria-label="ปรับขนาดตัวอักษร" aria-pressed="true"><span class="font-symbol" aria-hidden="true">กก</span><span data-font-label>ตัวใหญ่</span></button></div></div></header><p class="notice phms-connection-status" id="connectionStatus" role="status" aria-live="polite" data-state="loading" data-theme="appointment">⏳ กำลังเปิด LINE… (ขั้นที่ 1/3)</p><script>document.getElementById('connectionStatus').dataset.theme=document.documentElement.dataset.phmsEntry;</script>
+<p class="notice phms-connection-status" id="connectionStatus" role="status" aria-live="polite" data-state="loading" data-theme="appointment">⏳ กำลังเปิด LINE… (ขั้นที่ 1/3)</p><script>document.getElementById('connectionStatus').dataset.theme=document.documentElement.dataset.phmsEntry;</script>
 <section id="neutralStartup" aria-label="กำลังเปิดฟอร์ม"><h1>อิ่มอุ่น · PHMS</h1><p>กำลังตรวจสอบประเภทฟอร์ม</p></section>
 <section id="medicationStartup" aria-label="เพิ่มข้อมูลยา">
- <header class="startup-header"><div class="startup-top"><div><h1>💊 เพิ่มข้อมูลยา</h1><p class="startup-person" data-phms-person-state="pending">กำลังเตรียมข้อมูล…</p></div><div class="startup-tools" aria-hidden="true"><span class="startup-version">v2.4.60</span><span class="startup-font">กก ตัวใหญ่</span></div></div><div class="startup-mode" aria-hidden="true"><span>✨ แบบง่าย</span><span>🛠️ แบบละเอียด</span></div></header>
+ <header class="startup-header"><div class="startup-top"><div class="phms-header-identity"><h1>💊 เพิ่มข้อมูลยา</h1><p class="startup-person" data-phms-person-state="pending">กำลังเตรียมข้อมูล…</p></div><div class="startup-tools" aria-hidden="true"><span class="startup-version">v2.4.61</span><button id="startupFontToggle" type="button" class="startup-font" aria-pressed="true" tabindex="-1" inert><span class="font-symbol">กก</span><span data-font-label>ตัวใหญ่</span></button></div></div><div class="startup-mode" aria-hidden="true"><span>✨ แบบง่าย</span><span>🛠️ แบบละเอียด</span></div></header><script>(function(){const root=document.documentElement;const normal=root.dataset.phmsType==='normal';const category=root.dataset.phmsEntry;const button=document.getElementById(category==='medication'&&document.getElementById('startupFontToggle')?'startupFontToggle':'phmsFontToggle');if(button){button.setAttribute('aria-pressed',String(!normal));button.querySelector('[data-font-label]').textContent=normal?'ปกติ':'ตัวใหญ่'}})();</script>
 </section>
 <section id="personPicker" class="box hidden"><h2></h2><label for="personSelect">👤 เพิ่มนัดให้ใคร <span class="required-star" aria-label="จำเป็นต้องเลือก">*</span></label><select id="personSelect"><option value="">เลือกบุคคล</option></select><p class="error" id="personStatus" role="status"></p></section>
-<section id="editor" class="box simple-ui"><h2>รายละเอียดการนัด</h2><p id="requiredLegend" class="phms-required-legend"><span class="phms-required-mark" aria-hidden="true">*</span> <span>จำเป็นต้องกรอก</span></p><p id="selectedPersonLabel" role="status">กรุณาเลือกบุคคล</p>
+<section id="editor" class="box simple-ui unified-appointment-editor"><header class="phms-appointment-header" aria-label="เพิ่มนัดหมายใหม่"><div class="phms-appointment-header-top"><div class="phms-header-identity"><h1>📅 เพิ่มนัดหมาย</h1><p id="appointmentHeaderPerson" data-phms-person-state="pending">กำลังเตรียมข้อมูล…</p></div><div class="phms-font-tools"><span id="phmsUiVersion" class="phms-ui-version">v2.4.90.98</span><button id="phmsFontToggle" type="button" aria-label="ปรับขนาดตัวอักษร" aria-pressed="true"><span class="font-symbol" aria-hidden="true">กก</span><span data-font-label>ตัวใหญ่</span></button></div></div><div class="phms-header-person-mode-row"><div class="appointment-mode-bar phms-header-mode-switch"><div class="mode-choices phms-mode-segmented" role="group" aria-label="วิธีกรอกข้อมูล"><button type="button" class="phms-mode-segment is-active" data-mode="simple" aria-pressed="true">✨ แบบง่าย</button><button type="button" class="phms-mode-segment" data-mode="full" aria-pressed="false">🛠️ แบบละเอียด</button></div></div></div></header><script>(function(){const root=document.documentElement;const normal=root.dataset.phmsType==='normal';const category=root.dataset.phmsEntry;const button=document.getElementById(category==='medication'&&document.getElementById('startupFontToggle')?'startupFontToggle':'phmsFontToggle');if(button){button.setAttribute('aria-pressed',String(!normal));button.querySelector('[data-font-label]').textContent=normal?'ปกติ':'ตัวใหญ่'}})();</script><h2>รายละเอียดการนัด</h2><p id="requiredLegend" class="phms-required-legend"><span class="phms-required-mark" aria-hidden="true">*</span> <span>จำเป็นต้องกรอก</span></p><p id="selectedPersonLabel" role="status">กรุณาเลือกบุคคล</p>
 <label for="detail">วิธีกรอกข้อมูล</label><select id="detail"><option value="simple">แบบง่าย</option><option value="full">แบบละเอียด</option></select>
 <label for="scenario">รูปแบบการนัด <span class="required-star" aria-label="จำเป็นต้องกรอก">*</span></label><select id="scenario"><option value="booked">นัดตามวันและเวลาที่โรงพยาบาลแจ้ง</option><option value="walk_in">ไปโรงพยาบาลโดยไม่ได้นัด (Walk-in)</option><option value="historical">บันทึกวันที่ไปมาแล้ว</option></select>
 <label for="date">วันที่ <span class="required-star" aria-label="จำเป็นต้องกรอก">*</span></label><input type="date" id="date" required aria-describedby="dateThaiPreview dateRule"><p id="dateRule" class="help" role="status"></p><p id="dateThaiPreview" class="help thai-preview" aria-live="polite" hidden></p>
@@ -3891,7 +3893,8 @@ html[data-phms-entry="medication"] #connectionStatus[data-state="loading"]{--phm
  if(!button)return;
  let key=prefix+'guest',size='large',scopeEpoch=0;
  function read(){try{const saved=key?localStorage.getItem(key):null;size=saved==='normal'?'normal':'large'}catch{size='large'}}
- function apply(){root.dataset.phmsType=size;button.setAttribute('aria-pressed',String(size==='large'));button.querySelector('[data-font-label]').textContent=size==='large'?'ตัวใหญ่':'ปกติ';button.setAttribute('aria-label','ขนาดตัวอักษรปัจจุบัน '+(size==='large'?'ตัวใหญ่':'ปกติ')+' กดเพื่อเปลี่ยนเป็น'+(size==='large'?'ตัวปกติ':'ตัวใหญ่'))}
+ function apply(){const pending=root.dataset.phmsAccess==='pending'||root.dataset.phmsAccess==='blocked';const shown=pending?(root.dataset.phmsType==='normal'?'normal':'large'):size;root.dataset.phmsType=shown;button.setAttribute('aria-pressed',String(shown==='large'));button.querySelector('[data-font-label]').textContent=shown==='large'?'ตัวใหญ่':'ปกติ';button.setAttribute('aria-label','ขนาดตัวอักษรปัจจุบัน '+(shown==='large'?'ตัวใหญ่':'ปกติ')+' กดเพื่อเปลี่ยนเป็น'+(shown==='large'?'ตัวปกติ':'ตัวใหญ่'));if(!pending&&root.dataset.phmsEntry==='appointment')try{sessionStorage.setItem('phms.ui.startup-type.appointment',shown)}catch{}}
+ new MutationObserver(apply).observe(root,{attributes:true,attributeFilter:['data-phms-access']});
  // This is a display preference ONLY. Call after the server has accepted the LINE token.
  // Never use decoded JWT claims to authorize a user or select a patient.
  window.phmsSetTypographyAccount=async function(token){
@@ -3907,7 +3910,7 @@ html[data-phms-entry="medication"] #connectionStatus[data-state="loading"]{--phm
   read();apply();
  };
  read();apply();
- button.addEventListener('click',()=>{size=size==='large'?'normal':'large';try{if(key)localStorage.setItem(key,size)}catch{}apply()});
+ button.addEventListener('click',()=>{if(root.dataset.phmsAccess==='pending'||root.dataset.phmsAccess==='blocked')return;size=size==='large'?'normal':'large';try{if(key)localStorage.setItem(key,size)}catch{}apply()});
  window.addEventListener('storage',e=>{if(key&&(e.key===key||e.key===null)){read();apply()}});
  window.addEventListener('pageshow',()=>{if(key)read();apply()});
  window.phmsApplyTypography=apply;
@@ -3929,7 +3932,11 @@ function resolveLiffEntryParam(name){
  return window.phmsInitialLiffEntry?.[name]||current[name]||'';
 }
 function applyResolvedEntry(category){
- document.documentElement.dataset.phmsEntry=category;
+ const root=document.documentElement;
+ if(root.dataset.phmsEntry!==category){function startupType(category){try{const saved=sessionStorage.getItem('phms.ui.startup-type.'+category)||localStorage.getItem('phms.ui.typography.v3.'+category+'.guest');return saved==='normal'?'normal':'large'}catch{return 'large'}}root.dataset.phmsType=startupType(category);}
+ root.dataset.phmsEntry=category;
+ const font=document.getElementById(category==='medication'?'startupFontToggle':'phmsFontToggle');
+ if(font){const normal=root.dataset.phmsType==='normal';font.setAttribute('aria-pressed',String(!normal));font.querySelector('[data-font-label]').textContent=normal?'ปกติ':'ตัวใหญ่';}
  document.getElementById('connectionStatus').dataset.theme=category;
  document.title=category==='medication'?'PHMS — เพิ่มข้อมูลยา':category==='appointment'?'PHMS — เพิ่มนัดหมาย':'PHMS — กำลังเชื่อมต่อ LINE';
 }
@@ -3939,7 +3946,7 @@ function liffLoginRedirect(){
  if(view){target.searchParams.set('view',view);target.searchParams.set('entry',view);}
  if(member)target.searchParams.set('member',member);
  const version=resolveLiffEntryParam('version');if(version)target.searchParams.set('v',version);
- target.searchParams.set('entry_rev','20261210b');
+ target.searchParams.set('entry_rev','20261210c');
  return target.href;
 }
 function resolveAppointmentMemberDeepLink(){
@@ -3952,9 +3959,9 @@ function handoffMedicationAfterLiff(){
  try{sessionStorage.setItem('phms.medication.lineBridge.v1',JSON.stringify({token,createdAt:Date.now()}))}catch{return false}
  // Open the explicitly released medication form, not the legacy alias.
  // Keep the selected family-person UUID and the authenticated LINE bridge.
- const target=new URL('../medication/v2.4.60.html',location.href),member=resolveAppointmentMemberDeepLink();
+ const target=new URL('../medication/v2.4.61.html',location.href),member=resolveAppointmentMemberDeepLink();
  if(member)target.searchParams.set('member',member);
- target.searchParams.set('v','2.4.60');target.searchParams.set('from','liff');
+ target.searchParams.set('v','2.4.61');target.searchParams.set('from','liff');
  location.replace(target.href);return true;
 }
 
@@ -6648,15 +6655,11 @@ moveRangeTo($('historicalGuide'),$('checklistBox'),simpleExtras);
 
 const flowRoot=document.createElement('div');flowRoot.id='appointmentFlow';
 $('selectedPersonLabel').after(flowRoot);
-const modeBar=document.createElement('div');modeBar.className='appointment-mode-bar';
-const modeLabel=document.createElement('p');modeLabel.textContent='⚙️ วิธีกรอกข้อมูล';modeLabel.className='mode-label';modeBar.append(modeLabel);
-const modeChoices=document.createElement('div');modeChoices.className='mode-choices phms-mode-segmented';
-modeChoices.setAttribute('role','group');modeChoices.setAttribute('aria-label','วิธีกรอกข้อมูล');
-const modeButtons=[];
-for(const [value,label] of [['simple','✨ แบบง่าย'],['full','🛠️ แบบละเอียด']]){
- const button=document.createElement('button');button.type='button';button.className='phms-mode-segment';button.dataset.mode=value;button.textContent=label;
- button.addEventListener('click',()=>{$('detail').value=value;$('detail').dispatchEvent(new Event('change',{bubbles:true}));});
- modeButtons.push(button);modeChoices.append(button);
+const modeBar=document.querySelector('#editor .phms-header-mode-switch');
+const modeChoices=modeBar.querySelector('.phms-mode-segmented');
+const modeButtons=Array.from(modeChoices.querySelectorAll('button.phms-mode-segment'));
+for(const button of modeButtons){
+ button.addEventListener('click',()=>{if(['pending','blocked'].includes(document.documentElement.dataset.phmsAccess))return;$('detail').value=button.dataset.mode;$('detail').dispatchEvent(new Event('change',{bubbles:true}));});
 }
 // Use inline-important styles here because legacy CSS rules with !important target
 // the same control through multiple historical selectors.
@@ -6665,11 +6668,7 @@ switchStyle(modeChoices,{'display':'grid','grid-template-columns':'repeat(2,minm
 for(const button of modeButtons){
  switchStyle(button,{'display':'inline-flex','align-items':'center','justify-content':'center','width':'100%','min-width':'0px','height':'48px','min-height':'48px','max-height':'48px','padding':'0 8px','margin':'0px','border':'0px','outline':'0px','box-shadow':'none','border-radius':'0px','font-size':'var(--phms-header-mode-font,15px)','font-weight':'700','line-height':'normal','font-family':'inherit','white-space':'nowrap'});
 }
-modeBar.replaceChildren(modeChoices);modeBar.classList.add('phms-header-mode-switch');
-const personModeRow=document.createElement('div');personModeRow.className='phms-header-person-mode-row';
-const headerPerson=document.getElementById('appointmentHeaderPerson');
-headerPerson.closest('.phms-appointment-header-top').after(personModeRow);
-personModeRow.append(modeBar);
+// The first-paint mode bar is already in its final position.
 const originalModeLabel=document.querySelector('label[for="detail"]');originalModeLabel.classList.add('visually-hidden-form');
 $('detail').classList.add('visually-hidden-form');$('detail').setAttribute('tabindex','-1');$('detail').setAttribute('aria-hidden','true');
 // Scenario selection remains a real form select so the existing validation and state stay intact.
@@ -7145,8 +7144,7 @@ for(const [id,icon] of fieldDecorations){
 $('purpose').required=true;
 const inPerson=$('selectedPersonLabel');inPerson.classList.add('person-banner');
 // Integrate the familiar LINE-style header into the single appointment editor card.
-$('editor').prepend(document.querySelector('.phms-appointment-header'));
-$('editor').classList.add('unified-appointment-editor');
+// Header is already inside the editor at first paint; never move or recreate it.
 $('editor').querySelector('h2').classList.add('visually-hidden');
 // The authorized select remains the only source of truth. A valid LINE deep link locks person switching.
 const personSelectionCard=document.createElement('div');

@@ -32,7 +32,7 @@ test('elder-first flow has one set of source fields and the correct order',()=>{
  for(const id of ['purpose','hospitalSearch','date','time','known','documents','personSelect'])assert.match(page,new RegExp('id="'+id+'"'));
 });
 test('detail mode shares existing controls and keeps data on display changes',()=>{
- assert.match(script,/modeChoices\.append\(button\)/);
+ assert.match(script,/const modeButtons=Array\.from\(modeChoices\.querySelectorAll/);
  assert.match(script,/editor\.classList\.toggle\('simple-ui',simple\)/);
  assert.ok(script.includes('unitFieldLabel.before(providerExtras)'),'Optional provider block must be inserted once before the moved fields');
  assert.match(script,/moveRangeTo\(unitFieldLabel,\$\('doctorHint'\),providerExtras\)/);
@@ -288,8 +288,8 @@ test('LINE boot uses shared phase controller and bounded authorized member read'
  const med=readFileSync(new URL('../medication/index.html',import.meta.url),'utf8');
  for(const form of [page,med]){
   assert.ok(form.includes('../shared/connection-status.mjs?v=2'));
-  assert.ok(form.includes('../shared/connection-status.css?v=3'));
-  assert.ok(form.includes('../shared/form-layout.css?v=8'));
+  assert.ok(form.includes('../shared/connection-status.css?v=4'));
+  assert.ok(form.includes('../shared/form-layout.css?v=9'));
   assert.ok(form.includes('window.phmsConnection.openLine'));
   assert.ok(form.includes('window.phmsConnection.readPeople'));
   assert.ok(form.includes('data-phms-access="pending"'));
@@ -502,7 +502,8 @@ test('category canvases remain independent of the access gate',()=>{
  assert.equal(med,readFileSync(new URL('../medication/v2.4.58.html',import.meta.url),'utf8'));
  assert.equal(med,readFileSync(new URL('../medication/v2.4.59.html',import.meta.url),'utf8'));
  assert.equal(med,readFileSync(new URL('../medication/v2.4.60.html',import.meta.url),'utf8'));
- assert.ok(med.includes('>v2.4.60</span>'));assert.ok(page.includes('>v2.4.90.97</span>'));
+ assert.equal(med,readFileSync(new URL('../medication/v2.4.61.html',import.meta.url),'utf8'));
+ assert.ok(med.includes('>v2.4.61</span>'));assert.ok(page.includes('>v2.4.90.98</span>'));
  assert.ok(med.includes('data-phms-entry="medication" data-phms-access="pending"'));
  assert.ok(layout.includes('--phms-page-bg:#f8f5f6;--phms-header-bg:#fff4f6'));
  assert.ok(layout.includes('--phms-page-bg:#f7f6f2;--phms-header-bg:#fff8ec'));
@@ -519,4 +520,10 @@ test('header uses plain pending wording and shared state-based person copy',()=>
  }
  for(const text of ['กำลังเตรียมข้อมูล…','กรุณาเลือกบุคคล','ไม่สามารถโหลดข้อมูลได้'])assert.ok(person.includes(text));
  assert.ok(person.includes("attributeFilter:['data-phms-access']"));
+});
+
+test('appointment first paint contains final header and both mode controls without module execution',()=>{
+ assert.match(page,/<section id="editor" class="box simple-ui unified-appointment-editor"><header class="phms-appointment-header"/);
+ assert.ok(!script.includes("prepend(document.querySelector('.phms-appointment-header'))"));
+ assert.ok(page.includes('id="startupFontToggle"'));
 });

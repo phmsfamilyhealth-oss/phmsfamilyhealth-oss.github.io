@@ -35,3 +35,10 @@ html:is([data-phms-access="pending"],[data-phms-access="blocked"]) body main #ed
 html:is([data-phms-access="pending"],[data-phms-access="blocked"]) body main #editor#editor .phms-appointment-header{
  margin-bottom:0!important;
 }
+
+/* Strict first-paint allow-list: no legacy or empty auxiliary cards while loading.
+   Explicit retry remains available in medication; all protected body stays hidden. */
+html:is([data-phms-access="pending"],[data-phms-access="blocked"])[data-phms-entry="appointment"] body main > :not(#connectionStatus):not(#editor),
+html:is([data-phms-access="pending"],[data-phms-access="blocked"])[data-phms-entry="medication"] body main > :not(#lineHint):not(#edit):not(#connectLine):not(#connectionStatus):not(#medicationStartup){
+ display:none!important;
+}
