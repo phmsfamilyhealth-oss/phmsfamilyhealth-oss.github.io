@@ -508,8 +508,8 @@ test('category canvases remain independent of the access gate',()=>{
  assert.equal(med,readFileSync(new URL('../medication/v2.4.64.html',import.meta.url),'utf8'));
  assert.equal(med,readFileSync(new URL('../medication/v2.4.65.html',import.meta.url),'utf8'));
  assert.equal(med,readFileSync(new URL('../medication/v2.4.66.html',import.meta.url),'utf8'));
- assert.ok(med.includes('>v2.4.70</span>'));assert.ok(page.includes('  >v2.4.90.108</span>'));
- assert.equal(med,readFileSync(new URL('../medication/v2.4.70.html',import.meta.url),'utf8'));
+ assert.ok(med.includes('>v2.4.71</span>'));assert.ok(page.includes('>v2.4.90.109</span>'));
+ assert.equal(med,readFileSync(new URL('../medication/v2.4.71.html',import.meta.url),'utf8'));
  assert.ok(med.includes('data-phms-entry="medication" data-phms-access="pending"'));
  assert.ok(layout.includes('--phms-page-bg:#f8f5f6;--phms-header-bg:#fff4f6'));
  assert.ok(layout.includes('--phms-page-bg:#f7f6f2;--phms-header-bg:#fff8ec'));
