@@ -3712,7 +3712,7 @@ html[data-phms-entry="medication"] body main > #medicationStartup{
 #medicationStartup .startup-mode span:first-child{background:#963f50;color:#fff}
 html[data-phms-entry="medication"] #connectionStatus[data-state="loading"]{--phms-connection-bg:#fff4f6;--phms-connection-border:#d9a5b1;--phms-connection-ink:#823548}
 
-/* v2.4.90.115 — shared PHMS choice-card pattern, matched to medication v2.4.75. */
+/* v2.4.90.116 — shared PHMS choice-card pattern, matched to medication v2.4.75. */
 #editor #scenarioFlow .scenario-grid{
  display:grid!important;
  grid-template-columns:repeat(3,minmax(0,1fr))!important;
@@ -3822,7 +3822,7 @@ html[data-phms-entry="medication"] #connectionStatus[data-state="loading"]{--phm
  <header class="startup-header"><div class="startup-top"><div class="phms-header-identity"><h1>💊 เพิ่มข้อมูลยา</h1><p class="startup-person" data-phms-person-state="pending">กำลังเตรียมข้อมูล…</p></div><div class="startup-tools" aria-hidden="true"><span class="startup-version">v2.4.75</span><button id="startupFontToggle" type="button" class="startup-font" aria-pressed="true" tabindex="-1" inert><span class="font-symbol">กก</span><span data-font-label>ตัวใหญ่</span></button></div></div><div class="startup-mode" aria-hidden="true"><span>✨ แบบง่าย</span><span>🛠️ แบบละเอียด</span></div></header><script>(function(){const root=document.documentElement;const normal=root.dataset.phmsType==='normal';const category=root.dataset.phmsEntry;const button=document.getElementById(category==='medication'&&document.getElementById('startupFontToggle')?'startupFontToggle':'phmsFontToggle');if(button){button.setAttribute('aria-pressed',String(!normal));button.querySelector('[data-font-label]').textContent=normal?'ปกติ':'ตัวใหญ่'}})();</script>
 </section>
 <section id="personPicker" class="box hidden"><h2></h2><label for="personSelect">👤 เพิ่มนัดให้ใคร <span class="required-star" aria-label="จำเป็นต้องเลือก">*</span></label><select id="personSelect"><option value="">เลือกบุคคล</option></select><p class="error" id="personStatus" role="status"></p></section>
-<section id="editor" class="box simple-ui unified-appointment-editor"><header class="phms-appointment-header" aria-label="เพิ่มนัดหมายใหม่"><div class="phms-appointment-header-top"><div class="phms-header-identity"><h1>📅 เพิ่มนัดหมาย</h1><p id="appointmentHeaderPerson" data-phms-person-state="pending">กำลังเตรียมข้อมูล…</p></div><div class="phms-font-tools"><span id="phmsUiVersion" class="phms-ui-version">v2.4.90.115</span><button id="phmsFontToggle" type="button" aria-label="ปรับขนาดตัวอักษร" aria-pressed="true"><span class="font-symbol" aria-hidden="true">กก</span><span data-font-label>ตัวใหญ่</span></button></div></div><div class="phms-header-person-mode-row"><div class="appointment-mode-bar phms-header-mode-switch"><div class="mode-choices phms-mode-segmented" role="group" aria-label="วิธีกรอกข้อมูล"><button type="button" class="phms-mode-segment is-active" data-mode="simple" aria-pressed="true">✨ แบบง่าย</button><button type="button" class="phms-mode-segment" data-mode="full" aria-pressed="false">🛠️ แบบละเอียด</button></div></div></div></header><script>(function(){const root=document.documentElement;const normal=root.dataset.phmsType==='normal';const category=root.dataset.phmsEntry;const button=document.getElementById(category==='medication'&&document.getElementById('startupFontToggle')?'startupFontToggle':'phmsFontToggle');if(button){button.setAttribute('aria-pressed',String(!normal));button.querySelector('[data-font-label]').textContent=normal?'ปกติ':'ตัวใหญ่'}})();</script><h2>รายละเอียดการนัด</h2><p id="requiredLegend" class="phms-required-legend"><span class="phms-required-mark" aria-hidden="true">*</span> <span>จำเป็นต้องกรอก</span></p><p id="selectedPersonLabel" role="status">กรุณาเลือกบุคคล</p>
+<section id="editor" class="box simple-ui unified-appointment-editor"><header class="phms-appointment-header" aria-label="เพิ่มนัดหมายใหม่"><div class="phms-appointment-header-top"><div class="phms-header-identity"><h1>📅 เพิ่มนัดหมาย</h1><p id="appointmentHeaderPerson" data-phms-person-state="pending">กำลังเตรียมข้อมูล…</p></div><div class="phms-font-tools"><span id="phmsUiVersion" class="phms-ui-version">v2.4.90.116</span><button id="phmsFontToggle" type="button" aria-label="ปรับขนาดตัวอักษร" aria-pressed="true"><span class="font-symbol" aria-hidden="true">กก</span><span data-font-label>ตัวใหญ่</span></button></div></div><div class="phms-header-person-mode-row"><div class="appointment-mode-bar phms-header-mode-switch"><div class="mode-choices phms-mode-segmented" role="group" aria-label="วิธีกรอกข้อมูล"><button type="button" class="phms-mode-segment is-active" data-mode="simple" aria-pressed="true">✨ แบบง่าย</button><button type="button" class="phms-mode-segment" data-mode="full" aria-pressed="false">🛠️ แบบละเอียด</button></div></div></div></header><script>(function(){const root=document.documentElement;const normal=root.dataset.phmsType==='normal';const category=root.dataset.phmsEntry;const button=document.getElementById(category==='medication'&&document.getElementById('startupFontToggle')?'startupFontToggle':'phmsFontToggle');if(button){button.setAttribute('aria-pressed',String(!normal));button.querySelector('[data-font-label]').textContent=normal?'ปกติ':'ตัวใหญ่'}})();</script><h2>รายละเอียดการนัด</h2><p id="requiredLegend" class="phms-required-legend"><span class="phms-required-mark" aria-hidden="true">*</span> <span>จำเป็นต้องกรอก</span></p><p id="selectedPersonLabel" role="status">กรุณาเลือกบุคคล</p>
 <label for="detail">วิธีกรอกข้อมูล</label><select id="detail"><option value="simple">แบบง่าย</option><option value="full">แบบละเอียด</option></select>
 <label for="scenario">รูปแบบการนัด <span class="required-star" aria-label="จำเป็นต้องกรอก">*</span></label><select id="scenario"><option value="booked">นัดตามวันและเวลาที่โรงพยาบาลแจ้ง</option><option value="walk_in">ไปโรงพยาบาลโดยไม่ได้นัด (Walk-in)</option><option value="historical">บันทึกวันที่ไปมาแล้ว</option></select>
 <label for="date">วันที่ <span class="required-star" aria-label="จำเป็นต้องกรอก">*</span></label><input type="date" id="date" required aria-describedby="dateThaiPreview dateRule"><p id="dateRule" class="help" role="status"></p><p id="dateThaiPreview" class="help thai-preview" aria-live="polite" hidden></p>
@@ -4065,7 +4065,7 @@ function liffLoginRedirect(){
  if(view){target.searchParams.set('view',view);target.searchParams.set('entry',view);}
  if(member)target.searchParams.set('member',member);
  const version=resolveLiffEntryParam('version');if(version)target.searchParams.set('v',version);
- target.searchParams.set('entry_rev','20261210n');
+ target.searchParams.set('entry_rev','20261210o');
  return target.href;
 }
 function resolveAppointmentMemberDeepLink(){
@@ -7821,6 +7821,27 @@ function renderDraftChoices(items){
   row.append(open,del);draftChoiceList.append(row);
  }
 }
+async function systemDraftRequest(action,payload={}){
+ const person=memberId,selected=$('personSelect').value;
+ if(!person||person!==selected)throw new Error('person_required');
+ const token=window.liff?.getIDToken?.();
+ if(typeof token!=='string'||!token)throw new Error('unauthenticated');
+ const endpoint=document.querySelector('meta[name="phms-confirm-api"]')?.content||'';
+ const readEndpoint=document.querySelector('meta[name="phms-read-api"]')?.content||'';
+ let url,readUrl;
+ try{url=new URL(endpoint);readUrl=new URL(readEndpoint);}catch{throw new Error('draft_endpoint_unconfigured');}
+ if(url.protocol!=='https:'||url.pathname!=='/functions/v1/phms-v24-appointment-confirm'||url.origin!==readUrl.origin)throw new Error('unsafe_draft_endpoint');
+ if(!['draft_list','draft_get','draft_save','draft_delete'].includes(action))throw new Error('unsupported_draft_action');
+ const controller=new AbortController(),deadline=setTimeout(()=>controller.abort(),12000);
+ let response;
+ try{
+  response=await fetch(url.href,{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:JSON.stringify({...payload,action,selectedPersonCode:person}),signal:controller.signal});
+ }catch(error){throw new Error(error?.name==='AbortError'?'draft_timeout':'draft_network_error');}
+ finally{clearTimeout(deadline);}
+ const data=await response.json().catch(()=>null);
+ if(!response.ok||data?.ok!==true)throw new Error(data?.error||'draft_request_failed');
+ return data;
+}
 function setDraftKnown(known){draftKnown=!!known;draftManagement.hidden=true;}
 async function deleteAppointmentDraft(id){
  if(!id||!memberId||memberId!==$('personSelect').value)return;
@@ -8407,5 +8428,5 @@ document.getElementById('pilotNotice')?.remove();
  window.addEventListener('pageshow',sync);
  sync();
 })();
-</script><!-- release validation rerun for appointment member-switch v2.4.90.115 -->
+</script><!-- release validation rerun for appointment member-switch v2.4.90.116 -->
 </body></html>
