@@ -85,7 +85,7 @@ try{
  assert.equal(layout.deleteFolded,true,'Delete draft must be initially hidden');
  assert.equal(layout.oldControlAbsent,true,'Do not show redundant draft person selector');
  assert.match(layout.saveText,/บันทึกไว้กรอกต่อ/);
- assert.match(layout.openText,/เปิดร่างเพื่อกรอกต่อ/);
+ assert.match(layout.openText,/คลังร่างนัดหมาย/);
 
  // Nonexistent draft returns actionable text; never erases the form.
  await page.locator('#systemDraftOpen').click();
