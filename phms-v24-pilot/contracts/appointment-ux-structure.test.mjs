@@ -289,7 +289,7 @@ test('LINE boot uses shared phase controller and bounded authorized member read'
  for(const form of [page,med]){
   assert.ok(form.includes('../shared/connection-status.mjs?v=2'));
   assert.ok(form.includes('../shared/connection-status.css?v=6'));
-  assert.ok(form.includes('../shared/form-layout.css?v=10'));
+  assert.ok(form.includes('../shared/form-layout.css?v=11'));
   assert.ok(form.includes('window.phmsConnection.openLine'));
   assert.ok(form.includes('window.phmsConnection.readPeople'));
   assert.ok(form.includes('data-phms-access="pending"'));
@@ -556,6 +556,6 @@ test('medication and appointment header controls use one shared geometry contrac
   'height:var(--phms-header-font-hit-height)!important',
   'height:var(--phms-header-mode-height)!important'
  ])assert.ok(layout.includes(token),'Missing shared header geometry: '+token);
- assert.ok(med.includes('../shared/form-layout.css?v=10'));
- assert.ok(page.includes('../shared/form-layout.css?v=10'));
+ assert.ok(med.includes('../shared/form-layout.css?v=11'));
+ assert.ok(page.includes('../shared/form-layout.css?v=11'));
 });

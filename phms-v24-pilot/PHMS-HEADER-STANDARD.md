@@ -87,7 +87,7 @@ Photo preferences and metadata use the existing trusted SQL connection with expl
 
 
 ## PHMS Shared Header Geometry v1.16
-- Current UI: medication v2.4.67 / appointment v2.4.90.104; shared stylesheet cache key `form-layout.css?v=10`.
+- Current UI: medication v2.4.67 / appointment v2.4.90.104; shared stylesheet cache key `form-layout.css?v=11`.
 - Both forms use one shared geometry contract: metadata column 82px; version pill 23px high; font-size control 44px touch target; mode switch and each mode button 48px high.
 - Header identity gap 7px; header padding 15px 18px 17px; mode gap 10px; mode radius 16px; outer card radius 17px with one 6px category-colored top stripe.
 - The visible version pill and font pill use the same 82px column width. Category-specific pink/burgundy and cream/brown colors remain separate.

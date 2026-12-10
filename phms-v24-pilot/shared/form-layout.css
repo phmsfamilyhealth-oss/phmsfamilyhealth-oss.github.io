@@ -206,6 +206,7 @@ html[data-phms-entry="medication"]{
  --phms-header-soft:#f5e2e6;
  --phms-header-ink:#742b3b;
  --phms-header-outline:#c9a9b1;
+ --phms-header-font-pill-bg:#fffafb;
  --phms-header-version-bg:#f2e2e6;
  --phms-header-version-ink:#78525c;
 }
@@ -214,6 +215,7 @@ html[data-phms-entry="appointment"]{
  --phms-header-soft:#f4e9d9;
  --phms-header-ink:#704f31;
  --phms-header-outline:#d9c0a1;
+ --phms-header-font-pill-bg:#fffaf3;
  --phms-header-version-bg:#f2e7d7;
  --phms-header-version-ink:#765a36;
 }
@@ -350,7 +352,7 @@ html body main #editor .phms-font-tools #phmsFontToggle::before{
  bottom:13px!important;
  border:1px solid var(--phms-header-outline)!important;
  border-radius:var(--phms-radius-pill)!important;
- background:var(--phms-header-soft)!important;
+ background:var(--phms-header-font-pill-bg)!important;
  pointer-events:none!important;
 }
 html body main #edit .phms-font-tools #phmsFontToggle[aria-pressed="true"],
@@ -431,7 +433,7 @@ html body main #editor .phms-header-person-mode-row .phms-mode-segmented>button.
  font-family:inherit!important;
  font-size:15px!important;
  font-weight:700!important;
- line-height:1.2!important;
+ line-height:normal!important;
  white-space:nowrap!important;
  overflow-wrap:normal!important;
 }
