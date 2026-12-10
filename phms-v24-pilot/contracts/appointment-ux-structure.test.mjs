@@ -136,9 +136,9 @@ test('two editable preparation defaults seed once per new appointment draft',()=
  assert.ok(script.includes("checklistItems=DEFAULT_APPOINTMENT_CHECKLIST.map(title=>({title,status:'pending'}))"));
  assert.equal(script.split('resetChecklistToDefaults();').length-1,2,'Only initial draft and explicit full reset/person-change may re-seed defaults');
  assert.ok(script.includes("makePhmsDeleteButton('ลบ '+item.title,()=>removeChecklistItem(item))"),'Checklist uses shared immediate-delete control');
- assert.ok(script.includes("checklistItems.splice(index,1);\n renderChecklist();"),'Delete removes only the selected item and refreshes the list');
+ assert.ok(script.includes("checklistItems.splice(index,1);\n requestAnimationFrame(()=>{\n  renderChecklist();"),'Delete removes only the selected item and refreshes the list after blur completes');
  assert.ok(!script.includes('checklistUndo')&&!script.includes('เลิกทำ')&&!script.includes('askChecklistDelete'),'Checklist has no undo button or confirmation dialog');
- assert.ok(script.includes("item.title=v;renderChecklist()"),'User edit stays available');
+ assert.ok(script.includes("item.title=v;requestAnimationFrame(()=>renderChecklist());"),'User edit stays available without replacing a focused textarea during blur');
  assert.ok(script.includes("checklistItems.push({title:v,status:'pending'})"),'User can add new items');
  assert.ok(!script.includes("checklistItems=[];renderChecklist();"),'Full reset must initialize a fresh draft with defaults');
  assert.ok(script.includes("preparation_items:isPastAppointment()?[]:checklistItems.map(x=>({...x}))"),'Review continues to use only the items retained by the user');
@@ -497,7 +497,7 @@ test('category canvases remain independent of the access gate',()=>{
  const med=readFileSync(new URL('../medication/index.html',import.meta.url),'utf8');
  const versioned=readFileSync(new URL('../medication/v2.4.75.html',import.meta.url),'utf8');
  assert.equal(med,versioned);
- assert.ok(med.includes('>v2.4.75</span>'));assert.ok(page.includes('id="phmsUiVersion" class="phms-ui-version">v2.4.90.114</span>'));
+ assert.ok(med.includes('>v2.4.75</span>'));assert.ok(page.includes('class="phms-ui-version" id="phmsUiVersion">v2.4.90.114</span>'));
  assert.ok(med.includes('data-phms-entry="medication" data-phms-access="pending"'));
  assert.ok(med.includes('medicationPersonStateCache'));
  assert.ok(page.includes('appointmentPersonStateCache'));
