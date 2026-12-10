@@ -45,7 +45,8 @@ try{
  await page.locator('#openDraft').click();
  await page.waitForFunction(()=>document.getElementById('medDraftDialog').open);
  await page.locator('.draft-item-details summary').first().click();
- const details=await page.locator('.draft-item-details').first().textContent();
+ await page.waitForFunction(()=>document.querySelector('.draft-item-details p')?.textContent.includes('ประเภท:'));
+ const details=await page.locator('.draft-item-details p').first().textContent();
  assert.match(details,/ประเภท:/);
  assert.match(details,/รูปภาพ:/);
  await page.locator('#newMedicationFromDraft').click();
