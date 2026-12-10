@@ -12,7 +12,7 @@ const [layoutCss,choiceCss,medicationHtml,appointmentHtml,browserSmoke]=await Pr
  readFile(resolve(base,'contracts/browser-ux-smoke.mjs'),'utf8')
 ]);
 assert.match(medicationHtml,/class="version">v2\.4\.76<\/span>/);
-assert.match(appointmentHtml,/id="phmsUiVersion" class="phms-ui-version">v2\.4\.90\.121<\/span>/);
+assert.match(appointmentHtml,/id="phmsUiVersion" class="phms-ui-version">v2\.4\.90\.122<\/span>/);
 assert.ok(medicationHtml.includes('choice-section.css?v=1'));
 assert.ok(appointmentHtml.includes('choice-section.css?v=1'));
 function assertChoiceStylesheetIsLast(html,label){

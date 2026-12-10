@@ -43,7 +43,7 @@ jobs:
               done
               grep -q 'id="prepEntry"' /tmp/phms-check
               grep -q 'id="prepAdd"' /tmp/phms-check
-              grep -q 'v2.4.90.121' /tmp/phms-check
+              grep -q 'v2.4.90.122' /tmp/phms-check
               grep -q 'choice-section.css?v=1' /tmp/phms-check
               if grep -q "important(button,{" /tmp/phms-check; then echo 'ERROR: appointment inline choice CSS lock remains'; exit 1; fi
               grep -q 'phms-v24-appointment-confirm' /tmp/phms-check
