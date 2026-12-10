@@ -677,6 +677,19 @@ try {
   }
   await context.close();
  }
+ // A callback without a recoverable category must not show an appointment header.
+ {
+  const context=await browser.newContext({viewport:{width:390,height:844},locale:'th-TH'});
+  const page=await context.newPage();
+  await page.route('https://static.line-scdn.net/liff/edge/2/sdk.js',route=>route.fulfill({status:200,contentType:'text/javascript',body:`window.liff={init:()=>new Promise(()=>{}),isLoggedIn:()=>false}`}));
+  await page.goto(base+'?code=synthetic&state=synthetic',{waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>document.getElementById('connectionStatus')?.textContent.includes('ขั้นที่ 2/3'));
+  assert.equal(await page.locator('#neutralStartup').isVisible(),true);
+  assert.equal(await page.locator('.phms-appointment-header').isVisible(),false);
+  assert.equal(await page.locator('#medicationStartup').isVisible(),false);
+  console.log('BROWSER_UNKNOWN_ENTRY_NO_WRONG_FORM_PASS');
+  await context.close();
+ }
  // LIFF gateway must authenticate at the configured endpoint, then hand off the
  // token inside same-origin sessionStorage without putting credentials in the URL.
  {
@@ -717,6 +730,11 @@ try {
   await assertStartupStage(1);
   releaseSdk();
   await assertStartupStage(2);
+  // Reproduce LIFF's actual secondary full-document redirect, where the
+  // explicit view may be absent but the old medication version remains.
+  await page.goto(base+'?v=2.4.45&member='+member,{waitUntil:'domcontentloaded'});
+  await assertStartupStage(2);
+  console.log('BROWSER_MEDICATION_SECONDARY_REDIRECT_PASS');
   await page.waitForFunction(()=>typeof window.__finishLiffInit==='function');
   // LIFF may normalize the URL after init: original route and member must survive.
   await page.evaluate(()=>{history.replaceState(null,'',location.pathname);window.__finishLiffInit()});
