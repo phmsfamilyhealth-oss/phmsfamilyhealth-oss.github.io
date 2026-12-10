@@ -15,6 +15,10 @@ if(env('SUPABASE_URL')&&env('SUPABASE_DB_URL')&&serviceKey()){
   const sql=postgres(env('SUPABASE_DB_URL'),{max:2,prepare:false,connect_timeout:5,idle_timeout:10});
   const authority=makePhmsAuthorityAdapter(async(q:string,args:any[])=>({rows:await sql.unsafe(q,args)}));
   const verifyLineIdentity=makePhmsLineIdentityAdapter({supabase:client,channelId:'2011619364',fetchImpl:fetch,onReject:(reason:string)=>console.warn('phms_med_auth_rejected',reason)});
+  const getPersonPhoto=async(actorUserId:string,familyPersonId:string)=>{
+   const rows=await sql.unsafe("select ph.bucket_id,ph.object_name,ph.mime_type,ph.byte_size\n    from public.family_persons fp\n    join public.person_photos ph on ph.family_person_id=fp.id and ph.family_id=fp.family_id and ph.person_id=fp.person_id\n    left join public.person_photo_preferences pref on pref.viewer_user_id=$1::uuid and pref.family_person_id=fp.id\n    where fp.id=$2::uuid and fp.status='active'\n      and private.user_can_access_family_person($1::uuid,fp.id,'persons','view')\n      and ph.status='active' and ph.bucket_id='phms-person-photos'\n      and (ph.visibility='shared' or ph.uploaded_by=$1::uuid)\n      and (pref.photo_id=ph.id or (ph.visibility='shared' and ph.is_person_shared_default=true))\n    order by (pref.photo_id=ph.id) desc nulls last, ph.is_person_shared_default desc, ph.created_at desc, ph.id\n    limit 1",[actorUserId,familyPersonId]);
+   return rows[0]||null;
+  };
   const signPersonPhoto=async(bucketId:string,objectName:string,mimeType:string,inlineLimit:number)=>{
    if(bucketId!=='phms-person-photos'||typeof objectName!=='string'||!objectName.trim())return null;
    // Deliver small authorized raster photos in the no-store JSON response.
@@ -47,7 +51,7 @@ if(env('SUPABASE_URL')&&env('SUPABASE_DB_URL')&&serviceKey()){
    }catch(error){console.warn('phms_person_photo_sign_error',String(error).slice(0,120));return null;}
   };
   const getActivePerson=async(actorUserId:string)=>{const rows=await sql.unsafe("select distinct c.active_family_person_id::text as id from private.line_identity_contexts c join public.line_identities l on l.id=c.line_identity_id where c.user_id=$1::uuid and l.user_id=$1::uuid and l.is_active=true and c.active_scope='family' and c.active_family_person_id is not null limit 2",[actorUserId]);return rows.length===1?String(rows[0].id):null};
-  options=makeAuthorizedPersonPicker({supabase:client,verifyLineIdentity,isReleaseEnabled:authority.isReleaseEnabled,centralCanAccess:authority.centralCanAccess,getActivePerson,signPersonPhoto});
+  options=makeAuthorizedPersonPicker({supabase:client,verifyLineIdentity,isReleaseEnabled:authority.isReleaseEnabled,centralCanAccess:authority.centralCanAccess,getActivePerson,signPersonPhoto,getPersonPhoto});
  }catch{options=null}
 }
 Deno.serve(async(request:Request)=>{
