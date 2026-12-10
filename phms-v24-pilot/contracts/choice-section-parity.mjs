@@ -4,11 +4,12 @@ import { resolve } from 'node:path';
 import { chromium } from 'playwright';
 
 const base=resolve(process.cwd(),'phms-v24-pilot');
-const [layoutCss,choiceCss,medicationHtml,appointmentHtml]=await Promise.all([
+const [layoutCss,choiceCss,medicationHtml,appointmentHtml,browserSmoke]=await Promise.all([
  readFile(resolve(base,'shared/form-layout.css'),'utf8'),
  readFile(resolve(base,'shared/choice-section.css'),'utf8'),
  readFile(resolve(base,'medication/index.html'),'utf8'),
- readFile(resolve(base,'prototype/index.html'),'utf8')
+ readFile(resolve(base,'prototype/index.html'),'utf8'),
+ readFile(resolve(base,'contracts/browser-ux-smoke.mjs'),'utf8')
 ]);
 assert.match(medicationHtml,/class="version">v2\.4\.76<\/span>/);
 assert.match(appointmentHtml,/id="phmsUiVersion" class="phms-ui-version">v2\.4\.90\.117<\/span>/);
@@ -25,6 +26,7 @@ assertChoiceStylesheetIsLast(appointmentHtml,'Appointment');
 assert.ok(!appointmentHtml.includes("important(button,{"),'Appointment choices must not have inline !important geometry');
 assert.ok(!appointmentHtml.includes("minHeight:'180px'"),'Legacy 180px card lock must be removed');
 assert.ok(appointmentHtml.includes("personHint.classList.toggle('hidden',allowed)"),'Appointment hint must hide after a person is selected');
+assert.ok(!browserSmoke.includes('2.4.75'),'Browser smoke must target the current medication release');
 
 const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
 try{
