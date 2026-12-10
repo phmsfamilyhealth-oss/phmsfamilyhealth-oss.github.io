@@ -7323,7 +7323,7 @@ function resetCurrentAppointmentDraft({focusPurpose=false}={}){
  $('hasAppointmentPhotos').value='';
  resetContactDraft();
  $('appointmentOrigin').value='new';$('appointmentRescheduleCount').value='1';updateAppointmentStateUI();
- activeSystemDraftId='';activeSystemDraftPhotoSlots=new Set();pendingDraftReplacementDeleteId='';draftPhotosLoadIncomplete=false;
+ activeSystemDraftId='';activeSystemDraftPhotoSlots=new Set();pendingDraftReplacementDeleteId='';draftPhotosLoadIncomplete=false;activeSystemDraftSnapshot='';
  // Preserve the user's chosen Simple/Detailed mode when switching people or clearing a draft.
  // The initial HTML select still defaults to Simple for a fresh form.
  $('scenario').value='booked';$('known').value='yes';scenarioChoiceMade=false;syncScenarioCards();
@@ -7333,9 +7333,9 @@ function resetCurrentAppointmentDraft({focusPurpose=false}={}){
  refreshProviderPicker();syncProviderNames();refresh();updateProgressiveLayout();updateLinkedCareVisitActions();
  if(focusPurpose)$('purpose').focus({preventScroll:true});
 }
-resetButton.addEventListener('click',()=>{if(resetConfirmation.showModal)resetConfirmation.showModal();else if(window.confirm('ล้างข้อมูลที่กรอก โดยคงบุคคลที่เลือกไว้?'))resetCurrentAppointmentDraft();});
+resetButton.addEventListener('click',()=>{if(resetConfirmation.showModal)resetConfirmation.showModal();else if(window.confirm('ล้างข้อมูลที่กรอก โดยคงบุคคลที่เลือกไว้?')){appointmentDraftSessionCache.delete(memberId);resetCurrentAppointmentDraft();}});
 $('cancelAppointmentReset').addEventListener('click',()=>resetConfirmation.close());
-$('confirmAppointmentReset').addEventListener('click',()=>{resetConfirmation.close();resetCurrentAppointmentDraft();});
+$('confirmAppointmentReset').addEventListener('click',()=>{resetConfirmation.close();appointmentDraftSessionCache.delete(memberId);resetCurrentAppointmentDraft();});
 resetConfirmation.addEventListener('click',event=>{if(event.target===resetConfirmation)resetConfirmation.close();});
 let reviewAttempted=false;
 const missingFields=document.createElement('p');missingFields.id='requiredFieldStatus';missingFields.className='help';missingFields.setAttribute('role','status');
@@ -7460,7 +7460,7 @@ let draftKnown=false,draftOpening=false,activeSystemDraftId='';
 let appointmentDraftRows=[],appointmentDraftEpoch=0;
 
 let draftKnown=false,draftOpening=false,activeSystemDraftId='';
-let activeSystemDraftPhotoSlots=new Set(),pendingDraftReplacementDeleteId='',draftPhotosLoadIncomplete=false;
+let activeSystemDraftPhotoSlots=new Set(),pendingDraftReplacementDeleteId='',draftPhotosLoadIncomplete=false,activeSystemDraftSnapshot='';
 let appointmentDraftRows=[],appointmentDraftEpoch=0;
 const draftPromptShownForPerson=new Set();
 
@@ -7567,6 +7567,14 @@ async function uploadDraftPhotoItem(item,draftId){
  else item.photo.persistedSlot=item.slot;
  activeSystemDraftPhotoSlots.add(item.slot);
 }
+function currentAppointmentDraftSnapshot(){
+ const photos=buildDraftPhotoItems().map(item=>({slot:item.slot,name:item.name,size:item.file?.size||item.blob?.size||0,lastModified:item.file?.lastModified||0,id:item.photo?.id||''}));
+ return JSON.stringify({payload:collectAppointmentDraftPayload(),photos});
+}
+function hasUnsavedAppointmentDraftChanges(){
+ if(!hasCurrentAppointmentDraftData())return false;
+ return !activeSystemDraftId||!activeSystemDraftSnapshot||activeSystemDraftSnapshot!==currentAppointmentDraftSnapshot();
+}
 function hasCurrentAppointmentDraftData(){
  return !!(
   $('purpose').value.trim()||$('date').value||$('hospital').value.trim()||
@@ -7607,6 +7615,7 @@ async function saveAppointmentDraft(){
   }
   activeSystemDraftPhotoSlots=new Set(items.map(item=>item.slot));
   draftPhotosLoadIncomplete=false;
+  activeSystemDraftSnapshot=currentAppointmentDraftSnapshot();
   if(pendingDraftReplacementDeleteId&&pendingDraftReplacementDeleteId!==targetId){
    try{
     await systemDraftRequest('draft_delete',{draftId:pendingDraftReplacementDeleteId});
@@ -7717,6 +7726,7 @@ function captureAppointmentDraftSession(){
   stepCoverIds:visitStops.map(stop=>stop.coverId||null),
   activeSystemDraftId,
   activeSystemDraftPhotoSlots:[...activeSystemDraftPhotoSlots],
+  activeSystemDraftSnapshot,
   pendingDraftReplacementDeleteId,
   draftPhotosLoadIncomplete
  };
@@ -7770,6 +7780,7 @@ function restoreAppointmentDraftSession(session){
  if($('linkedCareVisit'))$('linkedCareVisit').value=linkedVisitState.appointmentId;
  activeSystemDraftId=session?.activeSystemDraftId||'';
  activeSystemDraftPhotoSlots=new Set(session?.activeSystemDraftPhotoSlots||[]);
+ activeSystemDraftSnapshot=session?.activeSystemDraftSnapshot||currentAppointmentDraftSnapshot();
  pendingDraftReplacementDeleteId=session?.pendingDraftReplacementDeleteId||'';
  draftPhotosLoadIncomplete=session?.draftPhotosLoadIncomplete===true;
  renderChecklist();renderProcedurePreview();renderContactPhoneItems();
@@ -7784,7 +7795,7 @@ async function openSystemDraftForAuthorizedPerson(id){
  const person=memberId;
  draftOpening=true;systemDraftOpen.disabled=true;
  try{
-  if(hasCurrentAppointmentDraftData()&&!await draftDialogAnswer(draftOverwriteDialog,overwriteAccept,overwriteCancel))return;
+  if(hasUnsavedAppointmentDraftChanges()&&!await draftDialogAnswer(draftOverwriteDialog,overwriteAccept,overwriteCancel))return;
   const response=await systemDraftRequest('draft_get',{draftId:id});
   if(person!==memberId||person!==$('personSelect').value)return;
   if(!response.draft)throw new Error('draft_not_found');
@@ -7792,6 +7803,7 @@ async function openSystemDraftForAuthorizedPerson(id){
   if(person!==memberId||person!==$('personSelect').value)return;
   activeSystemDraftId=response.draftId||id;
   activeSystemDraftPhotoSlots=new Set((response.draft.photos||[]).map(item=>item.slot).filter(Boolean));
+  activeSystemDraftSnapshot=currentAppointmentDraftSnapshot();
   pendingDraftReplacementDeleteId='';
   draftFeedback(draftStatus,photoErrors.length
    ?'เปิดร่างแล้ว แต่รูปบางรูปโหลดไม่สำเร็จ กรุณาตรวจสอบก่อนแก้ไข'
@@ -7832,12 +7844,12 @@ function setDraftKnown(known){draftKnown=!!known;draftManagement.hidden=true;}
 async function deleteAppointmentDraft(id){
  if(!id||!memberId||memberId!==$('personSelect').value)return;
  if(!await draftDialogAnswer(draftDeleteDialog,deleteAccept,deleteCancel))return;
- try{await systemDraftRequest('draft_delete',{draftId:id});appointmentDraftRows=appointmentDraftRows.filter(x=>x.id!==id);if(activeSystemDraftId===id){activeSystemDraftId='';activeSystemDraftPhotoSlots=new Set();}renderDraftChoices(appointmentDraftRows);systemDraftOpen.textContent='📂 คลังร่างนัดหมาย'+(appointmentDraftRows.length?' ('+appointmentDraftRows.length+')':'');if(!appointmentDraftRows.length)draftFeedback(draftOpenStatus,'ลบร่างแล้ว · ยังไม่มีร่างอื่น');}
+ try{await systemDraftRequest('draft_delete',{draftId:id});appointmentDraftRows=appointmentDraftRows.filter(x=>x.id!==id);if(activeSystemDraftId===id){activeSystemDraftId='';activeSystemDraftPhotoSlots=new Set();activeSystemDraftSnapshot='';appointmentDraftSessionCache.set(memberId,captureAppointmentDraftSession());}renderDraftChoices(appointmentDraftRows);systemDraftOpen.textContent='📂 คลังร่างนัดหมาย'+(appointmentDraftRows.length?' ('+appointmentDraftRows.length+')':'');if(!appointmentDraftRows.length)draftFeedback(draftOpenStatus,'ลบร่างแล้ว · ยังไม่มีร่างอื่น');}
  catch(error){draftFeedback(draftOpenStatus,'ลบร่างไม่สำเร็จ: '+String(error?.message||error));if(!draftLibraryDialog.open)draftLibraryDialog.showModal();}
 }
 async function loadAppointmentDrafts({prompt=false}={}){
  const epoch=++appointmentDraftEpoch,person=memberId;
- if(!person||person!==$('personSelect').value||!window.liff?.getIDToken?.()){draftOpenArea.hidden=true;return;}
+ if(appointmentPreview||!appointmentDraftClient||!person||person!==$('personSelect').value||!window.liff?.getIDToken?.()){draftOpenArea.hidden=true;return;}
  draftOpenArea.hidden=false;systemDraftOpen.disabled=true;
  try{
   const response=await systemDraftRequest('draft_list');
@@ -7845,7 +7857,7 @@ async function loadAppointmentDrafts({prompt=false}={}){
   appointmentDraftRows=(Array.isArray(response.drafts)?response.drafts:[]).slice().sort((a,b)=>new Date(b.updatedAt||b.savedAt||0)-new Date(a.updatedAt||a.savedAt||0));
   systemDraftOpen.textContent='📂 คลังร่างนัดหมาย'+(appointmentDraftRows.length?' ('+appointmentDraftRows.length+')':'');
   setDraftKnown(appointmentDraftRows.length>0);renderDraftChoices(appointmentDraftRows);
-  if(prompt&&appointmentDraftRows.length&&!draftPromptShownForPerson.has(person)){draftPromptShownForPerson.add(person);draftPromptText.textContent='พบร่างของ '+($('personSelect').selectedOptions[0]?.textContent||'บุคคลนี้')+' จำนวน '+appointmentDraftRows.length+' รายการ'+(hasCurrentAppointmentDraftData()?' และมีข้อมูลที่กำลังกรอกค้างอยู่ด้วย':'')+' ต้องการกรอกต่อหรือเริ่มใหม่?';if(typeof draftPromptDialog.showModal==='function')draftPromptDialog.showModal();}
+  if(prompt&&appointmentDraftRows.length&&!draftPromptShownForPerson.has(person)){draftPromptShownForPerson.add(person);draftPromptText.textContent='พบร่างของ '+($('personSelect').selectedOptions[0]?.textContent||'บุคคลนี้')+' จำนวน '+appointmentDraftRows.length+' รายการ'+(hasUnsavedAppointmentDraftChanges()?' และมีข้อมูลที่ยังไม่ได้บันทึกค้างอยู่ด้วย':'')+' ต้องการกรอกต่อหรือเริ่มใหม่?';if(typeof draftPromptDialog.showModal==='function')draftPromptDialog.showModal();}
  }catch(error){if(epoch===appointmentDraftEpoch)draftFeedback(draftOpenStatus,'ตรวจสอบคลังร่างไม่สำเร็จ · กดคลังร่างเพื่อลองใหม่');}
  finally{if(epoch===appointmentDraftEpoch)systemDraftOpen.disabled=false;}
 }
@@ -7861,7 +7873,7 @@ function startNewAppointmentDraft(){
  const hasData=!!($('purpose').value.trim()||$('date').value||$('hospital').value.trim()||$('additionalNote').value.trim()||photoFiles.length||visitStops.length);
  if(hasData&&!window.confirm('เริ่มนัดใหม่และล้างข้อมูลที่กำลังกรอกอยู่หรือไม่?'))return;
  appointmentDraftSessionCache.delete(memberId);
- resetCurrentAppointmentDraft();activeSystemDraftId='';activeSystemDraftPhotoSlots=new Set();pendingDraftReplacementDeleteId='';draftPhotosLoadIncomplete=false;draftLibraryDialog.close();
+ resetCurrentAppointmentDraft();activeSystemDraftId='';activeSystemDraftPhotoSlots=new Set();pendingDraftReplacementDeleteId='';draftPhotosLoadIncomplete=false;activeSystemDraftSnapshot='';draftLibraryDialog.close();
  syncScenarioCards();updateProgressiveLayout();updateRequiredFieldStatus();
 }
 draftLibraryNew.addEventListener('click',startNewAppointmentDraft);
@@ -7869,7 +7881,7 @@ draftPromptLatest.addEventListener('click',()=>{const item=appointmentDraftRows[
 draftPromptLibrary.addEventListener('click',()=>{draftPromptDialog.close();void systemDraftOpen.click();});
 draftPromptNew.addEventListener('click',()=>{draftPromptDialog.close();startNewAppointmentDraft();});
 $('personSelect').addEventListener('change',()=>{
- ++appointmentDraftEpoch;appointmentDraftRows=[];setDraftKnown(false);activeSystemDraftId='';activeSystemDraftPhotoSlots=new Set();pendingDraftReplacementDeleteId='';draftPhotosLoadIncomplete=false;
+ ++appointmentDraftEpoch;appointmentDraftRows=[];setDraftKnown(false);activeSystemDraftId='';activeSystemDraftPhotoSlots=new Set();pendingDraftReplacementDeleteId='';draftPhotosLoadIncomplete=false;activeSystemDraftSnapshot='';
  draftFeedback(draftOpenStatus,'');draftFeedback(draftStatus,'');draftChoiceList.replaceChildren();
  draftOpenArea.hidden=!memberId;
  if(memberId)requestAnimationFrame(()=>void loadAppointmentDrafts({prompt:true}));
