@@ -504,7 +504,8 @@ test('category canvases remain independent of the access gate',()=>{
  assert.equal(med,readFileSync(new URL('../medication/v2.4.60.html',import.meta.url),'utf8'));
  assert.equal(med,readFileSync(new URL('../medication/v2.4.61.html',import.meta.url),'utf8'));
  assert.equal(med,readFileSync(new URL('../medication/v2.4.62.html',import.meta.url),'utf8'));
- assert.ok(med.includes('>v2.4.62</span>'));assert.ok(page.includes('>v2.4.90.99</span>'));
+ assert.equal(med,readFileSync(new URL('../medication/v2.4.63.html',import.meta.url),'utf8'));
+ assert.ok(med.includes('>v2.4.63</span>'));assert.ok(page.includes('>v2.4.90.100</span>'));
  assert.ok(med.includes('data-phms-entry="medication" data-phms-access="pending"'));
  assert.ok(layout.includes('--phms-page-bg:#f8f5f6;--phms-header-bg:#fff4f6'));
  assert.ok(layout.includes('--phms-page-bg:#f7f6f2;--phms-header-bg:#fff8ec'));
@@ -530,3 +531,5 @@ test('appointment first paint contains final header and both mode controls witho
 });
 
 test('person cards retain selected state without visual checkmark',()=>{const picker=readFileSync(new URL('../shared/person-picker.mjs',import.meta.url),'utf8');assert.ok(!picker.includes('phms-person-check'));assert.ok(picker.includes('o.value===select.value'));});
+
+test('large typography is the release default in both forms',()=>{const med=readFileSync(new URL('../medication/index.html',import.meta.url),'utf8');for(const form of [page,med]){assert.ok(form.includes("size='large'"));assert.ok(form.includes("phms.ui.typography.v4."));assert.ok(form.includes("phms.ui.startup-type.v4."));}});
