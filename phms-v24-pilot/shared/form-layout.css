@@ -200,6 +200,7 @@ html:is([data-phms-access="pending"],[data-phms-access="blocked"]) body main :is
  --phms-header-font-hit-height:44px;
  --phms-header-mode-height:48px;
  --phms-header-mode-gap:10px;
+ --phms-header-mode-font:15px;
 }
 html[data-phms-entry="medication"]{
  --phms-header-accent:#963f50;
@@ -431,7 +432,7 @@ html body main #editor .phms-header-person-mode-row .phms-mode-segmented>button.
  border-radius:0!important;
  box-shadow:none!important;
  font-family:inherit!important;
- font-size:15px!important;
+ font-size:var(--phms-header-mode-font,15px)!important;
  font-weight:700!important;
  line-height:normal!important;
  white-space:nowrap!important;
@@ -447,3 +448,5 @@ html body main #editor .phms-header-person-mode-row .phms-mode-segmented>button[
  background:var(--phms-header-soft)!important;
  color:var(--phms-header-ink)!important;
 }
+
+@media(max-width:360px){:root{--phms-header-mode-font:14px}}
