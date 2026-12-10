@@ -1,6 +1,20 @@
 <!doctype html>
 <html lang="th" data-phms-access="pending"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PHMS — เพิ่มนัดหมาย</title><link rel="preconnect" href="https://static.line-scdn.net" crossorigin><link rel="preconnect" href="https://buxvdlfrikpwdscdlcfd.supabase.co" crossorigin><link rel="preload" href="https://static.line-scdn.net/liff/edge/2/sdk.js" as="script"><meta name="phms-photo-ui" content="paired-v2-20261110"><meta name="phms-liff-id" content="2011619364-D0xazyre"><meta name="phms-confirm-api" content="https://buxvdlfrikpwdscdlcfd.supabase.co/functions/v1/phms-v24-appointment-confirm"><meta name="phms-read-api" content="https://buxvdlfrikpwdscdlcfd.supabase.co/functions/v1/phms-v24-appointment-read"><meta name="phms-family-contact-api" content="https://buxvdlfrikpwdscdlcfd.supabase.co/functions/v1/phms-v24-family-reschedule-contact"><meta name="phms-journey-api" content="https://buxvdlfrikpwdscdlcfd.supabase.co/functions/v1/phms-v24-journey-guide">
+<title>PHMS — เพิ่มนัดหมาย</title><script id="phmsEntryBootstrap">
+/* Resolve the LIFF destination BEFORE any form can paint. This is presentation only. */
+(function(){
+ const params=new URLSearchParams(location.search);
+ const state=params.get('liff.state')||'';
+ const query=state.includes('?')?state.slice(state.indexOf('?')+1):state.replace(/^\/?\?/,'');
+ const nested=new URLSearchParams(query);
+ const view=params.get('view')||nested.get('view')||'';
+ const member=params.get('member')||nested.get('member')||'';
+ const category=view==='medication'?'medication':'appointment';
+ window.phmsInitialLiffEntry=Object.freeze({view,member});
+ document.documentElement.dataset.phmsEntry=category;
+ if(category==='medication')document.title='PHMS — เพิ่มข้อมูลยา';
+})();
+</script><link rel="preconnect" href="https://static.line-scdn.net" crossorigin><link rel="preconnect" href="https://buxvdlfrikpwdscdlcfd.supabase.co" crossorigin><link rel="preload" href="https://static.line-scdn.net/liff/edge/2/sdk.js" as="script"><meta name="phms-photo-ui" content="paired-v2-20261110"><meta name="phms-liff-id" content="2011619364-D0xazyre"><meta name="phms-confirm-api" content="https://buxvdlfrikpwdscdlcfd.supabase.co/functions/v1/phms-v24-appointment-confirm"><meta name="phms-read-api" content="https://buxvdlfrikpwdscdlcfd.supabase.co/functions/v1/phms-v24-appointment-read"><meta name="phms-family-contact-api" content="https://buxvdlfrikpwdscdlcfd.supabase.co/functions/v1/phms-v24-family-reschedule-contact"><meta name="phms-journey-api" content="https://buxvdlfrikpwdscdlcfd.supabase.co/functions/v1/phms-v24-journey-guide">
 <style>
 :root{font-family:system-ui,"Noto Sans Thai",sans-serif;color:#17324d;background:#f3f7fc}*{box-sizing:border-box}main{max-width:620px;margin:auto;padding:20px 14px 40px}h1{font-size:1.55rem}h2{font-size:1.2rem}p{line-height:1.55}.box{background:#fff;border:1px solid #dae4ee;border-radius:16px;padding:20px;margin:14px 0;box-shadow:0 1px 3px #12263a0c}label{display:block;font-weight:650;margin:14px 0 6px}input,select,textarea,button{font:inherit}input,select,textarea{width:100%;min-height:46px;padding:10px;border:1px solid #9eaebf;border-radius:9px}button{min-height:48px;border-radius:10px;padding:10px 18px;border:0;background:#1666a7;color:white;font-weight:700}button:disabled{background:#9ba9b4}button.secondary{background:#e6eef6;color:#17324d}.actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}.help{color:#526579;font-size:.92rem}.error{color:#a51e2c}.hidden{display:none}.checklist-row{display:flex;align-items:center;gap:8px;margin:8px 0}.checklist-row input[type=checkbox]{width:24px;min-height:24px;flex:none}.checklist-row input:not([type=checkbox]){min-width:0;flex:1}.checklist-row button{flex:none}.checklist-row button.checklist-delete{width:52px;min-width:52px;min-height:48px;padding:8px;background:#913b4b;color:#fff;font-size:1.25rem;display:inline-flex;align-items:center;justify-content:center}.checklist-row button.checklist-delete:hover,.checklist-row button.checklist-delete:focus-visible{background:#7d2f40}.checklist-row button.checklist-delete:focus-visible{outline:3px solid #17324d;outline-offset:2px}.actions #prepEntry{flex:1;min-width:160px}.combo-results{border:1px solid #9eaebf;border-radius:10px;max-height:240px;overflow-y:auto;background:#fff}.combo-results button{display:block;width:100%;border-radius:0;text-align:left;background:white;color:#17324d;border-bottom:1px solid #dae4ee;min-height:48px}.combo-results button:focus{outline:3px solid #1666a7}.combo-results .unavailable{color:#526579;padding:12px}.appointment-cards{display:grid;gap:10px;margin:12px 0}.appointment-card{background:#fff;border:1px solid #b8c7d5;color:#17324d;text-align:left;width:100%;padding:14px;border-radius:12px;font-weight:400}.appointment-card strong{display:block;font-weight:700}.appointment-card span{display:block;color:#526579;font-size:.9rem;margin-top:5px}.appointment-card[aria-pressed="true"]{border:2px solid #1666a7;background:#eaf4ff}.required-star{color:#b42318;font-weight:800;margin-left:4px}.thai-preview{margin:6px 2px 0;font-size:.9rem;line-height:1.5;color:#345678}.notice{background:#fff2d8;border:1px solid #d9ad54;padding:12px;border-radius:10px}dl{display:grid;grid-template-columns:120px 1fr;gap:10px}dd{margin:0;overflow-wrap:anywhere}
 
@@ -3631,8 +3645,34 @@ html body #editor .phms-appointment-header .phms-header-person-mode-row{
 html body #editor .phms-appointment-header .phms-header-person-mode-row .appointment-mode-bar.phms-header-mode-switch{
  display:block!important;width:100%!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important
 }
-</style><link rel="stylesheet" href="../shared/form-required-legend.css?v=1"><link rel="stylesheet" href="../shared/person-picker.css?v=4"><script src="../shared/person-picker.mjs?v=4"></script><link rel="stylesheet" href="../shared/connection-status.css?v=3"><script src="../shared/connection-status.mjs?v=2"></script><link rel="stylesheet" href="../shared/form-layout.css?v=1"></head><body><main>
-<header class="phms-appointment-header" aria-label="เพิ่มนัดหมายใหม่"><div class="phms-appointment-header-top"><div class="phms-header-identity"><h1>📅 เพิ่มนัดหมาย</h1><p id="appointmentHeaderPerson">ยังไม่ได้เลือกบุคคล</p></div><div class="phms-font-tools"><span id="phmsUiVersion" class="phms-ui-version">v2.4.90.92</span><button id="phmsFontToggle" type="button" aria-label="ปรับขนาดตัวอักษร" aria-pressed="true"><span class="font-symbol" aria-hidden="true">กก</span><span data-font-label>ตัวใหญ่</span></button></div></div></header><p class="notice phms-connection-status" id="connectionStatus" role="status" aria-live="polite" data-state="loading" data-theme="appointment">⏳ กำลังเปิด LINE… (ขั้นที่ 1/3)</p>
+</style><link rel="stylesheet" href="../shared/form-required-legend.css?v=1"><link rel="stylesheet" href="../shared/person-picker.css?v=4"><script src="../shared/person-picker.mjs?v=4"></script><link rel="stylesheet" href="../shared/connection-status.css?v=3"><script src="../shared/connection-status.mjs?v=2"></script><link rel="stylesheet" href="../shared/form-layout.css?v=1"><style id="phmsEntryCategoryStyle">
+/* Medication entry is only a loading header, not a second form or an authorization bypass. */
+#medicationStartup{display:none!important}
+html[data-phms-entry="medication"]{background:#fbf5f6!important;color:#302629!important}
+html[data-phms-entry="medication"] body{background:#fbf5f6!important}
+html[data-phms-entry="medication"] body main > :not(#connectionStatus):not(#medicationStartup){display:none!important}
+html[data-phms-entry="medication"] body main > #medicationStartup{
+ display:block!important;box-sizing:border-box;width:100%;margin:var(--phms-form-margin,14px) 0!important;
+ padding:0!important;border:1px solid #e7cbd2;border-top:6px solid #b55c6c;border-radius:var(--phms-radius-form,17px);
+ overflow:hidden;background:#fff4f6!important;color:#302629!important;box-shadow:0 2px 8px #963f5008;
+}
+#medicationStartup .startup-header{padding:15px 18px 17px}
+#medicationStartup .startup-top{display:grid;grid-template-columns:minmax(0,1fr) 82px;gap:8px;align-items:center}
+#medicationStartup h1{margin:0!important;font-family:inherit;font-size:var(--phms-type-title,26px)!important;font-weight:750;line-height:1.35;color:#302629!important}
+#medicationStartup .startup-person{margin:5px 0 0!important;font-size:20px;font-weight:750;line-height:1.55;color:#302629!important}
+#medicationStartup .startup-tools{display:grid;gap:4px;align-items:center;text-align:center}
+#medicationStartup .startup-version,#medicationStartup .startup-font{display:flex;align-items:center;justify-content:center;min-height:24px;border-radius:999px;padding:4px 6px;font-size:12px;line-height:1.2;font-weight:650;white-space:nowrap}
+#medicationStartup .startup-version{background:#f2e2e6;color:#78525c}
+#medicationStartup .startup-font{background:#963f50;color:white;min-height:28px}
+#medicationStartup .startup-mode{display:grid;grid-template-columns:1fr 1fr;overflow:hidden;margin-top:12px;border-radius:var(--phms-radius-mode,16px);background:#f5e2e6}
+#medicationStartup .startup-mode span{display:flex;align-items:center;justify-content:center;min-height:48px;padding:8px 4px;text-align:center;font-size:var(--phms-type-control,19px);font-weight:700;line-height:1.4;color:#742b3b}
+#medicationStartup .startup-mode span:first-child{background:#963f50;color:#fff}
+html[data-phms-entry="medication"] #connectionStatus[data-state="loading"]{--phms-connection-bg:#fff4f6;--phms-connection-border:#d9a5b1;--phms-connection-ink:#823548}
+</style></head><body><main>
+<section id="medicationStartup" aria-label="เพิ่มข้อมูลยา">
+ <header class="startup-header"><div class="startup-top"><div><h1>💊 เพิ่มข้อมูลยา</h1><p class="startup-person">ยังไม่ได้เลือกบุคคล</p></div><div class="startup-tools" aria-hidden="true"><span class="startup-version">v2.4.55</span><span class="startup-font">กก ตัวใหญ่</span></div></div><div class="startup-mode" aria-hidden="true"><span>✨ แบบง่าย</span><span>🛠️ แบบละเอียด</span></div></header>
+</section>
+<header class="phms-appointment-header" aria-label="เพิ่มนัดหมายใหม่"><div class="phms-appointment-header-top"><div class="phms-header-identity"><h1>📅 เพิ่มนัดหมาย</h1><p id="appointmentHeaderPerson">ยังไม่ได้เลือกบุคคล</p></div><div class="phms-font-tools"><span id="phmsUiVersion" class="phms-ui-version">v2.4.90.92</span><button id="phmsFontToggle" type="button" aria-label="ปรับขนาดตัวอักษร" aria-pressed="true"><span class="font-symbol" aria-hidden="true">กก</span><span data-font-label>ตัวใหญ่</span></button></div></div></header><p class="notice phms-connection-status" id="connectionStatus" role="status" aria-live="polite" data-state="loading" data-theme="appointment">⏳ กำลังเปิด LINE… (ขั้นที่ 1/3)</p><script>document.getElementById('connectionStatus').dataset.theme=document.documentElement.dataset.phmsEntry;</script>
 <section id="personPicker" class="box hidden"><h2></h2><label for="personSelect">👤 เพิ่มนัดให้ใคร <span class="required-star" aria-label="จำเป็นต้องเลือก">*</span></label><select id="personSelect"><option value="">เลือกบุคคล</option></select><p class="error" id="personStatus" role="status"></p></section>
 <section id="editor" class="box simple-ui"><h2>รายละเอียดการนัด</h2><p id="requiredLegend" class="phms-required-legend"><span class="phms-required-mark" aria-hidden="true">*</span> <span>จำเป็นต้องกรอก</span></p><p id="selectedPersonLabel" role="status">ยังไม่ได้เลือกบุคคล</p>
 <label for="detail">วิธีกรอกข้อมูล</label><select id="detail"><option value="simple">แบบง่าย</option><option value="full">แบบละเอียด</option></select>
@@ -3856,7 +3896,7 @@ import {historicalVisitDate,isEligibleSavedVisit,canHandoffSavedVisit,existingPH
 let confirmClient=null;let reviewedDraft=null;let memberId='';let authorizedPersonFromLine=false;
 // Explicit temporary UI-only preview. Never treat this flag as authentication.
 const APPOINTMENT_PREVIEW_ENABLED=true;
-const appointmentPreview=APPOINTMENT_PREVIEW_ENABLED&&new URLSearchParams(location.search).get('preview')==='1'&&!new URLSearchParams(location.search).has('member')&&!new URLSearchParams(location.search).has('liff.state');
+const appointmentPreview=document.documentElement.dataset.phmsEntry!=='medication'&&APPOINTMENT_PREVIEW_ENABLED&&new URLSearchParams(location.search).get('preview')==='1'&&!new URLSearchParams(location.search).has('member')&&!new URLSearchParams(location.search).has('liff.state');
 function resolveLiffEntryParam(name){
  const params=new URLSearchParams(location.search);
  let value=params.get(name)||'';
@@ -3865,14 +3905,14 @@ function resolveLiffEntryParam(name){
   const query=state.includes('?')?state.slice(state.indexOf('?')+1):state.replace(/^\/?\?/,'');
   value=new URLSearchParams(query).get(name)||'';
  }
- return value;
+ return value||window.phmsInitialLiffEntry?.[name]||'';
 }
 function resolveAppointmentMemberDeepLink(){
  const candidate=resolveLiffEntryParam('member');
  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(candidate)?candidate:'';
 }
 function handoffMedicationAfterLiff(){
- if(resolveLiffEntryParam('view')!=='medication')return false;
+ if(document.documentElement.dataset.phmsEntry!=='medication'&&resolveLiffEntryParam('view')!=='medication')return false;
  const token=window.liff?.getIDToken?.();if(!token)return false;
  try{sessionStorage.setItem('phms.medication.lineBridge.v1',JSON.stringify({token,createdAt:Date.now()}))}catch{return false}
  // Open the explicitly released medication form, not the legacy alias.
@@ -3909,7 +3949,7 @@ async function checkSaveCapability(){
  }catch{document.getElementById('saveStatus').textContent='ตรวจสอบสิทธิ์บันทึกนัดไม่สำเร็จ กรุณาลองเปิดผ่าน LINE อีกครั้ง';return false;}
 }
 async function loadSelectedCatalog(liff,endpoint){if(!memberId)return;window.phmsConnection.gate('pending');const chosen=memberId;showLineLoading('catalog','กำลังโหลดข้อมูลโรงพยาบาล…');document.getElementById('personStatus').textContent='';const catalogResult=await makeLiffProviderCatalogClient({liff,endpoint})(chosen);if(chosen!==memberId)return;stopLineLoading();void loadRelatedAppointments();if(catalogResult.ok&&catalogResult.catalog.organizations.length){authorizedCatalog=catalogResult.catalog;refreshProviderPicker();syncProviderNames();window.phmsConnection.gate('ready');appointmentConnection.ready('เชื่อมต่อ LINE สำเร็จ — กรุณาเลือกโรงพยาบาล');document.getElementById('review').disabled=false;document.getElementById('save').disabled=true;document.getElementById('save').textContent='บันทึกนัด (ยังไม่เปิด)';void checkSaveCapability();}else{window.phmsConnection.gate('blocked');appointmentConnection.fail('ยังโหลดทะเบียนโรงพยาบาลไม่ได้ กรุณาลองเปิดใหม่');window.phmsConnection.retry(document.getElementById('connectionStatus'));document.getElementById('personStatus').textContent='ยังโหลดทะเบียนโรงพยาบาลไม่ได้ ('+(catalogResult.error||'no_organizations')+')';}}
-async function initializeLiff(){const id=document.querySelector('meta[name="phms-liff-id"]')?.content;const endpoint=document.querySelector('meta[name="phms-confirm-api"]')?.content;const readEndpoint=document.querySelector('meta[name="phms-read-api"]')?.content;if(!id||!endpoint||!readEndpoint){document.getElementById('connectionStatus').textContent='ยังไม่ได้ตั้งค่าการเชื่อมต่อ LINE';document.getElementById('error').textContent='โปรดติดต่อผู้ดูแลระบบ';return;}try{await window.phmsConnection.openLine(id,appointmentConnection);memberId=resolveAppointmentMemberDeepLink();if(!window.liff.isLoggedIn()){showLineLoading('login');window.liff.login();return;}if(!window.liff.getIDToken()){document.getElementById('connectionStatus').textContent='ยืนยันตัวตนไม่สำเร็จ';document.getElementById('error').textContent='ยังยืนยันตัวตนกับ LINE ไม่สำเร็จ กรุณาเปิดฟอร์มผ่าน LINE แล้วลองใหม่';stopLineLoading();return;}if(handoffMedicationAfterLiff()){stopLineLoading();return;}showLineLoading('people','กำลังตรวจสิทธิ์และรายชื่อบุคคล… (ขั้นที่ 3/3)');confirmClient=makeLiffConfirmClient({liff:window.liff,endpoint});const people=await loadAuthorizedPeople(window.liff,readEndpoint);stopLineLoading();if(people.ok&&!people.people.length){people.ok=false;people.error='no_people';}if(people.ok){await window.phmsSetTypographyAccount?.(window.liff.getIDToken());try{sessionStorage.removeItem('phms-v24-line-reauth-once')}catch{}}
+async function initializeLiff(){const id=document.querySelector('meta[name="phms-liff-id"]')?.content;const endpoint=document.querySelector('meta[name="phms-confirm-api"]')?.content;const readEndpoint=document.querySelector('meta[name="phms-read-api"]')?.content;if(!id||!endpoint||!readEndpoint){document.getElementById('connectionStatus').textContent='ยังไม่ได้ตั้งค่าการเชื่อมต่อ LINE';document.getElementById('error').textContent='โปรดติดต่อผู้ดูแลระบบ';return;}try{await window.phmsConnection.openLine(id,appointmentConnection);memberId=resolveAppointmentMemberDeepLink();if(!window.liff.isLoggedIn()){showLineLoading('login');window.liff.login();return;}if(!window.liff.getIDToken()){document.getElementById('connectionStatus').textContent='ยืนยันตัวตนไม่สำเร็จ';document.getElementById('error').textContent='ยังยืนยันตัวตนกับ LINE ไม่สำเร็จ กรุณาเปิดฟอร์มผ่าน LINE แล้วลองใหม่';stopLineLoading();return;}if(document.documentElement.dataset.phmsEntry==='medication'||resolveLiffEntryParam('view')==='medication'){document.documentElement.dataset.phmsEntry='medication';document.title='PHMS — เพิ่มข้อมูลยา';document.getElementById('connectionStatus').dataset.theme='medication';if(!handoffMedicationAfterLiff())throw Error('medication_handoff_unavailable');stopLineLoading();return;}showLineLoading('people','กำลังตรวจสิทธิ์และรายชื่อบุคคล… (ขั้นที่ 3/3)');confirmClient=makeLiffConfirmClient({liff:window.liff,endpoint});const people=await loadAuthorizedPeople(window.liff,readEndpoint);stopLineLoading();if(people.ok&&!people.people.length){people.ok=false;people.error='no_people';}if(people.ok){await window.phmsSetTypographyAccount?.(window.liff.getIDToken());try{sessionStorage.removeItem('phms-v24-line-reauth-once')}catch{}}
 if(!people.ok&&people.error==='unauthenticated'){
  let canRetry=false;
  try{canRetry=sessionStorage.getItem('phms-v24-line-reauth-once')!=='1';if(canRetry)sessionStorage.setItem('phms-v24-line-reauth-once','1')}catch{}
