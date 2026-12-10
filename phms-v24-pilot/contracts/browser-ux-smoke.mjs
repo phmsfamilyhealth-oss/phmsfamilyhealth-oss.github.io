@@ -221,6 +221,19 @@ try {
      const actual=await layoutMetrics(page,false),other=await layoutMetrics(layoutPage,true);
      console.log('SHARED_FORM_METRICS',width,size,JSON.stringify({appointment:actual,medication:other}));
      assert.deepEqual(actual,other,'Shared form geometry must match at '+width+'px '+size);
+     // Measure the actual rendered form border, not an isolated card fixture.
+     const bottomMetrics=(p,med)=>p.evaluate(m=>{
+      const panel=document.querySelector(m?'#edit':'#editor');
+      const grid=panel.querySelector(m?'.kind-cards':'.scenario-grid');
+      const end=Math.max(...Array.from(grid.children).map(c=>c.getBoundingClientRect().bottom));
+      const gap=panel.getBoundingClientRect().bottom-end;
+      const tail=Array.from(panel.children).filter(e=>getComputedStyle(e).display!=='none'&&getComputedStyle(e).position!=='absolute'&&e.getBoundingClientRect().bottom>=end).map(e=>({id:e.id,tag:e.tagName,height:e.getBoundingClientRect().height,margin:getComputedStyle(e).margin,padding:getComputedStyle(e).padding}));
+      return {gap:Math.round(gap*100)/100,tail};
+     },med);
+     const apptBottom=await bottomMetrics(page,false),medBottom=await bottomMetrics(layoutPage,true);
+     console.log('REAL_CHOICE_BOTTOM_GAP',width,size,JSON.stringify({appointment:apptBottom,medication:medBottom}));
+     assert.ok(Math.abs(apptBottom.gap-medBottom.gap)<=1,'Bottom edge gap must match medication at '+width+'px '+size+'; appointment='+apptBottom.gap+' medication='+medBottom.gap);
+
      assert.equal(actual.headerGap,14);assert.equal(actual.legendGap,12);assert.equal(actual.headingGap,12);assert.equal(actual.gridGap,'8px');
     }
    }
