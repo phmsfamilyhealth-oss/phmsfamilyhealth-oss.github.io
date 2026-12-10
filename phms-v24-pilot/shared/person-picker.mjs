@@ -89,11 +89,11 @@
   function choose(o){if(o.value===select.value){
     if(opts.allowDeselect===false){state.changing=false;redraw();return;}
     if(opts.beforeChange&&opts.beforeChange('',select.value)===false)return;
-    select.value='';select.dispatchEvent(new Event('change',{bubbles:true}));
-    state.changing=false;state.expanded=false;state.last='';if(host.isConnected)redraw();return;
+    select.value='';state.changing=false;state.expanded=false;state.last='';
+    select.dispatchEvent(new Event('change',{bubbles:true}));return;
    }if(opts.beforeChange&&opts.beforeChange(o.value,select.value)===false)return;
    const previous=select.value;
-   const commit=()=>{if(!host.isConnected||select.value!==previous||o.disabled||!Array.from(select.options).includes(o))return;if(opts.beforeChange&&opts.beforeChange(o.value,previous)===false)return;select.value=o.value;select.dispatchEvent(new Event('change',{bubbles:true}));if(host.isConnected)redraw();};
+   const commit=()=>{if(!host.isConnected||select.value!==previous||o.disabled||!Array.from(select.options).includes(o))return;if(opts.beforeChange&&opts.beforeChange(o.value,previous)===false)return;select.value=o.value;select.dispatchEvent(new Event('change',{bubbles:true}));};
    commit();}
   function member(o){const el=button('', 'phms-person-member',()=>choose(o),o.value===select.value);const color=profileColor(o.value);if(color){el.style.setProperty('--phms-person-card-color',color);const rgb=color.slice(1).match(/../g).map(x=>parseInt(x,16));const mix=(target,t)=>rgb.map(v=>Math.round(v*(1-t)+target*t));const lum=a=>a.map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4}).reduce((s,v,i)=>s+v*[.2126,.7152,.0722][i],0);let shade=.18,solid=mix(0,shade);while(lum(solid)>.175&&shade<1){shade=Math.min(1,shade+.02);solid=mix(0,shade);}el.style.setProperty('--phms-person-card-soft','rgb('+mix(255,.92).join(',')+')');el.style.setProperty('--phms-person-card-solid','rgb('+solid.join(',')+')');el.style.setProperty('--phms-person-card-ink','#fff');}const label=document.createElement('span');label.className='phms-person-name';label.textContent=o.textContent.trim();el.append(avatar(o.value),label);el.dataset.personValue=o.value;return el;}
   function more(text,click){return button(text,'phms-person-more',click);}
