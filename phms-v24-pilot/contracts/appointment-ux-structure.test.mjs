@@ -495,12 +495,22 @@ test('private person photo metadata bypasses no permissions and uses only the au
 test('category canvases remain independent of the access gate',()=>{
  const layout=readFileSync(new URL('../shared/form-layout.css',import.meta.url),'utf8');
  const med=readFileSync(new URL('../medication/index.html',import.meta.url),'utf8');
- const versioned=readFileSync(new URL('../medication/v2.4.71.html',import.meta.url),'utf8');
+ const versioned=readFileSync(new URL('../medication/v2.4.55.html',import.meta.url),'utf8');
  assert.equal(med,versioned);
- assert.ok(med.includes('>v2.4.71</span>'));assert.ok(page.includes('id="phmsUiVersion" class="phms-ui-version">v2.4.90.109</span>'));
+ assert.equal(med,readFileSync(new URL('../medication/v2.4.56.html',import.meta.url),'utf8'));
+ assert.equal(med,readFileSync(new URL('../medication/v2.4.57.html',import.meta.url),'utf8'));
+ assert.equal(med,readFileSync(new URL('../medication/v2.4.58.html',import.meta.url),'utf8'));
+ assert.equal(med,readFileSync(new URL('../medication/v2.4.59.html',import.meta.url),'utf8'));
+ assert.equal(med,readFileSync(new URL('../medication/v2.4.60.html',import.meta.url),'utf8'));
+ assert.equal(med,readFileSync(new URL('../medication/v2.4.61.html',import.meta.url),'utf8'));
+ assert.equal(med,readFileSync(new URL('../medication/v2.4.62.html',import.meta.url),'utf8'));
+ assert.equal(med,readFileSync(new URL('../medication/v2.4.63.html',import.meta.url),'utf8'));
+ assert.equal(med,readFileSync(new URL('../medication/v2.4.64.html',import.meta.url),'utf8'));
+ assert.equal(med,readFileSync(new URL('../medication/v2.4.65.html',import.meta.url),'utf8'));
+ assert.equal(med,readFileSync(new URL('../medication/v2.4.66.html',import.meta.url),'utf8'));
+ assert.ok(med.includes('>v2.4.72</span>'));assert.ok(page.includes('>v2.4.90.114</span>'));
+ assert.equal(med,readFileSync(new URL('../medication/v2.4.72.html',import.meta.url),'utf8'));
  assert.ok(med.includes('data-phms-entry="medication" data-phms-access="pending"'));
- assert.ok(med.includes('medicationPersonStateCache'));
- assert.ok(page.includes('appointmentPersonStateCache'));
  assert.ok(layout.includes('--phms-page-bg:#f8f5f6;--phms-header-bg:#fff4f6'));
  assert.ok(layout.includes('--phms-page-bg:#f7f6f2;--phms-header-bg:#fff8ec'));
  assert.ok(!med.includes('color:#292529;background:#f7f6f3'));
@@ -553,8 +563,7 @@ test('medication and appointment header controls use one shared geometry contrac
 
 test('appointment person changes preserve scroll and do not focus the title field',()=>{
  assert.ok(page.includes('const retainedScrollY=window.scrollY'));
- assert.ok(page.includes('requestAnimationFrame(()=>requestAnimationFrame(()=>{'));
-  assert.ok(page.includes('window.scrollTo({top:retainedScrollY,behavior:\'auto\'})'));
+ assert.ok(page.includes('requestAnimationFrame(()=>window.scrollTo(0,retainedScrollY))'));
  assert.ok(page.includes('function resetCurrentAppointmentDraft({focusPurpose=false}={})'));
 });
 test('shared person picker supports tap-again deselection',()=>{
@@ -573,14 +582,31 @@ test('appointment draft library uses person-scoped modal and prompt',()=>{
  assert.ok(page.includes("draftLibraryDialog.id='draftLibraryDialog'"));
  assert.ok(page.includes("draftPromptDialog.id='draftPromptDialog'"));
  assert.ok(page.includes('async function loadAppointmentDrafts({prompt=false}={})'));
- assert.ok(page.includes('if(prompt&&appointmentDraftRows.length)'));
+ assert.ok(page.includes('if(prompt&&appointmentDraftRows.length&&!draftPromptShownForPerson.has(person))'));
 });
+test('appointment person sessions are isolated and restore unfinished work after catalog readiness',()=>{
+ assert.ok(page.includes('appointmentDraftSessionCache'));
+ assert.ok(page.includes('pendingAppointmentSessionRestore'));
+ assert.ok(page.includes('function captureAppointmentDraftSession()'));
+ assert.ok(page.includes('function restoreAppointmentDraftSession(session)'));
+ assert.ok(page.includes('activeSystemDraftSnapshot'));
+ assert.ok(page.includes('draftPromptShownForPerson.has(person)'));
+ assert.ok(page.includes('scenarioRequiredHint'));
+ assert.ok(page.includes("appointmentOrigin.value=appointmentOrigin.value===value?'':value"));
+});
+
 test('medication draft library uses modal and only prompts when person drafts exist',()=>{
  const med=readFileSync(new URL('../medication/index.html',import.meta.url),'utf8');
  assert.ok(med.includes('id="medDraftDialog"'));
  assert.ok(med.includes('id="medDraftPrompt"'));
  assert.ok(med.includes('loadRealDrafts({prompt=false}={})'));
  assert.ok(med.includes('if(prompt)offerMedicationDrafts()'));
+ assert.ok(med.includes('medicationDraftPromptShownForPerson.has(d.person)'));
+ assert.ok(med.includes('medicationPersonSessionCache'));
+ assert.ok(med.includes('function startNewMedicationDraft()'));
+ assert.ok(med.includes("summary.textContent='ดูรายละเอียด'"));
+ assert.ok(med.includes('data-required="true"'));
+ assert.ok(med.includes('function hasUnsavedMedicationDraftChanges()'));
  assert.ok(med.includes("const draftReady=ready&&!!String(d.name||'').trim()"));
 });
 test('shared person picker avoids duplicate redraw after person change event',()=>{
@@ -589,6 +615,6 @@ test('shared person picker avoids duplicate redraw after person change event',()
 });
 
 test('appointment medication handoff opens the current released medication version',()=>{
- assert.ok(page.includes("medication/v2.4.71.html"));
- assert.ok(page.includes("target.searchParams.set('v','2.4.71')"));
+ assert.ok(page.includes("medication/v2.4.72.html"));
+ assert.ok(page.includes("target.searchParams.set('v','2.4.72')"));
 });

@@ -5,6 +5,10 @@ on:
     paths:
       - 'phms-v24-pilot/**'
       - '.github/workflows/phms-v24-browser-ui.yml'
+  pull_request:
+    paths:
+      - 'phms-v24-pilot/**'
+      - '.github/workflows/phms-v24-browser-ui.yml'
   workflow_dispatch:
 permissions:
   contents: read
