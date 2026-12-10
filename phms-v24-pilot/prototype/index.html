@@ -20,7 +20,7 @@
   const version=get('v');
   const category=explicit==='medication'||explicit==='appointment'?explicit:
    /^2\.4\.90(?:\.|$)/.test(version)?'appointment':
-   /^2\.4\.(?:44|45|5[5-9]|6[0-9]|7[0-9]|8[01])$/.test(version)?'medication':
+   /^2\.4\.(?:44|45|5[5-9]|6[0-9]|7[0-9]|8[0-2])$/.test(version)?'medication':
    get('preview')==='1'?'appointment':'unknown';
   return {view:category==='unknown'?'':category,member:get('member'),version,callback:layers.some(q=>q.has('code')||q.has('liff.state')||q.has('liffRedirectUri')||q.has('state'))};
  }
@@ -3759,15 +3759,15 @@ html:not([data-phms-access="pending"]):not([data-phms-access="blocked"]) body ma
  margin:0!important;
  padding:0!important;
 }
-</style><link rel="stylesheet" href="../shared/choice-section.css?v=1"></head><body><main>
+</style><link rel="stylesheet" href="../shared/draft-trigger.css?v=1"><link rel="stylesheet" href="../shared/choice-section.css?v=1"></head><body><main>
 
 <p class="notice phms-connection-status" id="connectionStatus" role="status" aria-live="polite" data-state="loading" data-theme="appointment">⏳ กำลังเปิด LINE… (ขั้นที่ 1/3)</p><script>document.getElementById('connectionStatus').dataset.theme=document.documentElement.dataset.phmsEntry;</script>
 <section id="neutralStartup" aria-label="กำลังเปิดฟอร์ม"><h1>อิ่มอุ่น · PHMS</h1><p>กำลังตรวจสอบประเภทฟอร์ม</p></section>
 <section id="medicationStartup" aria-label="เพิ่มข้อมูลยา">
- <header class="startup-header"><div class="startup-top"><div class="phms-header-identity"><h1>💊 เพิ่มข้อมูลยา</h1><p class="startup-person" data-phms-person-state="pending">กำลังเตรียมข้อมูล…</p></div><div class="startup-tools" aria-hidden="true"><span class="startup-version">v2.4.81</span><button id="startupFontToggle" type="button" class="startup-font" aria-pressed="true" tabindex="-1" inert><span class="font-symbol">กก</span><span data-font-label>ตัวใหญ่</span></button></div></div><div class="startup-mode" aria-hidden="true"><span>✨ แบบง่าย</span><span>🛠️ แบบละเอียด</span></div></header><script>(function(){const root=document.documentElement;const normal=root.dataset.phmsType==='normal';const category=root.dataset.phmsEntry;const button=document.getElementById(category==='medication'&&document.getElementById('startupFontToggle')?'startupFontToggle':'phmsFontToggle');if(button){button.setAttribute('aria-pressed',String(!normal));button.querySelector('[data-font-label]').textContent=normal?'ปกติ':'ตัวใหญ่'}})();</script>
+ <header class="startup-header"><div class="startup-top"><div class="phms-header-identity"><h1>💊 เพิ่มข้อมูลยา</h1><p class="startup-person" data-phms-person-state="pending">กำลังเตรียมข้อมูล…</p></div><div class="startup-tools" aria-hidden="true"><span class="startup-version">v2.4.82</span><button id="startupFontToggle" type="button" class="startup-font" aria-pressed="true" tabindex="-1" inert><span class="font-symbol">กก</span><span data-font-label>ตัวใหญ่</span></button></div></div><div class="startup-mode" aria-hidden="true"><span>✨ แบบง่าย</span><span>🛠️ แบบละเอียด</span></div></header><script>(function(){const root=document.documentElement;const normal=root.dataset.phmsType==='normal';const category=root.dataset.phmsEntry;const button=document.getElementById(category==='medication'&&document.getElementById('startupFontToggle')?'startupFontToggle':'phmsFontToggle');if(button){button.setAttribute('aria-pressed',String(!normal));button.querySelector('[data-font-label]').textContent=normal?'ปกติ':'ตัวใหญ่'}})();</script>
 </section>
 <section id="personPicker" class="box hidden"><h2></h2><label for="personSelect">👤 เพิ่มนัดให้ใคร <span class="required-star" aria-label="จำเป็นต้องเลือก">*</span></label><select id="personSelect"><option value="">เลือกบุคคล</option></select><p class="error" id="personStatus" role="status"></p></section>
-<section id="editor" class="box simple-ui unified-appointment-editor"><header class="phms-appointment-header" aria-label="เพิ่มนัดหมายใหม่"><div class="phms-appointment-header-top"><div class="phms-header-identity"><h1>📅 เพิ่มนัดหมาย</h1><p id="appointmentHeaderPerson" data-phms-person-state="pending">กำลังเตรียมข้อมูล…</p></div><div class="phms-font-tools"><span id="phmsUiVersion" class="phms-ui-version">v2.4.90.129</span><button id="phmsFontToggle" type="button" aria-label="ปรับขนาดตัวอักษร" aria-pressed="true"><span class="font-symbol" aria-hidden="true">กก</span><span data-font-label>ตัวใหญ่</span></button></div></div><div class="phms-header-person-mode-row"><div class="appointment-mode-bar phms-header-mode-switch"><div class="mode-choices phms-mode-segmented" role="group" aria-label="วิธีกรอกข้อมูล"><button type="button" class="phms-mode-segment is-active" data-mode="simple" aria-pressed="true">✨ แบบง่าย</button><button type="button" class="phms-mode-segment" data-mode="full" aria-pressed="false">🛠️ แบบละเอียด</button></div></div></div></header><script>(function(){const root=document.documentElement;const normal=root.dataset.phmsType==='normal';const category=root.dataset.phmsEntry;const button=document.getElementById(category==='medication'&&document.getElementById('startupFontToggle')?'startupFontToggle':'phmsFontToggle');if(button){button.setAttribute('aria-pressed',String(!normal));button.querySelector('[data-font-label]').textContent=normal?'ปกติ':'ตัวใหญ่'}})();</script><h2>รายละเอียดการนัด</h2><p id="requiredLegend" class="phms-required-legend"><span class="phms-required-mark" aria-hidden="true">*</span> <span>จำเป็นต้องกรอก</span></p><p id="selectedPersonLabel" role="status">กรุณาเลือกบุคคล</p>
+<section id="editor" class="box simple-ui unified-appointment-editor"><header class="phms-appointment-header" aria-label="เพิ่มนัดหมายใหม่"><div class="phms-appointment-header-top"><div class="phms-header-identity"><h1>📅 เพิ่มนัดหมาย</h1><p id="appointmentHeaderPerson" data-phms-person-state="pending">กำลังเตรียมข้อมูล…</p></div><div class="phms-font-tools"><span id="phmsUiVersion" class="phms-ui-version">v2.4.90.130</span><button id="phmsFontToggle" type="button" aria-label="ปรับขนาดตัวอักษร" aria-pressed="true"><span class="font-symbol" aria-hidden="true">กก</span><span data-font-label>ตัวใหญ่</span></button></div></div><div class="phms-header-person-mode-row"><div class="appointment-mode-bar phms-header-mode-switch"><div class="mode-choices phms-mode-segmented" role="group" aria-label="วิธีกรอกข้อมูล"><button type="button" class="phms-mode-segment is-active" data-mode="simple" aria-pressed="true">✨ แบบง่าย</button><button type="button" class="phms-mode-segment" data-mode="full" aria-pressed="false">🛠️ แบบละเอียด</button></div></div></div></header><script>(function(){const root=document.documentElement;const normal=root.dataset.phmsType==='normal';const category=root.dataset.phmsEntry;const button=document.getElementById(category==='medication'&&document.getElementById('startupFontToggle')?'startupFontToggle':'phmsFontToggle');if(button){button.setAttribute('aria-pressed',String(!normal));button.querySelector('[data-font-label]').textContent=normal?'ปกติ':'ตัวใหญ่'}})();</script><h2>รายละเอียดการนัด</h2><p id="requiredLegend" class="phms-required-legend"><span class="phms-required-mark" aria-hidden="true">*</span> <span>จำเป็นต้องกรอก</span></p><p id="selectedPersonLabel" role="status">กรุณาเลือกบุคคล</p>
 <label for="detail">วิธีกรอกข้อมูล</label><select id="detail"><option value="simple">แบบง่าย</option><option value="full">แบบละเอียด</option></select>
 <label for="scenario">รูปแบบการนัด <span class="required-star" aria-label="จำเป็นต้องกรอก">*</span></label><select id="scenario"><option value="booked">นัดตามวันและเวลาที่โรงพยาบาลแจ้ง</option><option value="walk_in">ไปโรงพยาบาลโดยไม่ได้นัด (Walk-in)</option><option value="historical">บันทึกวันที่ไปมาแล้ว</option></select>
 <label for="date">วันที่ <span class="required-star" aria-label="จำเป็นต้องกรอก">*</span></label><input type="date" id="date" required aria-describedby="dateThaiPreview dateRule"><p id="dateRule" class="help" role="status"></p><p id="dateThaiPreview" class="help thai-preview" aria-live="polite" hidden></p>
@@ -4023,9 +4023,9 @@ function handoffMedicationAfterLiff(){
  try{sessionStorage.setItem('phms.medication.lineBridge.v1',JSON.stringify({token,createdAt:Date.now()}))}catch{return false}
  // Open the explicitly released medication form, not the legacy alias.
  // Keep the selected family-person UUID and the authenticated LINE bridge.
- const target=new URL('../medication/v2.4.81.html',location.href),member=resolveAppointmentMemberDeepLink();
+ const target=new URL('../medication/v2.4.82.html',location.href),member=resolveAppointmentMemberDeepLink();
  if(member)target.searchParams.set('member',member);
- target.searchParams.set('v','2.4.81');target.searchParams.set('from','liff');
+ target.searchParams.set('v','2.4.82');target.searchParams.set('from','liff');
  location.replace(target.href);return true;
 }
 
@@ -4109,7 +4109,7 @@ if(memberId&&!people.people.some(x=>x.id===memberId)){memberId='';select.replace
 // Only explicit authorized deep links may preselect a patient.
 authorizedPersonFromLine=!!memberId&&memberId===requestedMember;
 if(memberId)select.value=memberId;
-draftOpenArea.hidden=!memberId;
+draftOpenArea.hidden=true;
 if(authorizedPersonFromLine)window.phmsRememberPerson?.(memberId);
 select.dataset.phmsLinePerson=authorizedPersonFromLine?'1':'0';
 picker.classList.remove('hidden');syncPersonSelectionCard();syncAppointmentHeader();updateProgressiveLayout();document.getElementById('selectedPersonLabel').textContent=memberId?select.selectedOptions[0].textContent:'กรุณาเลือกบุคคล';if(requestedMember&&!memberId){document.getElementById('personStatus').textContent='ไม่พบสิทธิ์เพิ่มนัดให้บุคคลที่เปิดมา กรุณาเลือกบุคคลที่มีสิทธิ์';}select.addEventListener('change',()=>{authorizedPersonFromLine=false;select.dataset.phmsLinePerson='0';memberId=select.value;if(memberId)window.phmsRememberPerson?.(memberId);picker.classList.remove('hidden');document.getElementById('selectedPersonLabel').textContent=memberId?select.selectedOptions[0].textContent:'กรุณาเลือกบุคคล';clearSourceFilled({personChanged:true});linkedVisitState.appointmentId='';linkedVisitState.personId='';$('linkedCareVisit').replaceChildren(new Option('เลือกนัดที่บันทึกไว้แล้ว',''));$('linkedCareVisitActions').classList.add('hidden');$('linkedCareVisitStatus').textContent='กำลังตรวจประวัตินัดของบุคคลนี้';clearAppointmentPhotos();$('hasAppointmentPhotos').value='';authorizedCatalog=null;relatedAllItems=[];sourceAppointments=new Map();relatedLoadGeneration++;$('relatedAppointmentBox').hidden=true;$('relatedCards').replaceChildren();$('relatedClear').classList.add('hidden');document.getElementById('review').disabled=true;document.getElementById('save').disabled=true;if(memberId){void loadSelectedCatalog(window.liff,readEndpoint,{keepFormVisible:true});}else{stopLineLoading();refreshProviderPicker();appointmentConnection.ready('เชื่อมต่อ LINE สำเร็จ — กรุณาเลือกบุคคล');}},true);if(!memberId){window.phmsConnection.gate('ready');appointmentConnection.ready('เชื่อมต่อ LINE สำเร็จ — กรุณาเลือกบุคคล');return;}showLineLoading('catalog','กำลังโหลดข้อมูลโรงพยาบาล…');const catalogResult=await makeLiffProviderCatalogClient({liff:window.liff,endpoint:readEndpoint})(memberId);stopLineLoading();void loadRelatedAppointments();if(catalogResult.ok&&catalogResult.catalog.organizations.length){authorizedCatalog=catalogResult.catalog;refreshProviderPicker();syncProviderNames();window.phmsConnection.gate('ready');appointmentConnection.ready('เชื่อมต่อ LINE สำเร็จ — กรุณาเลือกโรงพยาบาลและตรวจทานนัด');document.getElementById('review').disabled=false;document.getElementById('save').disabled=true;document.getElementById('save').textContent='บันทึกนัด (ยังไม่เปิด)';void checkSaveCapability();void loadAppointmentDrafts({prompt:true});}else{window.phmsConnection.gate('blocked');appointmentConnection.fail('ยังโหลดทะเบียนโรงพยาบาลไม่ได้ กรุณาลองเปิดใหม่');window.phmsConnection.retry(document.getElementById('connectionStatus'));document.getElementById('error').textContent='ยังโหลดทะเบียนโรงพยาบาลไม่ได้ กรุณาลองใหม่เมื่อระบบพร้อม';document.getElementById('save').disabled=true;}}catch{stopLineLoading();confirmClient=null;window.phmsConnection.gate('blocked');appointmentConnection.fail('เชื่อมต่อ LINE ไม่สำเร็จ');window.phmsConnection.retry(document.getElementById('connectionStatus'));document.getElementById('error').textContent='ไม่สามารถเชื่อมต่อ LINE ได้ กรุณาเปิดจาก LINE แล้วลองอีกครั้ง';}}
@@ -7715,7 +7715,7 @@ function ensurePhmsStatusSummary(summary){
 
 /* PHMS v2.4.90.50 — one draft workflow, clear placement and identity scope. */
 const draftButton=(title)=>{const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent=title;return b;};
-const systemDraftOpen=draftButton('📂 คลังร่างนัดหมาย');systemDraftOpen.id='systemDraftOpen';
+const systemDraftOpen=draftButton('📂 คลังร่างนัดหมาย');systemDraftOpen.id='systemDraftOpen';systemDraftOpen.classList.add('phms-draft-trigger-button');
 const draftOpenStatus=document.createElement('p');draftOpenStatus.id='draftOpenStatus';draftOpenStatus.className='phms-draft-feedback';draftOpenStatus.setAttribute('role','status');draftOpenStatus.setAttribute('aria-live','polite');draftOpenStatus.hidden=true;
 const systemDraftDelete=draftButton('ลบร่างที่เปิดอยู่');systemDraftDelete.id='systemDraftDelete';
 const draftManagement=document.createElement('div');draftManagement.id='draftManagement';draftManagement.hidden=true;draftManagement.append(systemDraftDelete);
@@ -7791,7 +7791,14 @@ function draftDialogAnswer(dialog,yes,no){
  });
 }
 let draftKnown=false,draftOpening=false,activeSystemDraftId='';
-let appointmentDraftRows=[],appointmentDraftEpoch=0;const appointmentDraftPromptedPeople=new Set();
+let appointmentDraftRows=[],appointmentDraftEpoch=0;
+function syncAppointmentDraftTrigger(failed=false){
+ draftOpenArea.hidden=!memberId||memberId!==$('personSelect').value||(!appointmentDraftRows.length&&!failed);
+ const title=document.createElement('span'),count=document.createElement('span');
+ title.textContent=failed?'📂 ลองโหลดคลังร่างใหม่':'📂 คลังร่างนัดหมาย';
+ count.textContent=failed?'›':appointmentDraftRows.length+' ร่าง ›';count.className='phms-draft-count';
+ systemDraftOpen.replaceChildren(title,count);
+}const appointmentDraftPromptedPeople=new Set();
 function renderDraftChoices(items){
  draftChoiceList.replaceChildren();
  const title=document.createElement('p');title.textContent=items.length?'พบ '+items.length+' ร่าง':'ยังไม่มีร่างนัดหมายของบุคคลนี้';title.className='phms-draft-list-title';draftChoiceList.append(title);
@@ -7833,21 +7840,23 @@ async function deleteAppointmentDraft(id){
  if(!id||!memberId||memberId!==$('personSelect').value||draftOpening||systemDraftBusy)return;
  const requestedPerson=memberId;
  if(!await draftDialogAnswer(draftDeleteDialog,deleteAccept,deleteCancel)||memberId!==requestedPerson)return;
- try{await systemDraftRequest('draft_delete',{draftId:id});if(memberId!==requestedPerson)return;if(activeSystemDraftId===id)activeSystemDraftId='';appointmentDraftRows=appointmentDraftRows.filter(x=>x.id!==id);renderDraftChoices(appointmentDraftRows);setDraftKnown(appointmentDraftRows.length>0);systemDraftOpen.textContent='📂 คลังร่างนัดหมาย · '+appointmentDraftRows.length+' ร่าง ›';if(!appointmentDraftRows.length)draftFeedback(draftOpenStatus,'ลบร่างแล้ว · ยังไม่มีร่างอื่น');}
+ try{await systemDraftRequest('draft_delete',{draftId:id});if(memberId!==requestedPerson)return;if(activeSystemDraftId===id)activeSystemDraftId='';appointmentDraftRows=appointmentDraftRows.filter(x=>x.id!==id);renderDraftChoices(appointmentDraftRows);setDraftKnown(appointmentDraftRows.length>0);syncAppointmentDraftTrigger();if(!appointmentDraftRows.length)draftFeedback(draftOpenStatus,'ลบร่างแล้ว · ยังไม่มีร่างอื่น');}
  catch(error){draftFeedback(draftOpenStatus,'ลบร่างไม่สำเร็จ: '+String(error?.message||error));if(!draftLibraryDialog.open)draftLibraryDialog.showModal();}
 }
 async function loadAppointmentDrafts({prompt=false}={}){
  const epoch=++appointmentDraftEpoch,person=memberId;
  if(!person||person!==$('personSelect').value||!window.liff?.getIDToken?.()){draftOpenArea.hidden=true;return;}
- draftOpenArea.hidden=false;systemDraftOpen.disabled=true;
+ systemDraftOpen.disabled=true;
  try{
   const response=await systemDraftRequest('draft_list');
   if(epoch!==appointmentDraftEpoch||person!==memberId||person!==$('personSelect').value)return;
-  appointmentDraftRows=(Array.isArray(response.drafts)?response.drafts:[]).slice().sort((a,b)=>new Date(b.updatedAt||b.savedAt||0)-new Date(a.updatedAt||a.savedAt||0));
-  systemDraftOpen.textContent='📂 คลังร่างนัดหมาย · '+appointmentDraftRows.length+' ร่าง ›';
+  if(!Array.isArray(response.drafts))throw Error('invalid_draft_list');
+  appointmentDraftRows=response.drafts.slice().sort((a,b)=>new Date(b.updatedAt||b.savedAt||0)-new Date(a.updatedAt||a.savedAt||0));
+  syncAppointmentDraftTrigger();
   setDraftKnown(appointmentDraftRows.length>0);renderDraftChoices(appointmentDraftRows);
   if(prompt&&appointmentDraftRows.length&&!appointmentDraftPromptedPeople.has(person)&&!scenarioChoiceMade&&!$('purpose').value.trim()&&!activeSystemDraftId&&!document.querySelector('dialog[open]')){appointmentDraftPromptedPeople.add(person);draftPromptText.textContent='พบร่างของ '+($('personSelect').selectedOptions[0]?.textContent||'บุคคลนี้')+' จำนวน '+appointmentDraftRows.length+' รายการ ต้องการกรอกต่อหรือเริ่มใหม่?';if(typeof draftPromptDialog.showModal==='function')draftPromptDialog.showModal();}
- }catch(error){if(epoch===appointmentDraftEpoch)draftFeedback(draftOpenStatus,'ตรวจสอบคลังร่างไม่สำเร็จ · กดคลังร่างเพื่อลองใหม่');}
+  return true;
+ }catch(error){if(epoch===appointmentDraftEpoch){syncAppointmentDraftTrigger(true);draftFeedback(draftOpenStatus,'ตรวจสอบคลังร่างไม่สำเร็จ · กดคลังร่างเพื่อลองใหม่');}return false;}
  finally{if(epoch===appointmentDraftEpoch)systemDraftOpen.disabled=false;}
 }
 // Restored authorized draft transport and attachment handling from the previously working release.
@@ -8069,8 +8078,8 @@ systemDraftDelete.addEventListener('click',()=>void deleteAppointmentDraft(activ
 
 systemDraftOpen.addEventListener('click',async()=>{
  if(!memberId||memberId!==$('personSelect').value)return;
- const person=memberId;await loadAppointmentDrafts();
- if(person===memberId&&person===$('personSelect').value&&typeof draftLibraryDialog.showModal==='function'&&!draftLibraryDialog.open)draftLibraryDialog.showModal();
+ const person=memberId;const loaded=await loadAppointmentDrafts();
+ if(loaded&&appointmentDraftRows.length&&person===memberId&&person===$('personSelect').value&&typeof draftLibraryDialog.showModal==='function'&&!draftLibraryDialog.open)draftLibraryDialog.showModal();
 });
 draftLibraryClose.addEventListener('click',()=>draftLibraryDialog.close());
 function startNewAppointmentDraft(){
@@ -8086,9 +8095,9 @@ draftPromptNew.addEventListener('click',()=>{draftPromptDialog.close();startNewA
 $('personSelect').addEventListener('change',()=>{
  ++appointmentDraftEpoch;appointmentDraftRows=[];setDraftKnown(false);
  draftFeedback(draftOpenStatus,'');draftFeedback(draftStatus,'');draftChoiceList.replaceChildren();
- draftOpenArea.hidden=!memberId;
+ draftOpenArea.hidden=true;
  // Reset count immediately; load only after the selected person's catalog is ready.
- systemDraftOpen.textContent='📂 คลังร่างนัดหมาย · ตรวจสอบร่าง…';
+ syncAppointmentDraftTrigger();
 });
 function updateFilledIndicators(){
  for(const panel of optionalPanels){
