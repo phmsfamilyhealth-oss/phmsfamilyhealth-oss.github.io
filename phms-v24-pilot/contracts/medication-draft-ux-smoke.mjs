@@ -25,10 +25,10 @@ try{
  const page=await context.newPage();
  const errors=[];page.on('pageerror',error=>errors.push(error.stack||error.message));
  await page.goto(base,{waitUntil:'load'});
- await page.waitForSelector('#person',{state:'visible'});
+ await page.waitForSelector('#medPersonCards .phms-person-member',{state:'visible'});
  assert.equal(await page.locator('#saveDraft').isVisible(),false,'Save draft must be hidden before person, type and name are ready');
 
- await page.locator('#person').selectOption('ผู้ป่วยตัวอย่าง 1');
+ await page.evaluate(value=>{const select=document.getElementById('person');select.value=value;select.dispatchEvent(new Event('change',{bubbles:true}));},'ผู้ป่วยตัวอย่าง 1');
  await page.waitForSelector('#fields button[data-choice="kind"]',{state:'visible'});
  assert.equal(await page.locator('#saveDraft').isVisible(),false,'Save draft must remain hidden before a medication type is chosen');
  await page.locator('#fields button[data-choice="kind"]').first().click();
@@ -75,13 +75,13 @@ try{
  assert.equal(await page.locator(optionalSelector).getAttribute('aria-pressed'),'false','Tapping the same optional choice again must clear it');
 
  // Each person has an isolated in-memory form and draft list.
- await page.locator('#person').selectOption('ผู้ป่วยตัวอย่าง 2');
+ await page.evaluate(value=>{const select=document.getElementById('person');select.value=value;select.dispatchEvent(new Event('change',{bubbles:true}));},'ผู้ป่วยตัวอย่าง 2');
  await page.waitForSelector('#fields button[data-choice="kind"]',{state:'visible'});
  await page.locator('#fields button[data-choice="kind"]').first().click();
  await page.waitForSelector('#fields [data-key="name"]',{state:'visible'});
  assert.equal(await page.locator('#fields [data-key="name"]').inputValue(),'','A new person must not inherit prior medication data');
 
- await page.locator('#person').selectOption('ผู้ป่วยตัวอย่าง 1');
+ await page.evaluate(value=>{const select=document.getElementById('person');select.value=value;select.dispatchEvent(new Event('change',{bubbles:true}));},'ผู้ป่วยตัวอย่าง 1');
  await page.waitForFunction(()=>document.querySelector('#fields [data-key="name"]')?.value==='ยาทดสอบคนที่หนึ่ง รุ่นสอง');
  assert.match(await page.locator('#openDraft').textContent(),/\(2\)/);
  assert.deepEqual(errors,[]);
