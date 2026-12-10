@@ -163,7 +163,7 @@ try{
   select.dispatchEvent(new Event('change',{bubbles:true}));
  },member2);
  await page.waitForFunction(()=>document.getElementById('personSelect').value==='11111111-1111-4111-8111-111111111112');
- await page.waitForFunction(()=>calls.filter(x=>x==='draft_list').length>=3);
+ await page.waitForFunction(()=>document.getElementById('systemDraftOpen')?.textContent==='📂 คลังร่างนัดหมาย');
  assert.equal(await page.locator('#draftPromptDialog').evaluate(el=>el.open),false,
   'A person with no drafts must not receive a draft prompt');
  await page.evaluate(id=>{
@@ -204,7 +204,7 @@ try{
 
  await page.locator('#systemDraftOpen').click();
  await page.waitForFunction(()=>document.getElementById('draftLibraryDialog').open);
- await page.locator('.phms-draft-list-delete').filter({has:page.locator('text=')}).first().click();
+ await page.locator('.phms-draft-list-delete').first().click();
  await page.waitForFunction(()=>document.getElementById('draftDeleteDialog').open);
  await page.locator('#draftDeleteDialog .phms-draft-danger').click();
  await page.waitForFunction(()=>document.querySelectorAll('.phms-draft-list-item').length===1);
@@ -222,7 +222,7 @@ try{
   const select=document.getElementById('personSelect');select.value=id;
   select.dispatchEvent(new Event('change',{bubbles:true}));
  },member);
- await page.waitForFunction(()=>calls.filter(x=>x==='draft_list').length>=6);
+ await page.waitForFunction(()=>document.getElementById('systemDraftOpen')?.textContent.includes('(1)'));
  assert.equal(await page.locator('#draftPromptDialog').evaluate(el=>el.open),false,
   'The same person must not receive the same draft prompt repeatedly');
  assert.deepEqual(errors,[]);
