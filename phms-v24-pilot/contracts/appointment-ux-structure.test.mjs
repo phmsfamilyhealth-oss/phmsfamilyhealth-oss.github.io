@@ -495,9 +495,9 @@ test('private person photo metadata bypasses no permissions and uses only the au
 test('category canvases remain independent of the access gate',()=>{
  const layout=readFileSync(new URL('../shared/form-layout.css',import.meta.url),'utf8');
  const med=readFileSync(new URL('../medication/index.html',import.meta.url),'utf8');
- const versioned=readFileSync(new URL('../medication/v2.4.72.html',import.meta.url),'utf8');
+ const versioned=readFileSync(new URL('../medication/v2.4.73.html',import.meta.url),'utf8');
  assert.equal(med,versioned);
- assert.ok(med.includes('>v2.4.72</span>'));assert.ok(page.includes('id="phmsUiVersion" class="phms-ui-version">v2.4.90.110</span>'));
+ assert.ok(med.includes('>v2.4.73</span>'));assert.ok(page.includes('id="phmsUiVersion" class="phms-ui-version">v2.4.90.111</span>'));
  assert.ok(med.includes('data-phms-entry="medication" data-phms-access="pending"'));
  assert.ok(med.includes('medicationPersonStateCache'));
  assert.ok(page.includes('appointmentPersonStateCache'));
@@ -597,6 +597,6 @@ test('shared person picker avoids duplicate redraw after person change event',()
 });
 
 test('appointment medication handoff opens the current released medication version',()=>{
- assert.ok(page.includes("medication/v2.4.72.html"));
- assert.ok(page.includes("target.searchParams.set('v','2.4.72')"));
+ assert.ok(page.includes("medication/v2.4.73.html"));
+ assert.ok(page.includes("target.searchParams.set('v','2.4.73')"));
 });
