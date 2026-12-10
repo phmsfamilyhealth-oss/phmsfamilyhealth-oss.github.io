@@ -24,9 +24,10 @@
   const byId=new Map(options.map(o=>[o.value,o]));
   return [...ids.map(id=>byId.get(id)),...options.filter(o=>!ids.includes(o.value))];
  }
+ function profileColor(id){const color=String(profiles.get(id)?.cardColor||'');return /^#[0-9a-f]{6}$/i.test(color)?color:null;}
  function avatar(id){
   const p=profiles.get(id),el=document.createElement('span');el.className='phms-person-avatar';el.setAttribute('aria-hidden','true');el.textContent='👤';
-  const color=String(p?.cardColor||'');el.style.setProperty('--phms-avatar-color',/^#[0-9a-f]{6}$/i.test(color)?color:'#9ca3af');
+  el.style.setProperty('--phms-avatar-color',profileColor(id)||'#9ca3af');
   try{
    const url=new URL(p?.avatarUrl||'');
    if(url.origin==='https://buxvdlfrikpwdscdlcfd.supabase.co'&&url.pathname.startsWith('/storage/v1/object/sign/phms-person-photos/')){
@@ -54,7 +55,7 @@
   const redraw=()=>window.phmsRenderPersonPicker(host,select,opts);
   function button(text,cls,click,pressed){const el=document.createElement('button');el.type='button';el.className='phms-person-option '+cls;el.textContent=text;if(pressed!==undefined)el.setAttribute('aria-pressed',String(pressed));el.addEventListener('click',click);host.append(el);return el;}
   function choose(o){if(o.value===select.value){state.changing=false;redraw();return;}if(opts.beforeChange&&opts.beforeChange(o.value,select.value)===false)return;select.value=o.value;select.dispatchEvent(new Event('change',{bubbles:true}));if(host.isConnected)redraw();}
-  function member(o){const el=button('', 'phms-person-member',()=>choose(o),o.value===select.value);const label=document.createElement('span');label.className='phms-person-name';label.textContent=o.textContent.trim();el.append(avatar(o.value),label);if(o.value===select.value){const check=document.createElement('span');check.className='phms-person-check';check.textContent='✓';check.setAttribute('aria-hidden','true');el.append(check);}el.dataset.personValue=o.value;return el;}
+  function member(o){const el=button('', 'phms-person-member',()=>choose(o),o.value===select.value);const color=profileColor(o.value);if(color)el.style.setProperty('--phms-person-card-color',color);const label=document.createElement('span');label.className='phms-person-name';label.textContent=o.textContent.trim();el.append(avatar(o.value),label);if(o.value===select.value){const check=document.createElement('span');check.className='phms-person-check';check.textContent='✓';check.setAttribute('aria-hidden','true');el.append(check);}el.dataset.personValue=o.value;return el;}
   function more(text,click){return button(text,'phms-person-more',click);}
   if(selected&&!state.changing){member(selected);if(options.length>1)more('＋ เปลี่ยนบุคคล',()=>{state.changing=true;state.expanded=true;redraw();host.querySelector('button')?.focus();});return;}
   for(const o of (state.expanded?options:options.slice(0,3)))member(o);

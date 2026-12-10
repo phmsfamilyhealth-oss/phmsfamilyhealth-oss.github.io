@@ -89,7 +89,7 @@ test('LINE login or active context never preselects a patient without an explici
  assert.ok(script.includes("if(memberId&&!people.people.some(x=>x.id===memberId)){memberId=''"));
  assert.ok(script.includes("authorizedPersonFromLine=false;select.dataset.phmsLinePerson='0'"));
  assert.ok(script.includes("!!requested&&selected===requested&&authorizedPersonFromLine&&selected===memberId"));
- assert.ok(page.includes('../shared/person-picker.mjs?v=2'));
+ assert.ok(page.includes('../shared/person-picker.mjs?v=3'));
  assert.ok(page.includes('id="save" disabled'));
 });
 test('real person-header fallback execution hides repeated selection only when LINE person is already chosen',()=>{
@@ -446,4 +446,14 @@ test('person picker visual identity uses the central persons:view permission wit
   assert.ok(picker.includes("centralCanAccess(actor.userId,row.id,'persons','view')"));
   assert.ok(picker.includes("supabase.from('person_ui_preferences').select('card_color')"));
  }
+});
+
+
+test('shared person picker paints each family member outline from the saved person color',()=>{
+ const sharedJs=readFileSync(new URL('../shared/person-picker.mjs',import.meta.url),'utf8');
+ const sharedCss=readFileSync(new URL('../shared/person-picker.css',import.meta.url),'utf8');
+ assert.ok(sharedJs.includes("--phms-person-card-color"));
+ assert.ok(sharedCss.includes("border-color:var(--phms-person-card-color,var(--phms-person-accent))!important"));
+ assert.ok(page.includes('../shared/person-picker.css?v=3'));
+ assert.ok(page.includes('../shared/person-picker.mjs?v=3'));
 });

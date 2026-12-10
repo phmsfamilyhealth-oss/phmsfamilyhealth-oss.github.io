@@ -20,3 +20,10 @@
 #headerPerson.phms-person-header-line,#appointmentHeaderPerson.phms-person-header-line{display:flex!important;align-items:center!important;gap:7px!important}
 .phms-person-header-line .phms-person-avatar{width:32px;height:32px;flex-basis:32px;font-size:17px}
 @media(max-width:360px){#editor#editor .phms-person-grid > button.phms-person-member,#edit#edit .phms-person-grid > button.phms-person-member{gap:5px!important;padding-left:5px!important;padding-right:5px!important}}
+
+/* Visual identity v1.2: the member card outline uses the same saved person color as the avatar ring.
+   Category colors still own the surface/background and selection state. */
+#editor#editor .phms-person-grid > button.phms-person-member,
+#edit#edit .phms-person-grid > button.phms-person-member{
+ border-color:var(--phms-person-card-color,var(--phms-person-accent))!important;
+}
