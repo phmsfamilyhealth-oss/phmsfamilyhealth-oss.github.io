@@ -3,7 +3,8 @@
 export function makePhmsAuthorityAdapter(query){
  if(typeof query!=='function')throw new Error('private_authority_not_configured');
  const centralCanAccess=async(actorId,personId,resource,action)=>{
-  if(!actorId||!personId||!['medications'].includes(resource)||!['view','create','update','delete'].includes(action))return false;
+  const allowed=(resource==='medications'&&['view','create','update','delete'].includes(action))||(resource==='persons'&&action==='view');
+  if(!actorId||!personId||!allowed)return false;
   try{
    const result=await query('select private.user_can_access_family_person($1::uuid,$2::uuid,$3::text,$4::text) as allowed',[actorId,personId,resource,action]);
    return result?.rows?.length===1&&result.rows[0]?.allowed===true;
