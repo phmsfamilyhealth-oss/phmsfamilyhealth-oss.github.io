@@ -103,7 +103,7 @@ try{
   const open=document.getElementById('draftOpenArea'),button=document.getElementById('systemDraftOpen');
   return open&&button&&!open.hidden&&!button.disabled;
  },null,{timeout:15000});
- await page.waitForFunction(()=>calls.includes('draft_list'),null,{timeout:10000});
+ assert.ok(calls.includes('draft_list'),'Selecting a person must request that person’s draft library');
  const layout=await page.evaluate(()=>({
   openAfterPerson:!!(document.getElementById('personPicker').compareDocumentPosition(document.getElementById('draftOpenArea'))&Node.DOCUMENT_POSITION_FOLLOWING),
   saveBeforeReview:!!(document.getElementById('systemDraftBar').compareDocumentPosition(document.getElementById('review'))&Node.DOCUMENT_POSITION_FOLLOWING),
