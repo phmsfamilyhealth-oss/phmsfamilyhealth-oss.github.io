@@ -289,7 +289,7 @@ test('LINE boot uses shared phase controller and bounded authorized member read'
  for(const form of [page,med]){
   assert.ok(form.includes('../shared/connection-status.mjs?v=2'));
   assert.ok(form.includes('../shared/connection-status.css?v=3'));
-  assert.ok(form.includes('../shared/form-layout.css?v=6'));
+  assert.ok(form.includes('../shared/form-layout.css?v=7'));
   assert.ok(form.includes('window.phmsConnection.openLine'));
   assert.ok(form.includes('window.phmsConnection.readPeople'));
   assert.ok(form.includes('data-phms-access="pending"'));
@@ -500,10 +500,11 @@ test('category canvases remain independent of the access gate',()=>{
  assert.equal(med,readFileSync(new URL('../medication/v2.4.56.html',import.meta.url),'utf8'));
  assert.equal(med,readFileSync(new URL('../medication/v2.4.57.html',import.meta.url),'utf8'));
  assert.equal(med,readFileSync(new URL('../medication/v2.4.58.html',import.meta.url),'utf8'));
- assert.ok(med.includes('>v2.4.58</span>'));assert.ok(page.includes('>v2.4.90.95</span>'));
+ assert.equal(med,readFileSync(new URL('../medication/v2.4.59.html',import.meta.url),'utf8'));
+ assert.ok(med.includes('>v2.4.59</span>'));assert.ok(page.includes('>v2.4.90.96</span>'));
  assert.ok(med.includes('data-phms-entry="medication" data-phms-access="pending"'));
- assert.ok(layout.includes('--phms-page-bg:#fbf8fa;--phms-header-bg:#fff4f6'));
- assert.ok(layout.includes('--phms-page-bg:#fcfaf5;--phms-header-bg:#fff8ec'));
+ assert.ok(layout.includes('--phms-page-bg:#f8f5f6;--phms-header-bg:#fff4f6'));
+ assert.ok(layout.includes('--phms-page-bg:#f7f6f2;--phms-header-bg:#fff8ec'));
  assert.ok(!med.includes('color:#292529;background:#f7f6f3'));
- assert.ok(page.includes('html[data-phms-entry="medication"] body{background:#fbf8fa!important}'));
+ assert.ok(page.includes('html[data-phms-entry="medication"] body{background:#f8f5f6!important}'));
 });

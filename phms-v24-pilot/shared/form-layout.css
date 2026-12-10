@@ -126,14 +126,14 @@ html:is([data-phms-access="pending"],[data-phms-access="blocked"]) body main #ed
  margin-bottom:0!important;
 }
 
-/* v1.7: category canvas is independent of access state.
+/* v1.8: category canvas is independent of access state.
  * Keep the header-only card seamless but visually distinct from the surrounding page.
  * Never reuse the appointment canvas in the medication route or LIFF handoff. */
 html[data-phms-entry="medication"]{
- --phms-page-bg:#fbf8fa;--phms-header-bg:#fff4f6;--phms-frame-border:#d8b3be;
+ --phms-page-bg:#f8f5f6;--phms-header-bg:#fff4f6;--phms-frame-border:#d8b3be;
 }
 html[data-phms-entry="appointment"]{
- --phms-page-bg:#fcfaf5;--phms-header-bg:#fff8ec;--phms-frame-border:#d2bda1;
+ --phms-page-bg:#f7f6f2;--phms-header-bg:#fff8ec;--phms-frame-border:#d2bda1;
 }
 html:is([data-phms-entry="medication"],[data-phms-entry="appointment"]),
 html:is([data-phms-entry="medication"],[data-phms-entry="appointment"]) body{

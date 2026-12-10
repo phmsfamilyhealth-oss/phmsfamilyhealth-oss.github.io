@@ -1,5 +1,5 @@
 # PHMS Shared Header UI Standard
-Reference: medication v2.4.58 / appointment v2.4.90.95.
+Reference: medication v2.4.59 / appointment v2.4.90.96.
 - Selected member: `👤 เพิ่ม[ประเภทข้อมูล]ให้: [ชื่อบุคคล]`, derived from the selected authorized member (not URL display text). Medication: `👤 เพิ่มยาให้: …`; appointment: `👤 เพิ่มนัดให้: …`.
 - No selection: `ยังไม่ได้เลือกบุคคล`.
 - Preserve this wording on LINE entry and direct member selection.
@@ -68,3 +68,5 @@ Photo preferences and metadata use the existing trusted SQL connection with expl
 **Original header restoration v1.6:** Restore the approved legacy header fills: medication #FFF4F6 and appointment #FFF8EC, for both loading and ready views and the medication gateway shell. Preserve the v1.5 outer canvases (#F7F2F5, #F8F5EE), frame borders, white body, all controls and access logic. This supersedes only the v1.5 header colors. Increment the UI versions and layout cache key; keep older medication paths as compatible aliases.
 
 **Extra-light outer canvas v1.7:** Medication outer canvas #FBF8FA; appointment outer canvas #FCFAF5. Preserve approved original header fills #FFF4F6 and #FFF8EC, white form body, frame colors, controls and access behavior. Apply the same canvas throughout LIFF startup and ready states. Increment UI versions and shared CSS cache key; preserve older medication paths as compatible aliases.
+
+**Reference-matched neutral canvas v1.8:** Appointment outer canvas #F7F6F2 (sampled dominant background from approved reference screenshot); medication outer canvas #F8F5F6 (analogous near-neutral rose tint). Lower color saturation rather than raising brightness toward pure white; keep a visible boundary with the white body. Preserve original header fills #FFF4F6 and #FFF8EC, all controls and access logic. Same canvas for startup and ready. Increment visible UI versions and CSS cache key, preserving legacy medication aliases.
