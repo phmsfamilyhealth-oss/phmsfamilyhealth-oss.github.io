@@ -26,6 +26,7 @@ const port = server.address().port;
 const base = 'http://127.0.0.1:'+port+'/phms-v24-pilot/prototype/index.html';
 let browser;
 const member='11111111-1111-4111-8111-111111111111';
+const member2='11111111-1111-4111-8111-111111111112';
 const avatarUrl='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 async function assertLoadingSurface(page,category,changeState=false){
  const actual=await page.evaluate(({category,changeState})=>{
@@ -87,7 +88,7 @@ try {
   await page.route('**/functions/v1/phms-v24-appointment-read',async route=>{
    let data={};try{data=JSON.parse(route.request().postData()||'{}')}catch{}
    const body=data.action==='person_options'
-    ?{ok:true,people:[{id:member,name:'ยายปุ',cardColor:'#aabbcc',avatarUrl}],activePersonId:member}
+    ?{ok:true,people:[{id:member,name:'ยายปุ',cardColor:'#aabbcc',avatarUrl},{id:member2,name:'สมาชิกทดสอบ 2',cardColor:'#ccbbaa',avatarUrl}],activePersonId:member}
     :data.action==='provider_catalog'
       ?{ok:true,catalog:{
        organizations:[
@@ -226,6 +227,27 @@ try {
    }
    await page.setViewportSize({width:390,height:844});await layoutPage.close();
    console.log('BROWSER_SHARED_FORM_LAYOUT_PARITY_PASS');
+    // Direct-entry picker: selecting another person must not reset scroll or focus the appointment-name field.
+    await page.waitForFunction(()=>!!document.querySelector('#personPicker [data-person-value="11111111-1111-4111-8111-111111111111"]'));
+    await page.locator(`#personPicker [data-person-value="${member}"]`).click();
+    await page.waitForFunction(()=>document.getElementById('personSelect').value==='11111111-1111-4111-8111-111111111111');
+    await page.waitForFunction(()=>Array.from(document.querySelectorAll('#personPicker button')).some(button=>button.textContent.includes('เปลี่ยนบุคคล')));
+    const scrollBefore=await page.evaluate(()=>{
+     const max=Math.max(0,document.documentElement.scrollHeight-window.innerHeight);
+     window.scrollTo(0,Math.min(320,max));
+     return window.scrollY;
+    });
+    assert.ok(scrollBefore>100,'Direct-entry person-switch test must start from a non-zero scroll position');
+    await page.evaluate(id=>{
+     const select=document.getElementById('personSelect');select.value=id;
+     select.dispatchEvent(new Event('change',{bubbles:true}));
+    },member2);
+    await page.waitForFunction(()=>document.getElementById('personSelect').value==='11111111-1111-4111-8111-111111111112');
+    await page.waitForTimeout(100);
+    const scrollAfter=await page.evaluate(()=>({scrollY:window.scrollY,active:document.activeElement?.id||''}));
+    assert.ok(Math.abs(scrollAfter.scrollY-scrollBefore)<=2,`Person switch must retain scroll: before=${scrollBefore}, after=${scrollAfter.scrollY}`);
+    assert.notEqual(scrollAfter.active,'purpose','Person switch must not auto-focus appointment name');
+    console.log('BROWSER_PERSON_SWITCH_SCROLL_PASS',JSON.stringify({before:scrollBefore,...scrollAfter}));
 
   }
   // The font toggle is a compact visual pill inside a 44px hit target, not a choice card.
