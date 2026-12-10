@@ -17,7 +17,7 @@ main > .phms-connection-status[data-state="ready"],main > .phms-connection-statu
 main > .phms-connection-status[data-state="error"]{background:#fff1ee!important;border-color:#df9d91!important;color:#9b241a!important}
 .phms-connection-status .phms-loading-advice{display:block;margin-top:5px;font-size:.86em;font-weight:500}
 .phms-connection-status .phms-loading-retry{display:block;margin-top:10px;width:100%;min-height:44px}
-main > .phms-connection-status[data-state="preview"],main > .phms-connection-status.phms-preview-banner{background:#fff4dc!important;border-color:#dfb166!important;color:#493820!important}
+main > .phms-connection-status[data-state="preview"],main > .phms-connection-status.phms-preview-banner{background:var(--phms-connection-bg)!important;border-color:var(--phms-connection-border)!important;color:var(--phms-connection-ink)!important}
 main > .phms-connection-status[data-state="loading"] .phms-loading-retry{background:var(--phms-connection-bg,#f3f4f6)!important;border:1px solid var(--phms-connection-border,#cbd5e1)!important;color:var(--phms-connection-ink,#374151)!important}
 
 /* Shared initial access gate v1.2: header-only, before JS or network completion.
@@ -42,3 +42,5 @@ html:is([data-phms-access="pending"],[data-phms-access="blocked"])[data-phms-ent
 html:is([data-phms-access="pending"],[data-phms-access="blocked"])[data-phms-entry="medication"] body main > :not(#lineHint):not(#edit):not(#connectLine):not(#connectionStatus):not(#medicationStartup){
  display:none!important;
 }
+
+main > .phms-preview-connect{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;min-height:44px;margin:8px 0 16px;padding:10px 12px;border:0;border-radius:12px;background:#f2e7d7;color:#76532f;font-size:var(--phms-type-control,16px);font-weight:700;text-decoration:none;text-align:center}main > .phms-preview-connect[hidden]{display:none!important}

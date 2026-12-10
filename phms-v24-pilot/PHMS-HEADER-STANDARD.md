@@ -80,3 +80,5 @@ Photo preferences and metadata use the existing trusted SQL connection with expl
 **Typography default v1.12:** Large text is the initial default for both forms. Reset only display preference namespace once on upgrade to v4, ignoring old normal preferences; retain subsequent explicit choices per account and category. Person-picker scope digest remains unchanged. Medication v2.4.63 / appointment v2.4.90.100.
 
 **PHMS global UI policy v1.13:** All future forms default to Large Text, with optional explicit smaller preference. Selected color cards need no redundant checkmark; retain accessible pressed state. Person changes use inline confirmation when draft data exists, no native browser confirmation. Current implementation medication v2.4.64 / appointment v2.4.90.101; other surfaces require separate audit.
+
+**Person-centric palette and preview v1.14:** Saved person color controls pastel unselected and darker selected fill; contrast-selected black/white text, no checkmark. Missing color falls back to category. Preview banner uses category palette and identical copy, separate LINE action; preview remains non-writing. Medication v2.4.65 / appointment v2.4.90.102.
