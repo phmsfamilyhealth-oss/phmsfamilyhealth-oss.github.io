@@ -111,14 +111,14 @@ try{
   saveHiddenInitially:getComputedStyle(document.getElementById('systemDraftBar')).display==='none',
   openText:document.getElementById('systemDraftOpen').textContent,
    draftButtonWidth:document.getElementById('systemDraftOpen').getBoundingClientRect().width,
-   editorWidth:document.getElementById('editor').getBoundingClientRect().width
+   draftAreaWidth:document.getElementById('draftOpenArea').getBoundingClientRect().width
  }));
  assert.equal(layout.openAfterPerson,true,'Draft library trigger must follow person selection');
  assert.equal(layout.saveBeforeReview,true,'Save draft must appear before final review');
  assert.equal(layout.deleteFolded,true,'Legacy bulk-delete control must stay hidden');
  assert.equal(layout.saveHiddenInitially,true,'Save draft must remain hidden before minimum fields are complete');
  assert.match(layout.openText,/คลังร่างนัดหมาย/);
- assert.ok(layout.draftButtonWidth<layout.editorWidth*.75,'Draft library trigger must remain compact');
+ assert.ok(layout.draftButtonWidth<layout.draftAreaWidth*.75,'Draft library trigger must remain compact');
 
  // Empty library: no automatic prompt, and the library is opened only on request.
  await page.waitForFunction(()=>!document.getElementById('draftPromptDialog').open);
