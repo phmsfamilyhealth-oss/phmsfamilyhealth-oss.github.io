@@ -51,3 +51,5 @@ Reference: medication v2.4.55 / appointment v2.4.90.92.
 
 
 **Person photo transport:** Both forms use the saved viewer-selected or shared-default raster photo, only after category and persons:view authorization. Private Storage is never made public. Small authorized photos travel as bounded raster data URLs in a no-store API response (512 KiB per image, 3 MiB raw total budget); larger images or direct-read failures use short-lived signed URLs. Browser keeps photo data in memory, not localStorage. Fallback icon is used only when no permitted image loads.
+
+Photo preferences and metadata use the existing trusted SQL connection with explicit persons:view and viewer/shared visibility checks. Do not grant PostgREST service_role SELECT on the private photo metadata tables merely to make avatars render.
