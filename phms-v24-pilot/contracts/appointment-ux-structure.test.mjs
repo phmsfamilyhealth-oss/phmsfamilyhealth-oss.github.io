@@ -508,8 +508,8 @@ test('category canvases remain independent of the access gate',()=>{
  assert.equal(med,readFileSync(new URL('../medication/v2.4.64.html',import.meta.url),'utf8'));
  assert.equal(med,readFileSync(new URL('../medication/v2.4.65.html',import.meta.url),'utf8'));
  assert.equal(med,readFileSync(new URL('../medication/v2.4.66.html',import.meta.url),'utf8'));
- assert.ok(med.includes('>v2.4.68</span>'));assert.ok(page.includes('  >v2.4.90.106</span>'));
- assert.equal(med,readFileSync(new URL('../medication/v2.4.68.html',import.meta.url),'utf8'));
+ assert.ok(med.includes('>v2.4.69</span>'));assert.ok(page.includes('  >v2.4.90.107</span>'));
+ assert.equal(med,readFileSync(new URL('../medication/v2.4.69.html',import.meta.url),'utf8'));
  assert.ok(med.includes('data-phms-entry="medication" data-phms-access="pending"'));
  assert.ok(layout.includes('--phms-page-bg:#f8f5f6;--phms-header-bg:#fff4f6'));
  assert.ok(layout.includes('--phms-page-bg:#f7f6f2;--phms-header-bg:#fff8ec'));
@@ -575,4 +575,23 @@ test('shared person picker supports tap-again deselection',()=>{
 test('appointment draft save control stays hidden until person, scenario and title are supplied',()=>{
  assert.ok(page.includes("const draftReady=!!memberId&&memberId===$('personSelect').value&&scenarioChoiceMade&&!!$('purpose').value.trim()"));
  assert.ok(page.includes("systemDraftBar.style.display=draftReady?'flex':'none'"));
+});
+
+test('appointment draft library uses person-scoped modal and prompt',()=>{
+ assert.ok(page.includes('id="draftLibraryDialog"'));
+ assert.ok(page.includes('id="draftPromptDialog"'));
+ assert.ok(page.includes('async function loadAppointmentDrafts({prompt=false}={})'));
+ assert.ok(page.includes('if(prompt&&appointmentDraftRows.length)'));
+});
+test('medication draft library uses modal and only prompts when person drafts exist',()=>{
+ const med=readFileSync(new URL('../medication/index.html',import.meta.url),'utf8');
+ assert.ok(med.includes('id="medDraftDialog"'));
+ assert.ok(med.includes('id="medDraftPrompt"'));
+ assert.ok(med.includes('loadRealDrafts({prompt=false})'));
+ assert.ok(med.includes('if(prompt)offerMedicationDrafts()'));
+ assert.ok(med.includes("const draftReady=ready&&!!String(d.name||'').trim()"));
+});
+test('shared person picker avoids duplicate redraw after person change event',()=>{
+ const picker=readFileSync(new URL('../shared/person-picker.mjs',import.meta.url),'utf8');
+ assert.ok(!picker.includes("if(host.isConnected)redraw();return;"));
 });
