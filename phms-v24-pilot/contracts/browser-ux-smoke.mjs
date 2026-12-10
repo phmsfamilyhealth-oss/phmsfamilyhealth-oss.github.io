@@ -26,7 +26,7 @@ const port = server.address().port;
 const base = 'http://127.0.0.1:'+port+'/phms-v24-pilot/prototype/index.html';
 let browser;
 const member='11111111-1111-4111-8111-111111111111';
-const avatarUrl='https://buxvdlfrikpwdscdlcfd.supabase.co/storage/v1/object/sign/phms-person-photos/people/test-avatar.jpg?token=synthetic';
+const avatarUrl='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 try {
  browser=await chromium.launch({headless:true});
  for(const scenario of ['line-selected','direct-unselected']){
@@ -134,6 +134,9 @@ try {
     bodyText:document.body.textContent.slice(0,250)
    };
   });
+  const avatarSelector=scenario==='line-selected'?'#appointmentHeaderPerson .phms-person-avatar img':'#personPicker .phms-person-avatar img';
+  await page.waitForFunction(selector=>{const img=document.querySelector(selector);return img?.complete&&img.naturalWidth>0;},avatarSelector,{timeout:8000});
+  console.log('BROWSER_APPOINTMENT_AVATAR_PASS',scenario);
   console.log('BROWSER_UI_SMOKE',scenario,JSON.stringify({...state,errors}));
   assert.equal(errors.length,0,'Browser JS errors indicate the OLD bare HTML will show');
   assert.equal(state.flowVisible,true,'Approved dynamic appointment flow missing');
@@ -688,7 +691,7 @@ try {
   }));
   await page.route('**/functions/v1/phms-v24-medication-read',async route=>route.fulfill({
    status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},
-   body:JSON.stringify({ok:true,people:[{id:member,name:'ยายปุ'}],activePersonId:member})
+   body:JSON.stringify({ok:true,people:[{id:member,name:'ยายปุ',cardColor:'#aabbcc',avatarUrl}],activePersonId:member})
   }));
   await page.route('**/functions/v1/phms-v24-medication-write',async route=>{
    let data={};try{data=JSON.parse(route.request().postData()||'{}')}catch{}
@@ -698,6 +701,8 @@ try {
   await page.goto(base+'?view=medication&member='+member,{waitUntil:'load'});
   await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.55\.html/,{timeout:8000});
   await page.waitForFunction(()=>document.getElementById('headerPerson')?.textContent==='👤 เพิ่มยาให้: ยายปุ'&&document.getElementById('personArea')?.hidden===true&&!document.getElementById('person'),null,{timeout:8000});
+  await page.waitForFunction(()=>{const img=document.querySelector('#headerPerson .phms-person-avatar img');return img?.complete&&img.naturalWidth>0;},null,{timeout:8000});
+  console.log('BROWSER_MEDICATION_LOCKED_HEADER_AVATAR_PASS');
   const med=await page.evaluate(()=>({
    version:document.querySelector('.version')?.textContent?.trim(),
    personBanner:document.getElementById('headerPerson')?.textContent?.trim(),
@@ -750,7 +755,8 @@ try {
   assert.equal(await page.locator('#headerPerson').textContent(),'ยังไม่ได้เลือกบุคคล');
   assert.equal(await page.locator('#medPersonCards .phms-person-member').count(),3);
   assert.equal(await page.locator('#medPersonCards .phms-person-avatar').first().evaluate(el=>getComputedStyle(el).borderTopColor),'rgb(170, 187, 204)');
-  assert.equal(await page.locator('#medPersonCards .phms-person-avatar img').first().evaluate(img=>img.complete&&img.naturalWidth>0),true,'Medication person avatar must render the signed profile photo');
+  await page.waitForFunction(()=>{const img=document.querySelector('#medPersonCards .phms-person-avatar img');return img?.complete&&img.naturalWidth>0;},null,{timeout:8000});
+  console.log('BROWSER_MEDICATION_PICKER_AVATAR_PASS');
   assert.equal(await page.locator('#medPersonCards .phms-person-member').first().evaluate(el=>getComputedStyle(el).borderTopColor),'rgb(170, 187, 204)');
   const more=page.locator('#medPersonCards .phms-person-more');
   assert.equal(await more.evaluate(el=>getComputedStyle(el).borderTopStyle),'dashed');
