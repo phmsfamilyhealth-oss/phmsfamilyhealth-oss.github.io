@@ -43,7 +43,7 @@ jobs:
               done
               grep -q 'id="prepEntry"' /tmp/phms-check
               grep -q 'id="prepAdd"' /tmp/phms-check
-              grep -q 'v2.4.90.112' /tmp/phms-check
+              grep -q 'v2.4.90.113' /tmp/phms-check
               grep -q 'phms-v24-appointment-confirm' /tmp/phms-check
               grep -q 'id="relatedCards"' /tmp/phms-check
               grep -q 'function thaiSourceDate' /tmp/phms-check
