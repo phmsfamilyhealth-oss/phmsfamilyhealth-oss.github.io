@@ -69,11 +69,20 @@ try{
  }));
  await page.goto(base+'?member='+member,{waitUntil:'load'});
  await page.waitForFunction(()=>document.getElementById('personSelect')?.value==='11111111-1111-4111-8111-111111111111');
- await page.waitForFunction(()=>{
-  const area=document.getElementById('draftOpenArea'),button=document.getElementById('systemDraftOpen');
-  const editor=document.getElementById('editor');
-  return area&&!area.hidden&&button&&!button.disabled&&editor&&editor.getBoundingClientRect().height>0;
- });
+ try{
+  await page.waitForFunction(()=>{
+   const area=document.getElementById('draftOpenArea'),button=document.getElementById('systemDraftOpen');
+   const editor=document.getElementById('editor');
+   return area&&!area.hidden&&button&&!button.disabled&&editor&&editor.getBoundingClientRect().height>0;
+  },{timeout:8000});
+ }catch(error){
+  const diagnostic=await page.evaluate(()=>{
+   const area=document.getElementById('draftOpenArea'),button=document.getElementById('systemDraftOpen'),editor=document.getElementById('editor'),select=document.getElementById('personSelect');
+   return {areaHidden:area?.hidden,buttonDisabled:button?.disabled,buttonRect:button?.getBoundingClientRect().toJSON(),editorHidden:editor?.hidden,editorRect:editor?.getBoundingClientRect().toJSON(),editorDisplay:editor?getComputedStyle(editor).display:null,gate:document.documentElement.dataset.phmsAccess,person:select?.value,token:window.liff?.getIDToken?.(),connection:document.getElementById('connectionStatus')?.textContent,personStatus:document.getElementById('personStatus')?.textContent};
+  });
+  console.log('DRAFT_READY_DIAGNOSTIC',JSON.stringify(diagnostic));
+  throw error;
+ }
  const layout=await page.evaluate(()=>{
   const open=document.getElementById('draftOpenArea'),save=document.getElementById('systemDraftBar');
   const person=document.getElementById('personPicker'),review=document.getElementById('review');
