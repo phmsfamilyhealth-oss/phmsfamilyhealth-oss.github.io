@@ -7202,7 +7202,7 @@ function restoreAppointmentPersonFields(values){
  }
 }
 $('personSelect').addEventListener('change',()=>{
- const retainedScrollY=window.scrollY,previousPerson=appointmentPersonStateKey||'';
+ const retainedScrollY=window.scrollY,previousPerson=appointmentPersonStateKey||memberId||'';
  const nextPerson=$('personSelect').value;
  if(previousPerson)appointmentPersonStateCache.set(previousPerson,snapshotAppointmentPersonFields());
  editingAppointmentPerson=false;
