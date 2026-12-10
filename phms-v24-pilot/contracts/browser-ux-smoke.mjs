@@ -710,6 +710,7 @@ try {
    const resetThings=page.locator('#prepDisclosure-things');
    if(!(await resetThings.evaluate(x=>x.open)))await resetThings.locator(':scope > summary').click();
    await page.locator('#prepItems .checklist-row button.phms-delete-button').first().click();
+   await page.waitForFunction(()=>document.querySelectorAll('#prepItems .checklist-row textarea[aria-label^="แก้ไขรายการ"]').length===1);
    assert.equal((await checklistValues()).length,1);
    await page.locator('#resetAppointmentDraft').click();
    await page.locator('#confirmAppointmentReset').click();
