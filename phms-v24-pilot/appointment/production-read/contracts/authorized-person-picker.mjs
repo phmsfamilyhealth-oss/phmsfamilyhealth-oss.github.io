@@ -1,22 +1,19 @@
 // Profile enrichment runs only after category authorization; additionally enforce persons/view.
-async function visualProfile(supabase,actor,rows,centralCanAccess,signPersonPhoto){
+async function visualProfile(supabase,actor,rows,centralCanAccess,signPersonPhoto,getPersonPhoto){
  const map=new Map();
  let inlineBudget=3*1024*1024; // Bound the authorized response across all families.
  for(let offset=0;offset<rows.length;offset+=4){
   await Promise.all(rows.slice(offset,offset+4).map(async row=>{
    try{
     if(await centralCanAccess(actor.userId,row.id,'persons','view')!==true)return;
-    const [color,pref,photos]=await Promise.all([
-     supabase.from('person_ui_preferences').select('card_color').eq('person_id',row.person_id).maybeSingle(),
-     supabase.from('person_photo_preferences').select('photo_id').eq('viewer_user_id',actor.userId).eq('family_person_id',row.id).maybeSingle(),
-     supabase.from('person_photos').select('id,uploaded_by,visibility,is_person_shared_default,object_name,bucket_id,mime_type,byte_size').eq('family_person_id',row.id).eq('family_id',row.family_id).eq('person_id',row.person_id).eq('status','active').order('created_at',{ascending:false}).limit(100)
-    ]);
+    const color=await supabase.from('person_ui_preferences').select('card_color').eq('person_id',row.person_id).maybeSingle();
     const value=String(color.data?.card_color||'');
     const profile={cardColor:/^#[0-9a-f]{6}$/i.test(value)?value:null,avatarUrl:null};
     map.set(row.id,profile);
-    if(photos.error||!Array.isArray(photos.data))return;
-    const allowed=photos.data.filter(p=>(p.visibility==='shared'||p.uploaded_by===actor.userId)&&p.bucket_id==='phms-person-photos'&&typeof p.object_name==='string'&&/^image\/(jpeg|png|webp|gif)$/.test(p.mime_type||''));
-    const photo=allowed.find(p=>p.id===pref.data?.photo_id)||allowed.find(p=>p.visibility==='shared'&&p.is_person_shared_default);
+    // The photo tables intentionally have no service_role SELECT grants in PostgREST.
+    // Query only a canonical authorized family-person through the trusted SQL driver.
+    const photo=typeof getPersonPhoto==='function'?await getPersonPhoto(actor.userId,row.id):null;
+    if(photo&&(photo.bucket_id!=='phms-person-photos'||typeof photo.object_name!=='string'||!/^image\/(jpeg|png|webp|gif)$/.test(photo.mime_type||'')))return;
     if(!photo)return;
     const size=Number(photo.byte_size);
     const inlineLimit=Number.isFinite(size)&&size>0&&size<=512*1024&&size<=inlineBudget?size:0;
@@ -30,7 +27,7 @@ async function visualProfile(supabase,actor,rows,centralCanAccess,signPersonPhot
 }
 // Trusted owner-pilot member discovery. No family or actor identifier is accepted from the browser.
 const response=(body,status=200)=>new Response(JSON.stringify(body),{status,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store'}});
-export function makeAuthorizedPersonPicker({supabase,verifyLineIdentity,isReleaseEnabled,centralCanAccess,getActivePerson,signPersonPhoto}={}){
+export function makeAuthorizedPersonPicker({supabase,verifyLineIdentity,isReleaseEnabled,centralCanAccess,getActivePerson,signPersonPhoto,getPersonPhoto}={}){
  if(!supabase?.from||[verifyLineIdentity,isReleaseEnabled,centralCanAccess].some(x=>typeof x!=='function'))throw Error('person_picker_not_configured');
  return async function listPeople(request,raw){
   if(request.method!=='POST'||raw?.action!=='person_options')return response({ok:false,error:'invalid_request'},400);
@@ -72,7 +69,7 @@ export function makeAuthorizedPersonPicker({supabase,verifyLineIdentity,isReleas
     const n=byId.get(row.person_id);
     return n?{id:row.id,name:String(customById.get(row.id)||String(n.nickname||'').trim()||[n.first_name,n.last_name].filter(Boolean).join(' ').trim()||String(n.display_name||'').trim()||'สมาชิกครอบครัว').slice(0,160)}:null;
    }).filter(Boolean);
-   const visuals=await visualProfile(supabase,actor,authorized,centralCanAccess,signPersonPhoto);
+   const visuals=await visualProfile(supabase,actor,authorized,centralCanAccess,signPersonPhoto,getPersonPhoto);
    for(const p of people)Object.assign(p,visuals.get(p.id)||{cardColor:null,avatarUrl:null});
    // Only share the currently selected PHMS LINE context when that person is in
    // the actor's independently authorized appointment-create list.
