@@ -289,7 +289,7 @@ test('LINE boot uses shared phase controller and bounded authorized member read'
  for(const form of [page,med]){
   assert.ok(form.includes('../shared/connection-status.mjs?v=2'));
   assert.ok(form.includes('../shared/connection-status.css?v=6'));
-  assert.ok(form.includes('../shared/form-layout.css?v=12'));
+  assert.ok(form.includes('../shared/form-layout.css?v=13'));
   assert.ok(form.includes('window.phmsConnection.openLine'));
   assert.ok(form.includes('window.phmsConnection.readPeople'));
   assert.ok(form.includes('data-phms-access="pending"'));
@@ -508,8 +508,8 @@ test('category canvases remain independent of the access gate',()=>{
  assert.equal(med,readFileSync(new URL('../medication/v2.4.64.html',import.meta.url),'utf8'));
  assert.equal(med,readFileSync(new URL('../medication/v2.4.65.html',import.meta.url),'utf8'));
  assert.equal(med,readFileSync(new URL('../medication/v2.4.66.html',import.meta.url),'utf8'));
- assert.ok(med.includes('>v2.4.67</span>'));assert.ok(page.includes('>v2.4.90.104</span>'));
- assert.equal(med,readFileSync(new URL('../medication/v2.4.67.html',import.meta.url),'utf8'));
+ assert.ok(med.includes(' >v2.4.68</span>'));assert.ok(page.includes(' >v2.4.90.105</span>'));
+ assert.equal(med,readFileSync(new URL('../medication/v2.4.68.html',import.meta.url),'utf8'));
  assert.ok(med.includes('data-phms-entry="medication" data-phms-access="pending"'));
  assert.ok(layout.includes('--phms-page-bg:#f8f5f6;--phms-header-bg:#fff4f6'));
  assert.ok(layout.includes('--phms-page-bg:#f7f6f2;--phms-header-bg:#fff8ec'));
@@ -556,6 +556,17 @@ test('medication and appointment header controls use one shared geometry contrac
   'height:var(--phms-header-font-hit-height)!important',
   'height:var(--phms-header-mode-height)!important'
  ])assert.ok(layout.includes(token),'Missing shared header geometry: '+token);
- assert.ok(med.includes('../shared/form-layout.css?v=12'));
- assert.ok(page.includes('../shared/form-layout.css?v=12'));
+ assert.ok(med.includes('../shared/form-layout.css?v=13'));
+ assert.ok(page.includes('../shared/form-layout.css?v=13'));
+});
+
+
+test('appointment person changes preserve scroll and do not focus the title field',()=>{
+ assert.ok(page.includes('const retainedScrollY=window.scrollY'));
+ assert.ok(page.includes('requestAnimationFrame(()=>window.scrollTo(0,retainedScrollY))'));
+ assert.ok(page.includes('function resetCurrentAppointmentDraft({focusPurpose=false}={})'));
+});
+test('shared person picker supports tap-again deselection',()=>{
+ const picker=readFileSync(new URL('../shared/person-picker.mjs',import.meta.url),'utf8');
+ assert.ok(picker.includes("select.value='';select.dispatchEvent(new Event('change',{bubbles:true}))"));
 });

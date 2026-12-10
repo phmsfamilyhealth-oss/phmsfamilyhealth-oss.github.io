@@ -86,7 +86,12 @@
   select.classList.add('phms-person-native');select.tabIndex=-1;select.setAttribute('aria-hidden','true');
   const redraw=()=>window.phmsRenderPersonPicker(host,select,opts);
   function button(text,cls,click,pressed){const el=document.createElement('button');el.type='button';el.className='phms-person-option '+cls;el.textContent=text;if(pressed!==undefined)el.setAttribute('aria-pressed',String(pressed));el.addEventListener('click',click);host.append(el);return el;}
-  function choose(o){if(o.value===select.value){state.changing=false;redraw();return;}if(opts.beforeChange&&opts.beforeChange(o.value,select.value)===false)return;
+  function choose(o){if(o.value===select.value){
+    if(opts.allowDeselect===false){state.changing=false;redraw();return;}
+    if(opts.beforeChange&&opts.beforeChange('',select.value)===false)return;
+    select.value='';select.dispatchEvent(new Event('change',{bubbles:true}));
+    state.changing=false;state.expanded=false;state.last='';if(host.isConnected)redraw();return;
+   }if(opts.beforeChange&&opts.beforeChange(o.value,select.value)===false)return;
    const previous=select.value;
    const commit=()=>{if(!host.isConnected||select.value!==previous||o.disabled||!Array.from(select.options).includes(o))return;if(opts.beforeChange&&opts.beforeChange(o.value,previous)===false)return;select.value=o.value;select.dispatchEvent(new Event('change',{bubbles:true}));if(host.isConnected)redraw();};
    commit();}
