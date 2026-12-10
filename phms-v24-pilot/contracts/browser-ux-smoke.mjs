@@ -237,6 +237,49 @@ try {
      assert.equal(actual.headerGap,14);assert.equal(actual.legendGap,12);assert.equal(actual.headingGap,12);assert.equal(actual.gridGap,'8px');
     }
    }
+   // Direct person selection: exercise the real user action, not only the unselected form.
+   await page.locator('#personSelectionCard .phms-person-member').first().click();
+   await layoutPage.locator('#medPersonCards .phms-person-member').first().click();
+   await page.waitForFunction(()=>document.getElementById('personSelect').value&& !document.getElementById('relatedAppointmentBox').hidden);
+   await layoutPage.waitForFunction(()=>document.getElementById('person').value && !document.querySelector('.kind-cards button').disabled);
+   const selectedBottom=(p,med)=>p.evaluate(m=>{
+    const panel=document.querySelector(m?'#edit':'#editor');
+    const grid=panel.querySelector(m?'.kind-cards':'.scenario-grid');
+    const disclosure=m?null:document.getElementById('relatedAppointmentBox');
+    const visible=!!disclosure&&!disclosure.hidden&&getComputedStyle(disclosure).display!=='none';
+    const last=visible?disclosure:grid;
+    return {gap:Math.round((panel.getBoundingClientRect().bottom-last.getBoundingClientRect().bottom)*100)/100,
+     related:visible,enabled:!grid.querySelector('button').disabled,pressed:!!grid.querySelector('button[aria-pressed="true"]')};
+   },med);
+   for(const width of [360,390,680]){
+    await page.setViewportSize({width,height:844});await layoutPage.setViewportSize({width,height:844});
+    for(const size of ['normal','large']){
+     for(const p of [page,layoutPage])if(await p.locator('html').getAttribute('data-phms-type')!==size)await p.locator('#phmsFontToggle').click();
+     const appt=await selectedBottom(page,false),med=await selectedBottom(layoutPage,true);
+     console.log('SELECTED_CHOICE_BOTTOM_GAP',width,size,JSON.stringify({appt,med}));
+     assert.equal(appt.related,true,'Existing appointment disclosure must stay visible');
+     assert.equal(appt.enabled,true);assert.equal(med.enabled,true);
+     assert.equal(appt.pressed,false);assert.equal(med.pressed,false);
+     assert.ok(Math.abs(appt.gap-med.gap)<=1,'Selected-person last-visible-element clearance must match medication: '+JSON.stringify({appt,med}));
+    }
+   }
+   // Check no related records through the actual read route, with selected person retained.
+   const noRelatedRoute=async route=>{
+    let data={};try{data=JSON.parse(route.request().postData()||'{}')}catch{}
+    if(data.action!=='appointment_sources')return route.fallback();
+    await route.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify({ok:true,appointments:[]})});
+   };
+   await page.route('**/functions/v1/phms-v24-appointment-read',noRelatedRoute);
+   await page.goto(base+'?member='+member,{waitUntil:'load'});
+   await page.waitForFunction(()=>document.documentElement.dataset.phmsAccess==='ready'&&document.getElementById('personSelect').value);
+   await page.waitForFunction(()=>document.getElementById('relatedAppointmentBox').hidden);
+   const noRelated=await selectedBottom(page,false),medSelected=await selectedBottom(layoutPage,true);
+   console.log('SELECTED_NO_RELATED_BOTTOM_GAP',JSON.stringify({noRelated,medSelected}));
+   assert.equal(noRelated.related,false);assert.equal(noRelated.enabled,true);
+   assert.ok(Math.abs(noRelated.gap-medSelected.gap)<=1);
+   await page.unroute('**/functions/v1/phms-v24-appointment-read',noRelatedRoute);
+   await page.goto(base,{waitUntil:'load'});
+   await page.waitForFunction(()=>document.documentElement.dataset.phmsAccess==='ready');
    await page.setViewportSize({width:390,height:844});await layoutPage.close();
    console.log('BROWSER_SHARED_FORM_LAYOUT_PARITY_PASS');
 
