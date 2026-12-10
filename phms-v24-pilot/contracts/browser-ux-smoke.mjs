@@ -74,7 +74,7 @@ try {
   const context=await browser.newContext({viewport:{width:390,height:844},locale:'th-TH'});
   const page=await context.newPage();
   const errors=[];
-  page.on('pageerror', e=>errors.push(e.message));
+  page.on('pageerror', e=>errors.push(e.stack||e.message));
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
   await page.route('https://buxvdlfrikpwdscdlcfd.supabase.co/storage/v1/object/sign/phms-person-photos/**',route=>route.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="2" height="2"><rect width="2" height="2" fill="black"/></svg>'}));
   await page.route('https://static.line-scdn.net/liff/edge/2/sdk.js',route=>route.fulfill({
