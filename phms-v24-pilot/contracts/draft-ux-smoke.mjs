@@ -73,7 +73,7 @@ try{
   await page.waitForFunction(()=>{
    const area=document.getElementById('draftOpenArea'),button=document.getElementById('systemDraftOpen');
    const editor=document.getElementById('editor');
-   return area&&!area.hidden&&button&&!button.disabled&&editor&&editor.getBoundingClientRect().height>0;
+   return area&&area.hidden&&button&&!button.disabled&&editor&&editor.getBoundingClientRect().height>0&&document.querySelector('#draftChoiceList .phms-draft-list-title')?.textContent.includes('ยังไม่มีร่างนัดหมาย');
   },{timeout:8000});
  }catch(error){
   const diagnostic=await page.evaluate(()=>{
@@ -100,25 +100,16 @@ try{
  assert.match(layout.saveText,/บันทึกไว้กรอกต่อ/);
  assert.match(layout.openText,/คลังร่างนัดหมาย/);
 
- // Nonexistent draft returns actionable text; never erases the form.
- await page.locator('#systemDraftOpen').click();
- try{
-  await page.waitForFunction(()=>document.getElementById('draftLibraryDialog').open&&document.querySelector('#draftChoiceList .phms-draft-list-title')?.textContent.includes('ยังไม่มีร่างนัดหมาย'),{timeout:7000});
- }catch(error){
-  const diagnostic=await page.evaluate(()=>{
-   const dlg=document.getElementById('draftLibraryDialog'),list=document.getElementById('draftChoiceList'),area=document.getElementById('draftOpenArea'),button=document.getElementById('systemDraftOpen');
-   return {dialogOpen:dlg?.open,listText:list?.textContent,status:document.getElementById('draftOpenStatus')?.textContent,areaHidden:area?.hidden,buttonDisabled:button?.disabled,person:document.getElementById('personSelect')?.value,token:window.liff?.getIDToken?.(),gate:document.documentElement.dataset.phmsAccess,connection:document.getElementById('connectionStatus')?.textContent};
-  });
-  console.log('DRAFT_LIBRARY_DIAGNOSTIC',JSON.stringify({diagnostic,calls}));
-  throw error;
- }
+ // A verified empty library is hidden and does not interrupt entry.
  assert.equal(stored,null);
- await page.locator('#draftLibraryDialog .phms-draft-accept').click();
+ assert.equal(await page.locator('#draftOpenArea').evaluate(el=>el.hidden),true);
+ assert.equal(await page.locator('#draftPromptDialog').evaluate(el=>el.open),false);
  await page.locator('.scenario-option[data-scenario="booked"]').click();
  await page.locator('#purpose').evaluate(el=>{el.value='ตรวจเข่าครั้งแรก';el.dispatchEvent(new Event('input',{bubbles:true}));});
  await page.locator('#additionalNote').evaluate(el=>{el.value='หมายเหตุทดสอบ';el.dispatchEvent(new Event('input',{bubbles:true}));});
  await page.locator('#systemDraftSave').click();
  await page.waitForFunction(()=>document.getElementById('draftSaveStatus').textContent.includes('เก็บร่างแล้ว'));
+ await page.waitForFunction(()=>!document.getElementById('draftOpenArea').hidden&&document.getElementById('systemDraftOpen').textContent.includes('1 ร่าง'));
  assert.equal(stored.fields.purpose,'ตรวจเข่าครั้งแรก');
  assert.equal(stored.fields.additionalNote,'หมายเหตุทดสอบ');
  assert.equal(await page.locator('#draftManagement').evaluate(el=>el.hidden),false);
@@ -147,6 +138,7 @@ try{
  await page.locator('#draftDeleteDialog .phms-draft-danger').click();
  await page.waitForFunction(()=>document.getElementById('draftOpenStatus').textContent.includes('ลบร่างแล้ว'));
  assert.equal(stored,null);
+ assert.equal(await page.locator('#draftOpenArea').evaluate(el=>el.hidden),true);
  assert.equal(await page.locator('#draftManagement').evaluate(el=>el.hidden),true);
  assert.equal(await page.locator('#purpose').inputValue(),'ตรวจเข่าครั้งแรก','Deleting stored draft must not clear current form');
  assert.ok(calls.includes('draft_list')&&calls.includes('draft_get')&&calls.includes('draft_save')&&calls.includes('draft_delete'));
