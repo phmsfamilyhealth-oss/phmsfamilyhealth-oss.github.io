@@ -508,7 +508,7 @@ test('category canvases remain independent of the access gate',()=>{
  assert.equal(med,readFileSync(new URL('../medication/v2.4.64.html',import.meta.url),'utf8'));
  assert.equal(med,readFileSync(new URL('../medication/v2.4.65.html',import.meta.url),'utf8'));
  assert.equal(med,readFileSync(new URL('../medication/v2.4.66.html',import.meta.url),'utf8'));
- assert.ok(med.includes('>v2.4.70</span>'));assert.ok(page.includes('  >v2.4.90.108</span>'));
+ assert.ok(med.includes('>v2.4.70</span>'));assert.ok(page.includes('  >v2.4.90.109</span>'));
  assert.equal(med,readFileSync(new URL('../medication/v2.4.70.html',import.meta.url),'utf8'));
  assert.ok(med.includes('data-phms-entry="medication" data-phms-access="pending"'));
  assert.ok(layout.includes('--phms-page-bg:#f8f5f6;--phms-header-bg:#fff4f6'));
@@ -563,7 +563,8 @@ test('medication and appointment header controls use one shared geometry contrac
 
 test('appointment person changes preserve scroll and do not focus the title field',()=>{
  assert.ok(page.includes('const retainedScrollY=window.scrollY'));
- assert.ok(page.includes('requestAnimationFrame(()=>window.scrollTo(0,retainedScrollY))'));
+ assert.ok(page.includes('requestAnimationFrame(()=>requestAnimationFrame(()=>{'));
+  assert.ok(page.includes('window.scrollTo({top:retainedScrollY,behavior:\'auto\'})'));
  assert.ok(page.includes('function resetCurrentAppointmentDraft({focusPurpose=false}={})'));
 });
 test('shared person picker supports tap-again deselection',()=>{
