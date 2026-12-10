@@ -165,13 +165,15 @@ try{
  assert.equal([...drafts.values()].filter(row=>row.person===member2).length,0);
 
  // Switching person does not expose the previous person's drafts; returning shows one prompt.
- await page.evaluate(id=>{
+ const scrollBefore=await page.evaluate(id=>{
   const max=Math.max(0,document.documentElement.scrollHeight-window.innerHeight);
   window.scrollTo(0,Math.min(320,max));
   window.__scrollBeforePersonSwitch=window.scrollY;
   const select=document.getElementById('personSelect');select.value=id;
   select.dispatchEvent(new Event('change',{bubbles:true}));
+  return window.__scrollBeforePersonSwitch;
  },member2);
+ assert.ok(scrollBefore>100,'Person-switch test must start from a real non-zero scroll position');
  await page.waitForFunction(()=>document.getElementById('personSelect').value==='11111111-1111-4111-8111-111111111112');
  await page.waitForFunction(()=>Math.abs(window.scrollY-window.__scrollBeforePersonSwitch)<=2,null,{timeout:3000});
  const switchFocus=await page.evaluate(()=>document.activeElement?.id||'');
