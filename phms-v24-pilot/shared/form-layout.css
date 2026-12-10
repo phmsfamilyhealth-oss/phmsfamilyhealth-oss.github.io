@@ -125,3 +125,34 @@ html:is([data-phms-access="pending"],[data-phms-access="blocked"]) body main #ed
 html:is([data-phms-access="pending"],[data-phms-access="blocked"]) body main #editor#editor.unified-appointment-editor > .phms-appointment-header{
  margin-bottom:0!important;
 }
+
+/* v1.4: category canvas is independent of access state.
+ * Keep the header-only card seamless but visually distinct from the surrounding page.
+ * Never reuse the appointment canvas in the medication route or LIFF handoff. */
+html[data-phms-entry="medication"]{
+ --phms-page-bg:#eedce2;--phms-header-bg:#fff4f6;--phms-frame-border:#d8b3be;
+}
+html[data-phms-entry="appointment"]{
+ --phms-page-bg:#ede2d0;--phms-header-bg:#fff8ec;--phms-frame-border:#d2bda1;
+}
+html:is([data-phms-entry="medication"],[data-phms-entry="appointment"]),
+html:is([data-phms-entry="medication"],[data-phms-entry="appointment"]) body{
+ background:var(--phms-page-bg)!important;
+}
+html:is([data-phms-entry="medication"],[data-phms-entry="appointment"]) body main{
+ background:transparent!important;
+}
+html[data-phms-entry="medication"] body main #edit#edit.panel,
+html[data-phms-entry="appointment"] body main #editor#editor.unified-appointment-editor{
+ border-right-color:var(--phms-frame-border)!important;
+ border-bottom-color:var(--phms-frame-border)!important;
+ border-left-color:var(--phms-frame-border)!important;
+}
+html[data-phms-entry="medication"] body main #edit#edit.panel > .phms-medication-header,
+html[data-phms-entry="appointment"] body main #editor#editor.unified-appointment-editor > .phms-appointment-header{
+ background:var(--phms-header-bg)!important;
+}
+html[data-phms-entry="medication"]:is([data-phms-access="pending"],[data-phms-access="blocked"]) body main #edit#edit.panel,
+html[data-phms-entry="appointment"]:is([data-phms-access="pending"],[data-phms-access="blocked"]) body main #editor#editor.unified-appointment-editor{
+ background:var(--phms-header-bg)!important;
+}

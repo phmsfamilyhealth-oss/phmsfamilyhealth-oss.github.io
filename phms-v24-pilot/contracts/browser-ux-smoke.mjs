@@ -33,13 +33,17 @@ async function assertLoadingSurface(page,category,changeState=false){
   const card=document.querySelector(category==='medication'?'#edit.panel':'#editor.unified-appointment-editor');
   const header=card?.querySelector(category==='medication'?'.phms-medication-header':'.phms-appointment-header');
   if(!card||!header)throw Error('loading card missing');
-  function read(){const c=getComputedStyle(card),h=getComputedStyle(header);return {card:c.backgroundColor,header:h.backgroundColor,padding:c.paddingBottom,margin:h.marginBottom,seam:Math.round(card.getBoundingClientRect().bottom-header.getBoundingClientRect().bottom-parseFloat(c.borderBottomWidth))};}
-  const out={};try{if(changeState){for(const state of ['pending','blocked']){root.dataset.phmsAccess=state;out[state]=read();}}else{out[previous]=read();}}finally{if(changeState)root.dataset.phmsAccess=previous;}
+  function read(){const c=getComputedStyle(card),h=getComputedStyle(header);return {page:getComputedStyle(root).backgroundColor,body:getComputedStyle(document.body).backgroundColor,card:c.backgroundColor,header:h.backgroundColor,padding:c.paddingBottom,margin:h.marginBottom,seam:Math.round(card.getBoundingClientRect().bottom-header.getBoundingClientRect().bottom-parseFloat(c.borderBottomWidth))};}
+  const originalPage=getComputedStyle(root).backgroundColor;const out={};try{if(changeState){for(const state of ['pending','blocked']){root.dataset.phmsAccess=state;out[state]=read();}}else{out[previous]=read();}}finally{if(changeState)root.dataset.phmsAccess=previous;}
+  if(getComputedStyle(root).backgroundColor!==originalPage)throw Error("page canvas changed after access transition");
   return out;
  },{category,changeState});
  assert.ok(Object.keys(actual).length);
  for(const [state,result] of Object.entries(actual)){
   assert.ok(['pending','blocked'].includes(state));
+  assert.equal(result.page,category==="medication"?"rgb(238, 220, 226)":"rgb(237, 226, 208)");
+  assert.equal(result.body,result.page);
+  assert.notEqual(result.page,result.header,category+" canvas must contrast with header");
   assert.equal(result.card,result.header,category+' '+state+' must have one surface');
   assert.equal(result.padding,'0px');assert.equal(result.margin,'0px');
   assert.ok(Math.abs(result.seam)<=1,category+' '+state+' white seam: '+JSON.stringify(result));
@@ -744,6 +748,7 @@ try {
    assert.equal(await page.locator('.phms-appointment-header').isVisible(),false);
    assert.equal(await page.locator('#connectionStatus').getAttribute('data-theme'),'medication');
    assert.equal(await page.locator('#connectionStatus').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 244, 246)');
+   assert.equal(await page.locator('html').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(238, 220, 226)');
    assert.equal(await page.title(),'PHMS — เพิ่มข้อมูลยา');
    console.log('BROWSER_MEDICATION_STARTUP_STAGE_'+step+'_PASS');
   }

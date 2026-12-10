@@ -289,7 +289,7 @@ test('LINE boot uses shared phase controller and bounded authorized member read'
  for(const form of [page,med]){
   assert.ok(form.includes('../shared/connection-status.mjs?v=2'));
   assert.ok(form.includes('../shared/connection-status.css?v=3'));
-  assert.ok(form.includes('../shared/form-layout.css?v=2'));
+  assert.ok(form.includes('../shared/form-layout.css?v=3'));
   assert.ok(form.includes('window.phmsConnection.openLine'));
   assert.ok(form.includes('window.phmsConnection.readPeople'));
   assert.ok(form.includes('data-phms-access="pending"'));
@@ -490,4 +490,16 @@ test('private person photo metadata bypasses no permissions and uses only the au
   assert.ok(server.includes("ph.visibility='shared' or ph.uploaded_by=$1::uuid"));
   assert.ok(server.includes('getPersonPhoto}'));
  }
+});
+
+test('category canvases remain independent of the access gate',()=>{
+ const layout=readFileSync(new URL('../shared/form-layout.css',import.meta.url),'utf8');
+ const med=readFileSync(new URL('../medication/index.html',import.meta.url),'utf8');
+ const versioned=readFileSync(new URL('../medication/v2.4.55.html',import.meta.url),'utf8');
+ assert.equal(med,versioned);
+ assert.ok(med.includes('data-phms-entry="medication" data-phms-access="pending"'));
+ assert.ok(layout.includes('--phms-page-bg:#eedce2;--phms-header-bg:#fff4f6'));
+ assert.ok(layout.includes('--phms-page-bg:#ede2d0;--phms-header-bg:#fff8ec'));
+ assert.ok(!med.includes('color:#292529;background:#f7f6f3'));
+ assert.ok(page.includes('html[data-phms-entry="medication"] body{background:#eedce2!important}'));
 });
