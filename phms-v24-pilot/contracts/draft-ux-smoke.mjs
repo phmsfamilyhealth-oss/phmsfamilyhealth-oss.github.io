@@ -172,7 +172,7 @@ try{
   select.dispatchEvent(new Event('change',{bubbles:true}));
  },member);
  await page.waitForFunction(()=>document.getElementById('draftPromptDialog').open);
- assert.equal(await page.locator('#purpose').inputValue(),'ติดตามเบาหวาน','Switching back must restore that person's unfinished form');
+ assert.equal(await page.locator('#purpose').inputValue(),'ติดตามเบาหวาน','Switching back must restore the same-person unfinished form');
  assert.match(await page.locator('#draftPromptText').textContent(),/ผู้ป่วยทดสอบ.*2 รายการ/);
  await page.locator('#draftPromptDialog button').filter({hasText:'ดูคลังร่างทั้งหมด'}).click();
  await page.waitForFunction(()=>document.getElementById('draftLibraryDialog').open);
