@@ -69,7 +69,11 @@ try{
  }));
  await page.goto(base+'?member='+member,{waitUntil:'load'});
  await page.waitForFunction(()=>document.getElementById('personSelect')?.value==='11111111-1111-4111-8111-111111111111');
- await page.waitForFunction(()=>document.getElementById('draftOpenArea')&&document.getElementById('systemDraftBar'));
+ await page.waitForFunction(()=>{
+  const area=document.getElementById('draftOpenArea'),button=document.getElementById('systemDraftOpen');
+  const editor=document.getElementById('editor');
+  return area&&!area.hidden&&button&&!button.disabled&&editor&&editor.getBoundingClientRect().height>0;
+ });
  const layout=await page.evaluate(()=>{
   const open=document.getElementById('draftOpenArea'),save=document.getElementById('systemDraftBar');
   const person=document.getElementById('personPicker'),review=document.getElementById('review');
