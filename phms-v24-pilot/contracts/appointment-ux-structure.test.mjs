@@ -497,7 +497,7 @@ test('category canvases remain independent of the access gate',()=>{
  const med=readFileSync(new URL('../medication/index.html',import.meta.url),'utf8');
  const versioned=readFileSync(new URL('../medication/v2.4.73.html',import.meta.url),'utf8');
  assert.equal(med,versioned);
- assert.ok(med.includes('>v2.4.73</span>'));assert.ok(page.includes('id="phmsUiVersion" class="phms-ui-version">v2.4.90.112</span>'));
+ assert.ok(med.includes('>v2.4.73</span>'));assert.ok(page.includes('id="phmsUiVersion" class="phms-ui-version">v2.4.90.113</span>'));
  assert.ok(med.includes('data-phms-entry="medication" data-phms-access="pending"'));
  assert.ok(med.includes('medicationPersonStateCache'));
  assert.ok(page.includes('appointmentPersonStateCache'));
