@@ -3716,10 +3716,10 @@ html[data-phms-entry="medication"] body main > #medicationStartup{
 #medicationStartup .startup-mode span:first-child{background:#963f50;color:#fff}
 html[data-phms-entry="medication"] #connectionStatus[data-state="loading"]{--phms-connection-bg:#fff4f6;--phms-connection-border:#d9a5b1;--phms-connection-ink:#823548}
 
-/* v2.4.90.111 — the person picker and draft trigger sit outside #editor. */
-#draftOpenArea.phms-draft-trigger{display:flex!important;flex-direction:row!important;align-items:flex-start!important;justify-content:flex-start!important;gap:7px!important;width:100%!important;min-width:0!important;margin:8px 0 12px!important;padding:0!important;border:0!important;background:transparent!important}
-#draftOpenArea.phms-draft-trigger[hidden]{display:none!important}
-#draftOpenArea.phms-draft-trigger>#systemDraftOpen{display:inline-flex!important;align-items:center!important;justify-content:center!important;align-self:flex-start!important;flex:0 0 auto!important;width:auto!important;min-width:0!important;max-width:100%!important;min-height:44px!important;padding:8px 13px!important;white-space:normal!important}
+/* v2.4.90.111 — override the legacy full-width draft trigger after person-picker relocation. */
+#editor #draftOpenArea.phms-draft-trigger{display:flex!important;flex-direction:row!important;align-items:flex-start!important;justify-content:flex-start!important;gap:7px!important;width:100%!important;min-width:0!important;margin:8px 0 12px!important;padding:0!important;border:0!important;background:transparent!important}
+#editor #draftOpenArea.phms-draft-trigger[hidden]{display:none!important}
+#editor #draftOpenArea.phms-draft-trigger>#systemDraftOpen{display:inline-flex!important;align-items:center!important;justify-content:center!important;align-self:flex-start!important;flex:0 0 auto!important;width:auto!important;min-width:0!important;max-width:100%!important;min-height:44px!important;padding:8px 13px!important;white-space:normal!important}
 </style></head><body><main>
 
 <p class="notice phms-connection-status" id="connectionStatus" role="status" aria-live="polite" data-state="loading" data-theme="appointment">⏳ กำลังเปิด LINE… (ขั้นที่ 1/3)</p><script>document.getElementById('connectionStatus').dataset.theme=document.documentElement.dataset.phmsEntry;</script>
