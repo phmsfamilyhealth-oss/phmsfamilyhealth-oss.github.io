@@ -109,13 +109,16 @@ try{
   saveBeforeReview:!!(document.getElementById('systemDraftBar').compareDocumentPosition(document.getElementById('review'))&Node.DOCUMENT_POSITION_FOLLOWING),
   deleteFolded:document.getElementById('draftManagement').hidden,
   saveHiddenInitially:getComputedStyle(document.getElementById('systemDraftBar')).display==='none',
-  openText:document.getElementById('systemDraftOpen').textContent
+  openText:document.getElementById('systemDraftOpen').textContent,
+   draftButtonWidth:document.getElementById('systemDraftOpen').getBoundingClientRect().width,
+   editorWidth:document.getElementById('editor').getBoundingClientRect().width
  }));
  assert.equal(layout.openAfterPerson,true,'Draft library trigger must follow person selection');
  assert.equal(layout.saveBeforeReview,true,'Save draft must appear before final review');
  assert.equal(layout.deleteFolded,true,'Legacy bulk-delete control must stay hidden');
  assert.equal(layout.saveHiddenInitially,true,'Save draft must remain hidden before minimum fields are complete');
  assert.match(layout.openText,/คลังร่างนัดหมาย/);
+ assert.ok(layout.draftButtonWidth<layout.editorWidth*.75,'Draft library trigger must remain compact');
 
  // Empty library: no automatic prompt, and the library is opened only on request.
  await page.waitForFunction(()=>!document.getElementById('draftPromptDialog').open);
@@ -130,6 +133,8 @@ try{
  assert.equal(await page.locator('#systemDraftBar').isVisible(),false,'A type alone must not reveal Save draft');
  await page.locator('#purpose').fill('ตรวจเข่าครั้งแรก');
  await page.waitForFunction(()=>getComputedStyle(document.getElementById('systemDraftBar')).display!=='none');
+ const saveGeometry=await page.locator('#systemDraftSave').evaluate(el=>({button:el.getBoundingClientRect().width,bar:el.parentElement.getBoundingClientRect().width}));
+ assert.ok(saveGeometry.button>=saveGeometry.bar*.95,'Save draft button must span the full available width');
  await page.locator('#prepDisclosure-notes > summary').click();
  await page.locator('#additionalNote').fill('หมายเหตุทดสอบ');
  await page.locator('#systemDraftSave').click();
