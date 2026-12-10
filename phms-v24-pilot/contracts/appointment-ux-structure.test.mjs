@@ -495,9 +495,9 @@ test('private person photo metadata bypasses no permissions and uses only the au
 test('category canvases remain independent of the access gate',()=>{
  const layout=readFileSync(new URL('../shared/form-layout.css',import.meta.url),'utf8');
  const med=readFileSync(new URL('../medication/index.html',import.meta.url),'utf8');
- const versioned=readFileSync(new URL('../medication/v2.4.71.html',import.meta.url),'utf8');
+ const versioned=readFileSync(new URL('../medication/v2.4.72.html',import.meta.url),'utf8');
  assert.equal(med,versioned);
- assert.ok(med.includes('>v2.4.71</span>'));assert.ok(page.includes('id="phmsUiVersion" class="phms-ui-version">v2.4.90.109</span>'));
+ assert.ok(med.includes('>v2.4.72</span>'));assert.ok(page.includes('id="phmsUiVersion" class="phms-ui-version">v2.4.90.110</span>'));
  assert.ok(med.includes('data-phms-entry="medication" data-phms-access="pending"'));
  assert.ok(med.includes('medicationPersonStateCache'));
  assert.ok(page.includes('appointmentPersonStateCache'));
@@ -551,11 +551,19 @@ test('medication and appointment header controls use one shared geometry contrac
 });
 
 
-test('appointment person changes preserve scroll and do not focus the title field',()=>{
- assert.ok(page.includes('const retainedScrollY=window.scrollY'));
- assert.ok(page.includes('requestAnimationFrame(()=>requestAnimationFrame(()=>{'));
-  assert.ok(page.includes('window.scrollTo({top:retainedScrollY,behavior:\'auto\'})'));
- assert.ok(page.includes('function resetCurrentAppointmentDraft({focusPurpose=false}={})'));
+test('appointment person changes preserve per-person state and viewport without restarting the form',()=>{
+ assert.ok(page.includes('appointmentPersonStateCache.set(previousPerson,snapshotAppointmentPersonFields())'));
+ assert.ok(page.includes('appointmentPersonSwitchGeneration++'));
+ assert.ok(page.includes('function captureAppointmentScrollAnchor()'));
+ assert.ok(page.includes('function restoreAppointmentScrollAnchor(anchor,generation=appointmentPersonSwitchGeneration)'));
+ assert.ok(page.includes('resetCurrentAppointmentDraft({preserveOpenSections:true})'));
+ assert.ok(page.includes('loadSelectedCatalog(window.liff,readEndpoint,{keepFormVisible:true})'));
+ assert.ok(page.includes('if(memberId)requestAnimationFrame(()=>void loadAppointmentDrafts({prompt:false}));'));
+ assert.ok(page.includes('photoFiles:photoFiles.slice()'));
+ assert.ok(page.includes('primaryJourney:gallery(primaryJourney)'));
+ assert.ok(page.includes('visitStops:visitStops.map'));
+ assert.ok(page.includes('function maybeRestoreAppointmentProviderFields(person)'));
+ assert.ok(page.includes('if(appointmentPersonSwitching)return;'));
 });
 test('shared person picker supports tap-again deselection',()=>{
  const picker=readFileSync(new URL('../shared/person-picker.mjs',import.meta.url),'utf8');
@@ -589,6 +597,6 @@ test('shared person picker avoids duplicate redraw after person change event',()
 });
 
 test('appointment medication handoff opens the current released medication version',()=>{
- assert.ok(page.includes("medication/v2.4.71.html"));
- assert.ok(page.includes("target.searchParams.set('v','2.4.71')"));
+ assert.ok(page.includes("medication/v2.4.72.html"));
+ assert.ok(page.includes("target.searchParams.set('v','2.4.72')"));
 });
