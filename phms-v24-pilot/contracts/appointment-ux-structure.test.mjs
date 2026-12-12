@@ -613,7 +613,7 @@ test('medication dosage forms are progressively disclosed in four non-disease-fi
  assert.deepEqual([...listed].sort(),[...forms].sort());
  assert.equal(new Set(listed).size,listed.length);
  assert.ok(med.includes("if(a.formGroup)"));
- assert.ok(med.includes("data-expand=\\"form\\""));
+ assert.ok(med.includes('data-expand="form"'));
  assert.ok(med.includes('ไม่ต้องเลือกตามกลุ่มโรค'));
 });
 test('medication catalog suggestions require explicit label confirmation and preserve dosage dimensions',()=>{
@@ -622,7 +622,7 @@ test('medication catalog suggestions require explicit label confirmation and pre
  assert.ok(med.includes('function applyMedicationCatalogItem'));
  assert.ok(med.includes('ยืนยันว่าฉลากยาที่ถืออยู่ตรงกับรายการนี้หรือไม่?'));
  assert.ok(med.includes('releaseType'));
- assert.ok(med.includes("release_type:releaseType||null")===false || med.includes("field('releaseType'"));
+ assert.ok(med.includes("field('releaseType'"));
 });
 test('appointment medication handoff opens the current released medication version',()=>{
  assert.ok(page.includes("medication/v2.4.85.html"));
