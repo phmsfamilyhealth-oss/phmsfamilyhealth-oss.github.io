@@ -530,8 +530,8 @@ const catalogFormMap={
  'injection':'ยาฉีด','solution for injection':'ยาฉีด','suppository':'ยาเหน็บ','transdermal patch':'แผ่นแปะยา'
 };
 const catalogRouteMap={oral:'รับประทาน',ophthalmic:'หยอดตา',eye:'หยอดตา',otic:'หยอดหู',ear:'หยอดหู',nasal:'หยอด / พ่นจมูก',topical:'ทาภายนอก',inhalation:'พ่น / สูด',inhaled:'พ่น / สูด',intravenous:'ฉีด',intramuscular:'ฉีด',subcutaneous:'ฉีด',injection:'ฉีด',rectal:'เหน็บ',vaginal:'เหน็บ'};
-function catalogForm(value){const key=String(value||'').trim().toLowerCase().replace(/[_-]+/g,' ').replace(/\\s+/g,' ');return catalogFormMap[key]||''}
-function catalogRoute(value){const key=String(value||'').trim().toLowerCase().replace(/[_-]+/g,' ').replace(/\\s+/g,' ');return catalogRouteMap[key]||''}
+function catalogForm(value){const key=String(value||'').trim().toLowerCase().replace(/[_-]+/g,' ').replace(/\s+/g,' ');return catalogFormMap[key]||''}
+function catalogRoute(value){const key=String(value||'').trim().toLowerCase().replace(/[_-]+/g,' ').replace(/\s+/g,' ');return catalogRouteMap[key]||''}
 function setMedicationCatalogMessage(message){const host=$('medicationCatalogSuggestions');if(!host)return;host.replaceChildren();host.hidden=!message;if(message){const p=document.createElement('p');p.className='med-catalog-status';p.textContent=message;host.append(p)}}
 function renderMedicationCatalogResults(items,query){
  const host=$('medicationCatalogSuggestions');if(!host)return;host.replaceChildren();host.hidden=false;
@@ -553,7 +553,7 @@ function applyMedicationCatalogItem(item,query){
  const strength=item.strength_value&&item.strength_unit?item.strength_value+' '+item.strength_unit:'ไม่ระบุความแรงในฐานข้อมูล';
  const route=item.default_route||'ไม่ระบุวิธีให้ยา';
  const display=(item.brand_name?item.brand_name+' ('+item.generic_name+')':item.generic_name)+' · '+strength+' · '+(item.dosage_form||'ไม่ระบุรูปแบบ')+' · '+route;
- if(!window.confirm('ยืนยันว่าฉลากยาที่ถืออยู่ตรงกับรายการนี้หรือไม่?\\n\\n'+display+'\\n\\nเมื่อยืนยัน ระบบจะเติมชื่อยา รูปแบบ ความแรง และวิธีให้ยาจากฐานข้อมูล พร้อมล้างข้อมูลขนาด/ตารางใช้ยาที่กรอกไว้เดิมเพื่อป้องกันข้อมูลคนละผลิตภัณฑ์ปะปนกัน'))return;
+ if(!window.confirm('ยืนยันว่าฉลากยาที่ถืออยู่ตรงกับรายการนี้หรือไม่?\n\n'+display+'\n\nเมื่อยืนยัน ระบบจะเติมชื่อยา รูปแบบ ความแรง และวิธีให้ยาจากฐานข้อมูล พร้อมล้างข้อมูลขนาด/ตารางใช้ยาที่กรอกไว้เดิมเพื่อป้องกันข้อมูลคนละผลิตภัณฑ์ปะปนกัน'))return;
  const typed=String(query||'').trim().toLowerCase(),brandMatch=item.brand_name&&String(item.brand_name).toLowerCase().includes(typed);
  for(const key of ['strength','strengthUnit','strengthUnitOther','releaseType','dose','doseUnit','doseUnitOther','supply','supplyUnit','supplyUnitOther','reserve','stockFactor','stockFactorKey','formOther'])d[key]='';
  d.times.forEach(x=>x.dose='');d.lots.forEach(x=>{x.qty='';x.unit='';x.unitOther=''});
