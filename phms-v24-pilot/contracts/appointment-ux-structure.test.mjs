@@ -495,9 +495,9 @@ test('private person photo metadata bypasses no permissions and uses only the au
 test('category canvases remain independent of the access gate',()=>{
  const layout=readFileSync(new URL('../shared/form-layout.css',import.meta.url),'utf8');
  const med=readFileSync(new URL('../medication/index.html',import.meta.url),'utf8');
- const versioned=readFileSync(new URL('../medication/v2.4.83.html',import.meta.url),'utf8');
+ const versioned=readFileSync(new URL('../medication/v2.4.85.html',import.meta.url),'utf8');
  assert.equal(med,versioned);
- assert.ok(med.includes('>v2.4.83</span>'));assert.ok(page.includes('id="phmsUiVersion" class="phms-ui-version">v2.4.90.131</span>'));
+ assert.ok(med.includes('>v2.4.85</span>'));assert.ok(page.includes('id="phmsUiVersion" class="phms-ui-version">v2.4.90.132</span>'));
  assert.ok(med.includes('data-phms-entry="medication" data-phms-access="pending"'));
  assert.ok(med.includes('medicationPersonStateCache'));
  assert.ok(page.includes('appointmentPersonStateCache'));
@@ -601,7 +601,30 @@ test('shared person picker avoids duplicate redraw after person change event',()
  assert.ok(!picker.includes("if(host.isConnected)redraw();return;"));
 });
 
+test('medication dosage forms are progressively disclosed in four non-disease-filtered groups',()=>{
+ const med=readFileSync(new URL('../medication/index.html',import.meta.url),'utf8');
+ const start=med.indexOf('const dosageFormGroups=['),end=med.indexOf('const formControl=',start);
+ assert.ok(start>=0&&end>start);
+ const groups=new Function(med.slice(start,end)+';return dosageFormGroups;')();
+ assert.equal(groups.length,4);
+ const formStart=med.indexOf('const formUnits={'),formEnd=med.indexOf('const unitOptions=',formStart);
+ const forms=new Function(med.slice(formStart,formEnd)+';return Object.keys(formUnits);')();
+ const listed=groups.flatMap(x=>x.forms);
+ assert.deepEqual([...listed].sort(),[...forms].sort());
+ assert.equal(new Set(listed).size,listed.length);
+ assert.ok(med.includes("if(a.formGroup)"));
+ assert.ok(med.includes("data-expand=\\"form\\""));
+ assert.ok(med.includes('ไม่ต้องเลือกตามกลุ่มโรค'));
+});
+test('medication catalog suggestions require explicit label confirmation and preserve dosage dimensions',()=>{
+ const med=readFileSync(new URL('../medication/index.html',import.meta.url),'utf8');
+ assert.ok(med.includes("medApi('medication_search'"));
+ assert.ok(med.includes('function applyMedicationCatalogItem'));
+ assert.ok(med.includes('ยืนยันว่าฉลากยาที่ถืออยู่ตรงกับรายการนี้หรือไม่?'));
+ assert.ok(med.includes('releaseType'));
+ assert.ok(med.includes("release_type:releaseType||null")===false || med.includes("field('releaseType'"));
+});
 test('appointment medication handoff opens the current released medication version',()=>{
- assert.ok(page.includes("medication/v2.4.83.html"));
- assert.ok(page.includes("target.searchParams.set('v','2.4.83')"));
+ assert.ok(page.includes("medication/v2.4.85.html"));
+ assert.ok(page.includes("target.searchParams.set('v','2.4.85')"));
 });
