@@ -4266,7 +4266,7 @@ function providerChoiceImpact(kind){
  (['contact_phone','contactPhoneEntry','rescheduleDays','rescheduleHours','rescheduleStart','rescheduleEnd','rescheduleNotice','rescheduleInstructions'].some(filled)||chosenContactWeekdays.size>0);
  // Saved department/doctor selections are not manually entered data; clear them
  // immediately. Confirm only when a typed value or manual detail would be lost.
- return manualDoctor||manual('location_detail')||Boolean(manualContact)||(kind==='hospital'&&manual('hospital_hn'));
+ return manualDoctor||manual('location_detail')||Boolean(manualContact)||(kind==='hospital'&&(manual('hospital_hn')||filled('hospital_vn')));
 }
 function drawAdaptiveProviderCards(kind,choices){
  const ui=adaptivePickers[kind];if(!ui)return;
