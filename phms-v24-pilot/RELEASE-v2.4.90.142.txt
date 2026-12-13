@@ -3,4 +3,5 @@ PHMS Appointment v2.4.90.142
 - After hospital selection, shows up to three patient-history departments; when none exist, shows common outpatient defaults available at that hospital (general practice, internal medicine, orthopedics), with search for all departments.
 - Retains patient-first hospital history and authorized family-history fallback from the read-only provider catalog.
 - Doctor suggestions remain limited to up to three doctors previously seen by the selected person at the selected hospital and department; when none exist, the manual doctor-name field is available and optional.
+- Switching hospitals prompts before clearing manually entered HN, VN, or clinic-location details.
 - No medication form, database schema, appointment write, patient mapping, or authorization behavior changed.
