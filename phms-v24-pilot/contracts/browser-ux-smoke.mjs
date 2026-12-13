@@ -838,8 +838,15 @@ try {
    status:200,contentType:'text/javascript',
    body:`window.liff={init:async()=>{if(!sessionStorage.getItem('test-init-done')){await new Promise(resolve=>window.__finishLiffInit=resolve);sessionStorage.setItem('test-init-done','1')}},isLoggedIn:()=>true,isInClient:()=>true,getIDToken:()=> 'synthetic-medication-token-abcdefghijklmnopqrstuvwxyz',login:()=>{},logout:()=>{}}`
   })});
-  let unexpectedAppointmentCalls=0;
-  await page.route('**/functions/v1/phms-v24-appointment-read',route=>{unexpectedAppointmentCalls++;return route.abort()});
+  let unexpectedAppointmentCalls=0,appointmentSourceReadCalls=0;
+  await page.route('**/functions/v1/phms-v24-appointment-read',async route=>{
+   let data={};try{data=JSON.parse(route.request().postData()||'{}')}catch{}
+   if(data.action==='appointment_sources'&&data.selectedPersonCode===member){
+    appointmentSourceReadCalls++;
+    return route.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify({ok:true,appointments:[]})});
+   }
+   unexpectedAppointmentCalls++;return route.abort();
+  });
   await page.route('**/functions/v1/phms-v24-medication-read',async route=>{await peopleGate;return route.fulfill({
    status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},
    body:JSON.stringify({ok:true,people:[{id:member,name:'ยายปุ',cardColor:'#aabbcc',avatarUrl}],activePersonId:member})
@@ -884,7 +891,8 @@ try {
   assert.equal(await page.locator('#requiredLegend').isVisible(),false);
   assert.equal(await page.locator('#lineHint').getAttribute('data-theme'),'medication');
   assert.equal(await page.locator('.phms-appointment-header').count(),0);
-  assert.equal(unexpectedAppointmentCalls,0);
+  assert.equal(unexpectedAppointmentCalls,0,'Medication form may read same-patient appointment sources but must not call appointment write actions');
+  assert.equal(appointmentSourceReadCalls,1,'Medication form should load the selected patient appointment sources once');
   await assertLoadingSurface(page,'medication');
   assert.equal(await page.locator('#headerPerson').textContent(),'กำลังเตรียมข้อมูล…');
   console.log('BROWSER_MEDICATION_STARTUP_STAGE_3_PASS');
