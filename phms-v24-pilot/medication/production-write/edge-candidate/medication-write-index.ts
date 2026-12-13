@@ -15,7 +15,7 @@ const arr=(v:any)=>Array.isArray(v)?v:[];
 function sanitizePayload(input:any){
  if(!input||typeof input!=='object'||Array.isArray(input))return null;
  const out:any={};
- const scalar=['person','personOther','kind','source','related','name','generic','brand','strength','strengthUnit','strengthUnitOther','concentration','form','formOther','route','site','regimen','frequency','dose','doseUnit','doseUnitOther','meal','interval','indication','start','end','durationDays','durationValue','durationUnit','periodType','periodBasis','instructions','hospital','department','doctor','warnings','sideEffects','prnSymptom','prnGap','prnMax','sequenceGroup','sequenceNumber','sequenceGap','storage','openDate','openLife','openUnit','supply','supplyUnit','supplyUnitOther','stockFactor','stockFactorKey','reserve','receivedDate','price','paidBy','note','recorder','changeReason'];
+ const scalar=['person','personOther','kind','source','related','name','generic','brand','strength','strengthUnit','strengthUnitOther','concentration','releaseType','form','formOther','route','site','regimen','frequency','dose','doseUnit','doseUnitOther','meal','interval','indication','start','end','durationDays','durationValue','durationUnit','periodType','periodBasis','instructions','hospital','department','doctor','sourceAppointmentId','sourceAppointmentLabel','warnings','sideEffects','prnSymptom','prnGap','prnMax','sequenceGroup','sequenceNumber','sequenceGap','storage','openDate','openLife','openUnit','supply','supplyUnit','supplyUnitOther','stockFactor','stockFactorKey','reserve','receivedDate','price','paidBy','note','recorder','changeReason'];
  for(const k of scalar)if(k in input)out[k]=clamp(input[k],k==='note'||k==='warnings'||k==='instructions'?2000:400);
  for(const k of ['sources','days'])out[k]=arr(input[k]).slice(0,20).map((x:any)=>clamp(x,160)).filter(Boolean);
  for(const k of ['times','rules','steps','lots'])out[k]=arr(input[k]).slice(0,30).map((row:any)=>{
@@ -39,6 +39,7 @@ function validatePayload(p:any,submit=false){
   if(!clamp(p.regimen,120))return 'regimen_required';
   if(!(Number(p.dose)>0)||!clamp(p.doseUnit,80))return 'dose_required';
   if(!clamp(p.route,120))return 'route_required';
+ if(p.sourceAppointmentId&&!UUID.test(String(p.sourceAppointmentId)))return 'invalid_source_appointment';
  }
  if(p.kind==='เติมยา / รับยาเพิ่ม'&&!clamp(p.related,300))return 'related_medication_required';
  return null;
@@ -68,17 +69,19 @@ function normalizedMedication(p:any){
  else if(p.regimen==='ทุกระยะเวลา'){ft='interval';fv=Number(p.interval)||null;fu='hour'}
  else if(p.regimen==='เมื่อมีอาการ (PRN)'){ft='prn';fu='as_needed'}
  else if(p.regimen==='ตามเงื่อนไข'){ft='conditional';fv=exactTimes.length||Number(p.frequency)||null;fu='day'}
+ else if(p.regimen==='ครั้งเดียว'){ft='once';fv=1;fu='once'}
  const instructionParts=[clamp(p.instructions,2000)];
  if(times.length)instructionParts.push(times.map((x:any)=>[x.time,clamp(x.meal,80),clamp(x.dose,40)?'ขนาด '+clamp(x.dose,40)+' '+du:''].filter(Boolean).join(' ')).join('; '));
  if(p.regimen==='เมื่อมีอาการ (PRN)'&&clamp(p.prnSymptom,400))instructionParts.push('ใช้เมื่อมีอาการ: '+clamp(p.prnSymptom,400));
  if(p.regimen==='ตามเงื่อนไข'&&arr(p.rules).length)instructionParts.push(arr(p.rules).map((x:any)=>[clamp(x.metric,80),clamp(x.op,20),clamp(x.value,120),'→',clamp(x.action,300)].filter(Boolean).join(' ')).join('; '));
  const notes=[clamp(p.note,2000),clamp(p.warnings,2000)&&'ข้อควรระวัง: '+clamp(p.warnings,2000),clamp(p.sideEffects,1000)&&'อาการเฝ้าระวัง: '+clamp(p.sideEffects,1000),clamp(p.hospital,300)&&'โรงพยาบาล: '+clamp(p.hospital,300),clamp(p.department,300)&&'แผนก: '+clamp(p.department,300),clamp(p.doctor,300)&&'แพทย์: '+clamp(p.doctor,300)].filter(Boolean);
- const generic=clamp(p.generic,200)||clamp(p.name,200),brand=clamp(p.brand,200),strength=Number(p.strength)>0?String(Number(p.strength)):'';
+ const generic=clamp(p.generic,200)||clamp(p.name,200),brand=clamp(p.brand,200),strength=Number(p.strength)>0?String(Number(p.strength)):'',releaseType=clamp(p.releaseType,80);
  return {
   generic_name:generic,medication_name:clamp(p.name,200),brand_name:brand||null,
   strength_value:strength||null,strength_unit:su||null,concentration_text:clamp(p.concentration,300)||null,
-  dosage_form:form||null,default_route:routeValue(p.route)||null,standard_unit:du||null,
-  normalized_key:[generic,brand,strength,su,form].join('|'),
+  dosage_form:form||null,default_route:routeValue(p.route)||null,release_type:releaseType||null,standard_unit:du||null,
+  normalized_key:[generic,brand,strength,su,form,...(releaseType?[releaseType]:[])].join('|'),
+  source_appointment_id:UUID.test(String(p.sourceAppointmentId||''))?p.sourceAppointmentId:null,source_appointment_label:clamp(p.sourceAppointmentLabel,300)||null,
   indication:clamp(p.indication,500)||null,status:p.regimen==='เมื่อมีอาการ (PRN)'?'prn':'regular',
   start_date:validDate(p.start),end_date:validDate(p.end),
   dose_value:Number(p.dose)>0?String(Number(p.dose)):null,dose_unit:du||null,dose_text:Number(p.dose)>0?[String(Number(p.dose)),du].filter(Boolean).join(' '):null,
@@ -92,7 +95,7 @@ function normalizedMedication(p:any){
  };
 }
 async function sha256Text(value:string){const bytes=new TextEncoder().encode(value);return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('')}
-function rawMedicationSummary(p:any){return ['ชื่อยา: '+clamp(p.name,200),'รูปแบบ: '+(p.form==='อื่น ๆ'?clamp(p.formOther,160):clamp(p.form,160)),'วิธีใช้: '+[clamp(p.dose,50),resolvedUnit(p,'doseUnit'),clamp(p.regimen,120),routeValue(p.route)].filter(Boolean).join(' '),'วันที่เริ่ม: '+(validDate(p.start)||'-'),'วันสิ้นสุด: '+(validDate(p.end)||'-')].join('\n')}
+function rawMedicationSummary(p:any){return ['ชื่อยา: '+clamp(p.name,200),'รูปแบบ: '+(p.form==='อื่น ๆ'?clamp(p.formOther,160):clamp(p.form,160)),'ลักษณะการปลดปล่อย: '+clamp(p.releaseType,80),'วิธีใช้: '+[clamp(p.dose,50),resolvedUnit(p,'doseUnit'),clamp(p.regimen,120),routeValue(p.route)].filter(Boolean).join(' '),'วันที่เริ่ม: '+(validDate(p.start)||'-'),'วันสิ้นสุด: '+(validDate(p.end)||'-')].join('\n')}
 
 let client:any=null,db:any=null,verifyLineIdentity:any=null,authority:any=null;
 if(env('SUPABASE_URL')&&env('SUPABASE_DB_URL')&&serviceKey()){
@@ -138,6 +141,58 @@ Deno.serve(async(request:Request)=>{
  const actor=await verifyLineIdentity(auth);if(!actor?.userId)return cors(json(401,{ok:false,error:'unauthenticated'}));
  let raw:any;try{const body=await request.text();if(new TextEncoder().encode(body).length>MAX_BODY)return cors(json(413,{ok:false,error:'request_too_large'}));raw=JSON.parse(body)}catch{return cors(json(400,{ok:false,error:'invalid_request'}))}
  const action=String(raw?.action||''),person=await resolvePerson(actor.userId,String(raw?.selectedPersonCode||''));if(!person)return cors(json(403,{ok:false,error:'permission_denied'}));
+ if(action==='link_existing_appointment'){
+  const appointmentId=clamp(raw?.appointmentId,36),personMedicationId=clamp(raw?.personMedicationId,36),candidateId=clamp(raw?.candidateId,36);
+  if(!UUID.test(appointmentId)||(!UUID.test(personMedicationId)&&!UUID.test(candidateId)))return cors(json(400,{ok:false,error:'invalid_link_request'}));
+  const appointmentRows=await db.unsafe("select id from public.appointments where id=$1::uuid and person_id=$2::uuid and family_id=$3::uuid and family_person_id=$4::uuid and deleted_at is null limit 2",[appointmentId,person.personId,person.familyId,person.familyPersonId]);
+  if(appointmentRows.length!==1)return cors(json(404,{ok:false,error:'appointment_not_found'}));
+  let resolvedMedicationId=UUID.test(personMedicationId)?personMedicationId:null;
+  if(resolvedMedicationId){
+   const medicationRows=await db.unsafe("select id from public.person_medications where id=$1::uuid and person_id=$2::uuid and deleted_at is null limit 2",[resolvedMedicationId,person.personId]);
+   if(medicationRows.length!==1)return cors(json(404,{ok:false,error:'medication_not_found'}));
+  }
+  let linkedCandidateId=UUID.test(candidateId)?candidateId:null;
+  if(linkedCandidateId){
+   const candidateRows=await db.unsafe("select id,review_status,candidate_type,reconciliation_data from public.data_intake_candidates where id=$1::uuid and person_id=$2::uuid limit 2",[linkedCandidateId,person.personId]);
+   if(candidateRows.length!==1||candidateRows[0].candidate_type!=='medication'||!['needs_review','accepted','committed'].includes(candidateRows[0].review_status))return cors(json(404,{ok:false,error:'medication_candidate_not_found'}));
+   if(candidateRows[0].review_status==='committed'){
+    const canonicalId=String(candidateRows[0].reconciliation_data?.canonical_result?.person_medication_id||'');
+    if(!UUID.test(canonicalId))return cors(json(409,{ok:false,error:'committed_medication_not_resolved'}));
+    if(resolvedMedicationId&&resolvedMedicationId!==canonicalId)return cors(json(409,{ok:false,error:'medication_candidate_mismatch'}));
+    resolvedMedicationId=canonicalId;
+   }
+  }
+  await db.unsafe("insert into public.medication_appointment_links(person_id,person_medication_id,intake_candidate_id,appointment_id,relationship_type,linked_by) values($1::uuid,$2::uuid,$3::uuid,$4::uuid,'prescribed_at',$5::uuid) on conflict do update set person_medication_id=coalesce(public.medication_appointment_links.person_medication_id,excluded.person_medication_id)",[person.personId,resolvedMedicationId,linkedCandidateId,appointmentId,actor.userId]);
+  return cors(json(200,{ok:true,linked:true,linkStatus:resolvedMedicationId?'linked':'pending_commit'}));
+ }
+ if(action==='medication_search'){
+  const term=clamp(raw?.query,80);
+  if(term.length<2)return cors(json(200,{ok:true,items:[]}));
+  const rows=await db.unsafe(`select m.id::text as id,m.generic_name,m.brand_name,m.strength_value::text as strength_value,m.strength_unit,m.concentration_text,m.dosage_form,m.default_route,m.release_type
+   from public.medication_master m
+   where m.status='active' and m.deleted_at is null
+    and m.dosage_form is not null and length(trim(m.dosage_form))>0
+    and length(trim(m.generic_name)) between 2 and 100
+    and position(chr(10) in m.generic_name)=0 and position(chr(13) in m.generic_name)=0
+    and (
+     position(lower($1) in lower(m.generic_name))>0
+     or position(lower($1) in lower(coalesce(m.brand_name,'')))>0
+     or position(lower($1) in lower(coalesce(m.normalized_key,'')))>0
+     or exists(select 1 from public.medication_aliases a
+      where a.medication_id=m.id
+       and (a.family_id is null or a.family_id=$2::uuid)
+       and (a.person_id is null or a.person_id=$3::uuid)
+       and position(lower($1) in lower(a.alias))>0)
+    )
+   order by case when lower(m.generic_name)=lower($1) or lower(coalesce(m.brand_name,''))=lower($1) then 0 else 1 end,m.generic_name,m.strength_value nulls last
+   limit 8`,[term,person.familyId,person.personId]);
+  return cors(json(200,{ok:true,items:rows.map((x:any)=>({
+   id:String(x.id),generic_name:clamp(x.generic_name,100),brand_name:clamp(x.brand_name,100)||null,
+   strength_value:x.strength_value==null?null:String(x.strength_value),strength_unit:clamp(x.strength_unit,40)||null,
+   concentration_text:clamp(x.concentration_text,160)||null,dosage_form:clamp(x.dosage_form,80),
+   default_route:clamp(x.default_route,80)||null,release_type:clamp(x.release_type,80)||null
+  }))}));
+ }
  if(action==='draft_list'){
   const rows=await db.unsafe("select id,draft,status,updated_at from public.medication_intake_wizard_drafts where created_by=$1::uuid and person_id=$2::uuid and status='DRAFT' order by updated_at desc limit 50",[actor.userId,person.personId]);
   return cors(json(200,{ok:true,drafts:rows.map((x:any)=>({id:x.id,title:clamp(x.draft?.name,100)||'ยังไม่ระบุชื่อยา',kind:clamp(x.draft?.kind,80),updatedAt:x.updated_at,photoCount:arr(x.draft?.photos).length}))}));
@@ -191,6 +246,12 @@ Deno.serve(async(request:Request)=>{
   const prior=row?.draft?._production;
   if(row.status!=='DRAFT')return cors(json(200,{ok:true,draftId:row.id,status:row.status,photoCount:arr(row.draft?.photos).length,...(prior&&typeof prior==='object'?prior:{reviewRequired:row.status!=='COMMITTED'})}));
   const clean=sanitizePayload(raw.payload),issue=validatePayload(clean,true);if(issue)return cors(json(400,{ok:false,error:issue}));
+  const sourceAppointmentId=clamp(clean.sourceAppointmentId,36);
+  if(sourceAppointmentId){
+   if(!UUID.test(sourceAppointmentId))return cors(json(400,{ok:false,error:'invalid_source_appointment'}));
+   const appointmentRows=await db.unsafe("select id from public.appointments where id=$1::uuid and person_id=$2::uuid and family_id=$3::uuid and family_person_id=$4::uuid and deleted_at is null limit 2",[sourceAppointmentId,person.personId,person.familyId,person.familyPersonId]);
+   if(appointmentRows.length!==1)return cors(json(409,{ok:false,error:'source_appointment_unavailable'}));
+  }
   const photos=arr(row.draft?.photos).slice(0,30);clean.photos=photos;
   const normalized=normalizedMedication(clean),sourceId=crypto.randomUUID(),sessionId=crypto.randomUUID(),candidateId=crypto.randomUUID();
   const fingerprint=await sha256Text([person.personId,normalized.normalized_key||'',normalized.start_date||'',normalized.dose_value||'',normalized.dose_unit||'',normalized.route||''].join('|'));
@@ -224,6 +285,10 @@ Deno.serve(async(request:Request)=>{
      }
     }else production={...production,commitBlocked:true,commitReason:committed?.guard?.reason||committed?.error||'commit_gate_blocked'};
    }else production={...production,reviewReason:clean.kind==='เติมยา / รับยาเพิ่ม'?'refill_link_required':arr(rec?.blocking_conflicts).length?'duplicate_or_conflict':'validation_required'};
+   if(sourceAppointmentId){
+    await tx.unsafe("insert into public.medication_appointment_links(person_id,person_medication_id,intake_candidate_id,appointment_id,relationship_type,linked_by) values($1::uuid,$2::uuid,$3::uuid,$4::uuid,'prescribed_at',$5::uuid) on conflict do nothing",[person.personId,production.personMedicationId||null,candidateId,sourceAppointmentId,actor.userId]);
+    production={...production,sourceAppointmentId,appointmentLinkStatus:production.canonicalCommit?'linked':'pending_commit'};
+   }
    const status=production.canonicalCommit?'COMMITTED':'PENDING_REVIEW';
    const savedDraft={...clean,photos,_production:production};
    await tx.unsafe("update public.medication_intake_wizard_drafts set draft=$1::jsonb,status=$2,submitted_at=coalesce(submitted_at,now()),updated_at=now() where id=$3::uuid and created_by=$4::uuid and person_id=$5::uuid and status='DRAFT'",[db.json(savedDraft),status,row.id,actor.userId,person.personId]);
