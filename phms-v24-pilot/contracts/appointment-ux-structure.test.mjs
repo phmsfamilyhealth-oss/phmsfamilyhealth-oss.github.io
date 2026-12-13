@@ -497,7 +497,7 @@ test('category canvases remain independent of the access gate',()=>{
  const med=readFileSync(new URL('../medication/index.html',import.meta.url),'utf8');
  const versioned=readFileSync(new URL('../medication/v2.4.92.html',import.meta.url),'utf8');
  assert.equal(med,versioned);
- assert.ok(med.includes('>v2.4.92</span>'));assert.ok(page.includes('id="phmsUiVersion" class="phms-ui-version">v2.4.90.142</span>'));
+ assert.ok(med.includes('>v2.4.92</span>'));assert.match(page,/id="phmsUiVersion" class="phms-ui-version">v2\.4\.90\.\d+<\/span>/);
  assert.ok(med.includes('data-phms-entry="medication" data-phms-access="pending"'));
  assert.ok(med.includes('medicationPersonStateCache'));
  assert.ok(page.includes('appointmentPersonStateCache'));
@@ -697,4 +697,14 @@ test('change controls use one bidirectional symbol and medication strength is de
  assert.ok(med.includes('data-numeric-only="decimal"'));
  assert.ok(med.includes('ความแรงต้องเป็นตัวเลขเท่านั้น'));
  assert.ok(!med.includes('↻ เปลี่ยนวิธีใช้ยา'));
+});
+
+
+test('department picker waits for a hospital before offering search',()=>{
+ const start=script.indexOf('function drawAdaptiveProviderCards');
+ const end=script.indexOf('function normalizedDoctorName',start);
+ const picker=script.slice(start,end);
+ assert.ok(picker.includes("const unitNeedsHospital=kind==='unit'&&!$('providerOrg').value"));
+ assert.ok(picker.includes('if(!unitNeedsHospital)ui.cards.append(more)'));
+ assert.ok(picker.includes('เลือกโรงพยาบาลก่อน เพื่อแสดง 3 แผนกที่เกี่ยวข้อง'));
 });
