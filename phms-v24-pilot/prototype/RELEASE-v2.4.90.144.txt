@@ -1,0 +1,7 @@
+PHMS Family Health — Appointment Form v2.4.90.144
+Date: 2026-12-13
+
+Changes
+- Update the medication handoff to open the current medication form v2.4.93.
+- Keep appointment creation and editing in the appointment form; medication form can only reference existing appointments.
+- No changes to appointment data model or appointment workflows in this release.
