@@ -4393,6 +4393,7 @@ function drawAdaptiveProviderCards(kind,choices){
   });
   ui.cards.append(btn);
  }
+ if(kind==='hospital'&&comboState.hospital.selectedItem?.other){const note=document.createElement('p');note.className='provider-choice-empty';note.textContent='ชื่อที่ระบุเองใช้บันทึกร่างได้เท่านั้น การบันทึกจริงต้องเลือกโรงพยาบาลจากทะเบียน';ui.cards.append(note);}
  if(kind==='hospital'&&!chosen){
   const other=document.createElement('button');other.type='button';other.className='adaptive-provider-choice adaptive-provider-more phms-provider-other';
   const title=document.createElement('span');title.className='adaptive-choice-th';title.textContent='🏥 โรงพยาบาลอื่น ๆ';other.append(title);
@@ -6876,6 +6877,7 @@ function syncScenarioCards(){
  // Doctor cards may have been built while no scenario was selected: release their
  // original hidden state alongside the chosen scenario, without resetting data.
  doctorQuickCards.classList.toggle('hidden',!(allowed&&scenarioChoiceMade));
+ syncProviderFieldVisibility();
 }
 $('personSelect').addEventListener('change',syncScenarioCards);
 new MutationObserver(syncScenarioCards).observe($('personSelect'),{childList:true});
