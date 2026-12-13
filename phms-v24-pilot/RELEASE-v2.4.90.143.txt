@@ -1,0 +1,9 @@
+PHMS Appointment v2.4.90.143
+- Provider quick choices now show up to three valid hospitals from the selected person's own history first.
+- Only when the selected person has no usable hospital history, use authorized family hospital history; otherwise fall back to the hospital catalog.
+- Department quick choices show up to three departments from the selected person's history within the selected hospital.
+- When no personal department history exists, prioritize general practice, internal medicine, and orthopedics only if each department exists in the selected hospital catalog; fill any remaining slots from that hospital's catalog.
+- ER is not used as a routine outpatient default.
+- Doctor quick choices remain limited to up to three doctors previously seen by the selected person at the exact selected hospital and department. If no history exists, the doctor name remains manually enterable and optional.
+- Switching hospital clears dependent department and doctor selections; switching department clears doctor selection. Manual data-loss protection remains in place.
+- No medication form, database schema, production write path, patient mapping, or authorization behavior changed.
