@@ -495,9 +495,9 @@ test('private person photo metadata bypasses no permissions and uses only the au
 test('category canvases remain independent of the access gate',()=>{
  const layout=readFileSync(new URL('../shared/form-layout.css',import.meta.url),'utf8');
  const med=readFileSync(new URL('../medication/index.html',import.meta.url),'utf8');
- const versioned=readFileSync(new URL('../medication/v2.4.87.html',import.meta.url),'utf8');
+ const versioned=readFileSync(new URL('../medication/v2.4.88.html',import.meta.url),'utf8');
  assert.equal(med,versioned);
- assert.ok(med.includes('>v2.4.87</span>'));assert.ok(page.includes('id="phmsUiVersion" class="phms-ui-version">v2.4.90.134</span>'));
+ assert.ok(med.includes('>v2.4.88</span>'));assert.ok(page.includes('id="phmsUiVersion" class="phms-ui-version">v2.4.90.135</span>'));
  assert.ok(med.includes('data-phms-entry="medication" data-phms-access="pending"'));
  assert.ok(med.includes('medicationPersonStateCache'));
  assert.ok(page.includes('appointmentPersonStateCache'));
@@ -601,7 +601,7 @@ test('shared person picker avoids duplicate redraw after person change event',()
  assert.ok(!picker.includes("if(host.isConnected)redraw();return;"));
 });
 
-test('medication method and dosage forms are displayed in separate sections',()=>{
+test('dosage-form section appears only after choosing a medication method',()=>{
  const med=readFileSync(new URL('../medication/index.html',import.meta.url),'utf8');
  const start=med.indexOf('const dosageFormGroups=['),end=med.indexOf('const formControl=',start);
  assert.ok(start>=0&&end>start);
@@ -616,7 +616,9 @@ test('medication method and dosage forms are displayed in separate sections',()=
  assert.ok(med.includes('const groups=dosageFormGroups.map'));
  assert.ok(med.includes('const formOptions=group'));
  assert.ok(med.includes('activeGroupKey===g.key'));
- assert.ok(med.includes('เลือกรูปแบบผลิตภัณฑ์ตามฉลากยา'));
+ assert.ok(med.includes('วิธีใช้ยา'));
+ assert.ok(!med.includes('เลือกตามช่องทางที่ใช้ผลิตภัณฑ์ยา'));
+ assert.ok(!med.includes('เลือกรูปแบบผลิตภัณฑ์ตามฉลากยา'));
  assert.ok(!med.includes('data-expand="form"'));
  assert.ok(!med.includes('เลือกรูปแบบยาก่อน เพื่อแสดงหน่วยความแรงที่เกี่ยวข้อง'));
  const dynamicFormStart=med.indexOf('const formUnits={'),dynamicFormEnd=med.indexOf('const unitOptions=',dynamicFormStart);
@@ -628,15 +630,20 @@ test('medication method and dosage forms are displayed in separate sections',()=
  const initial=renderForm('','');
  assert.equal((initial.match(/class="form-group-card"/g)||[]).length,4);
  assert.ok(initial.includes('form-method-section'));
- assert.ok(initial.includes('form-type-section'));
+ assert.ok(!initial.includes('form-type-section'));
+ assert.ok(initial.includes('วิธีใช้ยา'));
+ assert.ok(!initial.includes('รูปแบบยา'));
+ assert.ok(!initial.includes('<small>'));
  assert.ok(!initial.includes('form-group-panel'));
- assert.ok(initial.includes('เลือกวิธีใช้ยาก่อน เพื่อแสดงตัวเลือกรูปแบบยา'));
+ assert.ok(!initial.includes('เลือกวิธีใช้ยาก่อน เพื่อแสดงตัวเลือกรูปแบบยา'));
  assert.ok(!initial.includes('data-choice="form"'));
  const oral=renderForm('','oral');
  assert.deepEqual([...oral.matchAll(/data-choice="form" data-value="([^"]+)"/g)].map(x=>x[1]),['เม็ด','แคปซูล','ยาน้ำ','ยาผง / ยาแกรนูล','ยาอม / ฟิล์ม']);
  const local=renderForm('','local');
  assert.equal((local.match(/data-choice="form"/g)||[]).length,6);
- assert.equal((initial.match(/เลือกรูปแบบผลิตภัณฑ์ตามฉลากยา/g)||[]).length,1);
+ assert.ok(oral.includes('form-type-section'));
+ assert.ok(oral.includes('รูปแบบยา'));
+ assert.ok(!oral.includes('form-picker-help'));
  const strengthStart=med.indexOf('const strengthControls='),strengthEnd=med.indexOf('const section=',strengthStart);
  const strengthRender=new Function('d','const field=k=>"<input>";const unitControl=k=>"<select></select>";'+med.slice(strengthStart,strengthEnd)+'return strengthControls();');
  assert.equal(strengthRender({form:''}),'');
@@ -651,6 +658,6 @@ test('medication catalog suggestions require explicit label confirmation and pre
  assert.ok(med.includes("field('releaseType'"));
 });
 test('appointment medication handoff opens the current released medication version',()=>{
- assert.ok(page.includes("medication/v2.4.87.html"));
- assert.ok(page.includes("target.searchParams.set('v','2.4.86')"));
+ assert.ok(page.includes("medication/v2.4.88.html"));
+ assert.ok(page.includes("target.searchParams.set('v','2.4.88')"));
 });

@@ -848,7 +848,7 @@ try {
    assert.equal(await page.locator('#medicationStartup').isVisible(),true);
    assert.equal(await page.locator('#medicationStartup h1').textContent(),'💊 เพิ่มข้อมูลยา');
    assert.equal(await page.locator('#medicationStartup .startup-person').textContent(),'กำลังเตรียมข้อมูล…');
-   assert.equal(await page.locator('#medicationStartup .startup-version').textContent(),'v2.4.87');
+   assert.equal(await page.locator('#medicationStartup .startup-version').textContent(),'v2.4.88');
    assert.equal(await page.locator('#medicationStartup .startup-version').evaluate(el=>getComputedStyle(el).fontSize),'11px');
    assert.equal(await page.locator('#startupFontToggle').evaluate(el=>getComputedStyle(el).height),'44px');
    assert.equal(await page.locator('#editor').isVisible(),false,'Appointment editor must never paint during medication startup');
@@ -896,7 +896,7 @@ try {
    font:document.documentElement.style.fontFamily||getComputedStyle(document.documentElement).fontFamily
   }));
   assert.equal(errors.length,0,'Medication LIFF gateway must boot without browser errors');
-  assert.equal(med.version,'v2.4.87','Medication UI must load released version');
+  assert.equal(med.version,'v2.4.88','Medication UI must load released version');
   assert.equal(med.personBanner,'👤 เพิ่มยาให้: ยายปุ','LINE-selected patient must appear only in header');
   assert.equal(await page.locator('#headerPerson').textContent(),'👤 เพิ่มยาให้: ยายปุ','Medication header must follow shared selected-person wording');
   const medCorner=await page.locator('#edit').evaluate(el=>({radius:getComputedStyle(el).borderTopLeftRadius,otherRadius:getComputedStyle(el).borderTopRightRadius,stripe:getComputedStyle(el).borderTopWidth,pseudo:getComputedStyle(el,'::before').content}));
@@ -961,15 +961,22 @@ try {
   const methodSection=page.locator('.form-method-section');
   const typeSection=page.locator('.form-type-section');
   assert.equal(await methodSection.count(),1,'Medication method selector must have its own section');
-  assert.equal(await typeSection.count(),1,'Medication dosage-form selector must have its own section');
+  assert.equal(await typeSection.count(),0,'Dosage-form section must remain hidden until a method is selected');
   assert.equal(await page.locator('.form-group-panel').count(),0,'Nested dosage-form panel must be removed');
   assert.ok(await page.evaluate(()=>{const a=document.querySelector('.form-method-section'),b=document.querySelector('.form-type-section');return !!a&&!!b&&a.parentElement===b.parentElement&&!a.contains(b)&&!b.contains(a)}),'Method and dosage-form sections must be independent siblings');
-  assert.match(await methodSection.locator('.form-picker-title').textContent(),/ใช้ยาแบบไหน/);
-  assert.match(await typeSection.locator('.form-picker-title').textContent(),/รูปแบบยา/);
+  assert.match(await methodSection.locator('.form-picker-title').textContent(),/วิธีใช้ยา/);
+  assert.equal(await methodSection.locator('.form-group-card small').count(),0,'Method choices must not show extra descriptions');
+  assert.equal(await methodSection.locator('.form-picker-help').count(),0,'Method section must not show technical helper text');
+  assert.equal(await typeSection.count(),0,'Dosage-form section must not exist before method selection');
   assert.equal(await typeSection.locator('.form-type-options button[data-choice="form"]').count(),0,'Subtype choices must wait for a method selection');
   const oralGroup=page.locator('.form-group-menu button[data-form-group="oral"]');
   const localGroup=page.locator('.form-group-menu button[data-form-group="local"]');
-  await oralGroup.click();assert.equal(await page.locator('.form-type-options button[data-choice="form"]').count(),5);
+  await oralGroup.click();
+  assert.equal(await typeSection.count(),1,'Dosage-form section appears after method selection');
+  assert.match(await typeSection.locator('.form-picker-title').textContent(),/รูปแบบยา/);
+  assert.equal(await typeSection.locator('.form-picker-help').count(),0,'Dosage-form section must not show technical helper text');
+  assert.equal(await typeSection.evaluate(el=>getComputedStyle(el).borderTopWidth),'0px','No horizontal divider between method and dosage form');
+  assert.equal(await page.locator('.form-type-options button[data-choice="form"]').count(),5);
   let emptyCategoryDialogs=0;const emptyCategoryHandler=d=>{emptyCategoryDialogs++;void d.dismiss();};
   page.on('dialog',emptyCategoryHandler);await localGroup.click();page.off('dialog',emptyCategoryHandler);
   assert.equal(emptyCategoryDialogs,0,'Changing category with no dependent data must not prompt');

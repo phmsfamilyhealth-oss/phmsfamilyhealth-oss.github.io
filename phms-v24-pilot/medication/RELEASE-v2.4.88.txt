@@ -1,0 +1,7 @@
+PHMS Medication v2.4.88
+- Renamed the first selector to “วิธีใช้ยา” and simplified the four choices to short, familiar Thai labels.
+- Removed explanatory subtitles and technical helper text from the method and dosage-form selectors.
+- The “รูปแบบยา” heading and relevant form choices now appear only after a method is selected.
+- Removed the horizontal divider between the two sections and tightened the card layout for easier scanning.
+- Preserved the dosage-form catalog, strength/unit mapping, selected-state behavior, repeat-to-clear behavior, and existing data-loss confirmation when switching a category would clear populated fields.
+- No database schema, medication payload, permissions, LINE identity, draft, photo, or Supabase write behavior changed.
