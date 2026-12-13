@@ -1,0 +1,6 @@
+PHMS Medication v2.4.89
+- Uses a consistent two-line choice-card pattern for medication method and dosage-form options: emoji + bold Thai label on line one, short Thai explanation on line two.
+- Adds concise descriptions for all four method groups and every dosage form; long inhalation labels use shorter display names without changing stored form values or strength/unit mappings.
+- Repeatedly tapping the selected method now deselects it and hides the dosage-form section, matching the person-picker toggle behavior.
+- Switching or deselecting a method clears dependent medication fields only after confirmation when those fields contain data; no prompt appears when nothing would be lost.
+- Preserves medication catalog mappings, validation, drafts, photos, LINE identity, permissions, and Supabase write behavior.

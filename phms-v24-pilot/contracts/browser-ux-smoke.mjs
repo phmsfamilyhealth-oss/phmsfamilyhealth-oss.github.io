@@ -848,7 +848,7 @@ try {
    assert.equal(await page.locator('#medicationStartup').isVisible(),true);
    assert.equal(await page.locator('#medicationStartup h1').textContent(),'💊 เพิ่มข้อมูลยา');
    assert.equal(await page.locator('#medicationStartup .startup-person').textContent(),'กำลังเตรียมข้อมูล…');
-   assert.equal(await page.locator('#medicationStartup .startup-version').textContent(),'v2.4.88');
+   assert.equal(await page.locator('#medicationStartup .startup-version').textContent(),'v2.4.89');
    assert.equal(await page.locator('#medicationStartup .startup-version').evaluate(el=>getComputedStyle(el).fontSize),'11px');
    assert.equal(await page.locator('#startupFontToggle').evaluate(el=>getComputedStyle(el).height),'44px');
    assert.equal(await page.locator('#editor').isVisible(),false,'Appointment editor must never paint during medication startup');
@@ -896,7 +896,7 @@ try {
    font:document.documentElement.style.fontFamily||getComputedStyle(document.documentElement).fontFamily
   }));
   assert.equal(errors.length,0,'Medication LIFF gateway must boot without browser errors');
-  assert.equal(med.version,'v2.4.88','Medication UI must load released version');
+  assert.equal(med.version,'v2.4.89','Medication UI must load released version');
   assert.equal(med.personBanner,'👤 เพิ่มยาให้: ยายปุ','LINE-selected patient must appear only in header');
   assert.equal(await page.locator('#headerPerson').textContent(),'👤 เพิ่มยาให้: ยายปุ','Medication header must follow shared selected-person wording');
   const medCorner=await page.locator('#edit').evaluate(el=>({radius:getComputedStyle(el).borderTopLeftRadius,otherRadius:getComputedStyle(el).borderTopRightRadius,stripe:getComputedStyle(el).borderTopWidth,pseudo:getComputedStyle(el,'::before').content}));
@@ -965,7 +965,8 @@ try {
   assert.equal(await page.locator('.form-group-panel').count(),0,'Nested dosage-form panel must be removed');
   assert.ok(await page.evaluate(()=>!!document.querySelector('.form-method-section')&&!document.querySelector('.form-type-section')),'Dosage-form section must be absent before method selection');
   assert.match(await methodSection.locator('.form-picker-title').textContent(),/วิธีใช้ยา/);
-  assert.equal(await methodSection.locator('.form-group-card small').count(),0,'Method choices must not show extra descriptions');
+  assert.equal(await methodSection.locator('.form-group-card small').count(),4,'Each method choice must have one short second line');
+  assert.equal(await methodSection.locator('.form-group-card strong').count(),4,'Emoji and Thai method name share the first line');
   assert.equal(await methodSection.locator('.form-picker-help').count(),0,'Method section must not show technical helper text');
   assert.equal(await typeSection.count(),0,'Dosage-form section must not exist before method selection');
   assert.equal(await typeSection.locator('.form-type-options button[data-choice="form"]').count(),0,'Subtype choices must wait for a method selection');
@@ -973,6 +974,15 @@ try {
   const localGroup=page.locator('.form-group-menu button[data-form-group="local"]');
   await oralGroup.click();
   assert.equal(await typeSection.count(),1,'Dosage-form section appears after method selection');
+  assert.equal(await typeSection.locator('.form-type-options button strong').count(),5,'Each dosage-form choice has one first line');
+  assert.equal(await typeSection.locator('.form-type-options button small').count(),5,'Each dosage-form choice has one short second line');
+  let methodToggleDialogs=0;const methodToggleHandler=d=>{methodToggleDialogs++;void d.dismiss();};
+  page.on('dialog',methodToggleHandler);await oralGroup.click();page.off('dialog',methodToggleHandler);
+  assert.equal(methodToggleDialogs,0,'Deselecting a method with no dependent data must not prompt');
+  assert.equal(await typeSection.count(),0,'Repeating the selected method hides dosage-form choices');
+  assert.equal(await oralGroup.getAttribute('aria-pressed'),'false','Repeated method selection clears its selected state');
+  await oralGroup.click();
+  assert.equal(await typeSection.count(),1,'Selecting the method again restores dosage-form choices');
   assert.ok(await page.evaluate(()=>{const a=document.querySelector('.form-method-section'),b=document.querySelector('.form-type-section');return !!a&&!!b&&a.parentElement===b.parentElement&&!a.contains(b)&&!b.contains(a)}),'Method and dosage-form sections must be independent siblings');
   assert.match(await typeSection.locator('.form-picker-title').textContent(),/รูปแบบยา/);
   assert.equal(await typeSection.locator('.form-picker-help').count(),0,'Dosage-form section must not show technical helper text');
@@ -983,7 +993,7 @@ try {
   assert.equal(emptyCategoryDialogs,0,'Changing category with no dependent data must not prompt');
   await oralGroup.click();
   const firstOralForm=page.locator('.form-type-options button[data-choice="form"]').first();
-  await firstOralForm.click();await firstOralForm.click();assert.equal(await page.locator('.form-group-panel button[aria-pressed="true"][data-choice="form"]').count(),0);
+  await firstOralForm.click();await firstOralForm.click();assert.equal(await page.locator('.form-type-options button[aria-pressed="true"][data-choice="form"]').count(),0);
   await firstOralForm.click();await page.locator('#strength').fill('500');
   page.once('dialog',d=>d.dismiss());await localGroup.click();assert.equal(await page.locator('#strength').inputValue(),'500');
   assert.equal(await oralGroup.getAttribute('aria-pressed'),'true','Cancelled category change must retain the original category');
@@ -991,10 +1001,17 @@ try {
   assert.equal(await localGroup.getAttribute('aria-pressed'),'true');
   assert.equal(await page.locator('.form-type-options button[data-choice="form"]').count(),6);
   const firstForm=page.locator('.form-type-options button[data-choice="form"]').first();
-  await firstForm.click();await firstForm.click();assert.equal(await page.locator('.form-group-panel button[aria-pressed="true"][data-choice="form"]').count(),0);
+  await firstForm.click();await firstForm.click();assert.equal(await page.locator('.form-type-options button[aria-pressed="true"][data-choice="form"]').count(),0);
   await firstForm.click();await page.locator('#strength').fill('0.05');
   page.once('dialog',d=>d.dismiss());await firstForm.click();assert.equal(await page.locator('#strength').inputValue(),'0.05');
   page.once('dialog',d=>d.accept());await firstForm.click();assert.equal(await page.locator('#strength').count(),0);
+  await firstForm.click();await page.locator('#strength').fill('0.1');
+  page.once('dialog',d=>d.dismiss());await localGroup.click();assert.equal(await page.locator('#strength').inputValue(),'0.1');
+  page.once('dialog',d=>d.accept());await localGroup.click();
+  assert.equal(await page.locator('#strength').count(),0,'Confirmed method deselection clears dependent data');
+  assert.equal(await typeSection.count(),0,'Confirmed method deselection hides dosage forms');
+  assert.equal(await localGroup.getAttribute('aria-pressed'),'false','Confirmed method deselection clears selected state');
+  await localGroup.click();assert.equal(await typeSection.count(),1,'Method can be selected again after deselection');
   console.log('MEDICATION_CATEGORY_FIRST_AND_DIRTY_CHOICE_PASS');
   // Scope and ranking are independent; ranking never changes the selected field.
   await page.evaluate(ids=>{
