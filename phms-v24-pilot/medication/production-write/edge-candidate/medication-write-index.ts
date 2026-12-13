@@ -162,7 +162,14 @@ Deno.serve(async(request:Request)=>{
     resolvedMedicationId=canonicalId;
    }
   }
-  await db.unsafe("insert into public.medication_appointment_links(person_id,person_medication_id,intake_candidate_id,appointment_id,relationship_type,linked_by) values($1::uuid,$2::uuid,$3::uuid,$4::uuid,'prescribed_at',$5::uuid) on conflict do update set person_medication_id=coalesce(public.medication_appointment_links.person_medication_id,excluded.person_medication_id)",[person.personId,resolvedMedicationId,linkedCandidateId,appointmentId,actor.userId]);
+  if(resolvedMedicationId&&linkedCandidateId){
+   await db.unsafe("update public.medication_appointment_links set person_medication_id=coalesce(person_medication_id,$1::uuid) where intake_candidate_id=$2::uuid and appointment_id=$3::uuid and person_id=$4::uuid",[resolvedMedicationId,linkedCandidateId,appointmentId,person.personId]);
+  }
+  if(resolvedMedicationId){
+   await db.unsafe("insert into public.medication_appointment_links(person_id,person_medication_id,intake_candidate_id,appointment_id,relationship_type,linked_by) values($1::uuid,$2::uuid,$3::uuid,$4::uuid,'prescribed_at',$5::uuid) on conflict (person_medication_id,appointment_id) where person_medication_id is not null do nothing",[person.personId,resolvedMedicationId,linkedCandidateId,appointmentId,actor.userId]);
+  }else{
+   await db.unsafe("insert into public.medication_appointment_links(person_id,person_medication_id,intake_candidate_id,appointment_id,relationship_type,linked_by) values($1::uuid,null,$2::uuid,$3::uuid,'prescribed_at',$4::uuid) on conflict (intake_candidate_id,appointment_id) where intake_candidate_id is not null do nothing",[person.personId,linkedCandidateId,appointmentId,actor.userId]);
+  }
   return cors(json(200,{ok:true,linked:true,linkStatus:resolvedMedicationId?'linked':'pending_commit'}));
  }
  if(action==='medication_search'){
