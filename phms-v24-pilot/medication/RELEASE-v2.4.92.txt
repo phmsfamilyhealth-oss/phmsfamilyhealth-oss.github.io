@@ -1,0 +1,5 @@
+PHMS Medication v2.4.92
+- Uses one bidirectional switch symbol (⇄) for changing person, medication method, and dosage form; plus remains reserved for adding or discovering choices.
+- Medication strength is entered as digits with an optional decimal point only; decimal mobile keyboard is enabled and the unit remains a separate selector.
+- Validation rejects non-numeric strength values and still requires a positive value plus a selected unit when strength is supplied.
+- No database schema, API, LINE authorization, draft, photo, or save behavior changed.

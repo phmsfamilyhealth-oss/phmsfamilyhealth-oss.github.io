@@ -89,7 +89,7 @@ test('LINE login or active context never preselects a patient without an explici
  assert.ok(script.includes("if(memberId&&!people.people.some(x=>x.id===memberId)){memberId=''"));
  assert.ok(script.includes("authorizedPersonFromLine=false;select.dataset.phmsLinePerson='0'"));
  assert.ok(script.includes("!!requested&&selected===requested&&authorizedPersonFromLine&&selected===memberId"));
- assert.ok(page.includes('../shared/person-picker.mjs?v=9'));
+ assert.ok(page.includes('../shared/person-picker.mjs?v=10'));
  assert.ok(page.includes('id="save" disabled'));
 });
 test('real person-header fallback execution hides repeated selection only when LINE person is already chosen',()=>{
@@ -455,7 +455,7 @@ test('shared person picker paints each family member outline from the saved pers
  assert.ok(sharedJs.includes("--phms-person-card-color"));
  assert.ok(sharedCss.includes("border-color:var(--phms-person-card-color,var(--phms-person-accent))!important"));
  assert.ok(page.includes('../shared/person-picker.css?v=8'));
- assert.ok(page.includes('../shared/person-picker.mjs?v=9'));
+ assert.ok(page.includes('../shared/person-picker.mjs?v=10'));
 });
 
 
@@ -495,9 +495,9 @@ test('private person photo metadata bypasses no permissions and uses only the au
 test('category canvases remain independent of the access gate',()=>{
  const layout=readFileSync(new URL('../shared/form-layout.css',import.meta.url),'utf8');
  const med=readFileSync(new URL('../medication/index.html',import.meta.url),'utf8');
- const versioned=readFileSync(new URL('../medication/v2.4.91.html',import.meta.url),'utf8');
+ const versioned=readFileSync(new URL('../medication/v2.4.92.html',import.meta.url),'utf8');
  assert.equal(med,versioned);
- assert.ok(med.includes('>v2.4.91</span>'));assert.ok(page.includes('id="phmsUiVersion" class="phms-ui-version">v2.4.90.138</span>'));
+ assert.ok(med.includes('>v2.4.92</span>'));assert.ok(page.includes('id="phmsUiVersion" class="phms-ui-version">v2.4.90.139</span>'));
  assert.ok(med.includes('data-phms-entry="medication" data-phms-access="pending"'));
  assert.ok(med.includes('medicationPersonStateCache'));
  assert.ok(page.includes('appointmentPersonStateCache'));
@@ -682,6 +682,19 @@ test('medication catalog suggestions require explicit label confirmation and pre
  assert.ok(med.includes("field('releaseType'"));
 });
 test('appointment medication handoff opens the current released medication version',()=>{
- assert.ok(page.includes("medication/v2.4.91.html"));
+ assert.ok(page.includes("medication/v2.4.92.html"));
  assert.ok(page.includes("target.searchParams.set('v','2.4.91')"));
+});
+
+test('change controls use one bidirectional symbol and medication strength is decimal-only',()=>{
+ const med=readFileSync(new URL('../medication/index.html',import.meta.url),'utf8');
+ const picker=readFileSync(new URL('../shared/person-picker.mjs',import.meta.url),'utf8');
+ assert.ok(picker.includes("more('⇄ เปลี่ยนบุคคล'"));
+ assert.ok(med.includes('⇄ เปลี่ยนวิธีใช้ยา'));
+ assert.ok(med.includes('⇄ เปลี่ยนรูปแบบยา'));
+ for(const phrase of ['⇄ เปลี่ยนโรงพยาบาล / ค้นหา','⇄ เปลี่ยนแผนก / ค้นหา','⇄ เปลี่ยนแพทย์ / ค้นหา'])assert.ok(page.includes(phrase),phrase);
+ assert.ok(med.includes('inputmode="decimal"'));
+ assert.ok(med.includes('data-numeric-only="decimal"'));
+ assert.ok(med.includes('ความแรงต้องเป็นตัวเลขเท่านั้น'));
+ assert.ok(!med.includes('↻ เปลี่ยนวิธีใช้ยา'));
 });

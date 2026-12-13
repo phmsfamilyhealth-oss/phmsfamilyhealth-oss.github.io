@@ -1,0 +1,5 @@
+PHMS Appointment v2.4.90.139
+- Aligns person, hospital, department, and clinician change controls to the same bidirectional switch symbol (⇄); plus remains for discovering additional choices.
+- Updates the shared person-picker asset reference to v10.
+- Medication handoff now opens Medication v2.4.92.
+- No appointment fields, validation, patient mapping, draft behavior, authorization, or Supabase data behavior changed.
