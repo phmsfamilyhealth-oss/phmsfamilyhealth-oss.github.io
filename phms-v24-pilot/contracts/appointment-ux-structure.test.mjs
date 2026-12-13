@@ -619,11 +619,11 @@ test('medication dosage forms are progressively disclosed in four non-disease-fi
  assert.ok(med.includes('เลือกรูปแบบยาตามฉลากยา เพื่อแสดงหน่วยความแรงที่เกี่ยวข้อง'));
  assert.ok(!med.includes('data-expand="form"'));
  assert.ok(!med.includes('เลือกรูปแบบยาก่อน เพื่อแสดงหน่วยความแรงที่เกี่ยวข้อง'));
- const formStart=med.indexOf('const formUnits={'),formEnd=med.indexOf('const unitOptions=',formStart);
- const groupStart=med.indexOf('const dosageFormGroups=['),groupEnd=med.indexOf('const medicationNameEditor=',groupStart);
+ const dynamicFormStart=med.indexOf('const formUnits={'),dynamicFormEnd=med.indexOf('const unitOptions=',dynamicFormStart);
+ const dynamicGroupStart=med.indexOf('const dosageFormGroups=['),dynamicGroupEnd=med.indexOf('const medicationNameEditor=',dynamicGroupStart);
  const renderForm=(form,category)=>new Function('d','expandedFormGroup',
   'const esc=x=>String(x??"");const labelText=(k,t)=>t;const choiceLabel=(k,v)=>v;const field=(k,t)=>"<input>";'+
-  med.slice(formStart,formEnd)+med.slice(groupStart,groupEnd)+'return formControl();'
+  med.slice(dynamicFormStart,dynamicFormEnd)+med.slice(dynamicGroupStart,dynamicGroupEnd)+'return formControl();'
  )({form,formOther:''},category);
  const initial=renderForm('','');
  assert.equal((initial.match(/class="form-group-card"/g)||[]).length,4);
