@@ -727,6 +727,7 @@ test('provider quick choices prioritize personal history and use family/common d
 
 
 test('medication schedule, readable units, and existing-appointment linkage are available',()=>{
+ const med=readFileSync(new URL('../medication/index.html',import.meta.url),'utf8');
  assert.ok(med.includes("const schedule=()=>{if(!doseNeeded())return '';"),'schedule must remain visible before dosage-form selection');
  assert.ok(med.includes("unitThaiNames")&&med.includes("มิลลิกรัมต่อมิลลิลิตร"),'unit abbreviations must have Thai explanations');
  assert.ok(med.includes("routeForForm")&&!med.includes("choose('route','วิธีให้ยา'"),'common administration routes must be derived from dosage form instead of a duplicate picker');
