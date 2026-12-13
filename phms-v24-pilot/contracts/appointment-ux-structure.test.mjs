@@ -644,7 +644,7 @@ test('dosage-form picker collapses selected method and form with explicit change
  assert.ok(initial.includes('กลืน ดื่ม หรืออม'));
  assert.ok(initial.includes('สูดหรือพ่นเข้าทางปาก'));
  const oral=renderForm('','oral');
- assert.equal((oral.match(/data-form-group=/g)||[]).length,0,'Selected method hides the other method cards');
+ assert.equal((oral.match(/data-form-group=/g)||[]).length,1,'Only the selected method card remains after selection');
  assert.ok(oral.includes('data-selected-method'));
  assert.ok(oral.includes('data-change-method'));
  assert.ok(oral.includes('form-type-section'));
@@ -653,7 +653,8 @@ test('dosage-form picker collapses selected method and form with explicit change
  assert.ok(oral.includes('ยาเม็ดสำหรับกิน'));
  assert.ok(oral.includes('ชงหรือละลายก่อนใช้'));
  const selected=renderForm('เม็ด','oral');
- assert.equal((selected.match(/data-choice="form"/g)||[]).length,0,'Selected dosage form hides alternatives');
+ assert.equal((selected.match(/data-choice="form"/g)||[]).length,1,'Only the selected dosage-form card remains after selection');
+ assert.ok(!selected.includes('form-type-options'),'Unselected dosage-form alternatives are collapsed');
  assert.ok(selected.includes('data-selected-form'));
  assert.ok(selected.includes('data-change-form'));
  assert.ok(selected.includes('ยาเม็ดสำหรับกิน'));
