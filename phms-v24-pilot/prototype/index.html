@@ -4274,6 +4274,11 @@ function drawAdaptiveProviderCards(kind,choices){
  const targetId=kind==='hospital'?'providerOrg':'providerUnit';
  const hiddenId=kind==='hospital'?'hospital':'department';
  const selectedId=document.getElementById(targetId).value;
+ const unitNeedsHospital=kind==='unit'&&!$('providerOrg').value&&!comboState.hospital.selectedItem?.draftOnly;
+ if(unitNeedsHospital){
+  ui.expanded=false;comboState.unit.searchText='';comboState.unit.isOpen=false;ui.search.value='';
+  closeCombo('unit');
+ }
  const registryItem=entries.find(x=>x.value===selectedId)||null;
  const draft=comboState[kind].selectedItem?.draftOnly?comboState[kind].selectedItem:null;
  const chosen=registryItem
@@ -4290,13 +4295,14 @@ function drawAdaptiveProviderCards(kind,choices){
  const personalHistory=rankedPersonProviderHistory(kind,kind==='unit'?$('providerOrg').value:'');
  const familyHistory=authorizedCatalog?.familyProviderHistory?.organizations||[];
  caption.textContent=chosen?'รายการที่เลือก':
+  unitNeedsHospital?'รอเลือกโรงพยาบาล':
   kind==='hospital'&&!personalHistory.length&&familyHistory.length?'ประวัติโรงพยาบาลของสมาชิกครอบครัว':
   kind==='unit'&&!personalHistory.length?'แผนกพื้นฐานที่มีในโรงพยาบาลนี้':
   kind==='hospital'?'โรงพยาบาลที่บุคคลนี้เคยใช้บริการ':'แผนกที่บุคคลนี้เคยใช้ในโรงพยาบาลนี้';
  ui.cards.append(caption);
  if(kind==='unit'&&!$('providerOrg').value&&!comboState.hospital.selectedItem?.draftOnly){
   const note=document.createElement('p');note.className='provider-choice-empty';
-  note.textContent='เลือกโรงพยาบาลก่อน เพื่อแสดงแผนกที่เกี่ยวข้อง';
+  note.textContent='เลือกโรงพยาบาลก่อน เพื่อแสดง 3 แผนกที่เกี่ยวข้อง';
   ui.cards.append(note);
  }
  if(!visible.length&&!(kind==='unit'&&!$('providerOrg').value&&!comboState.hospital.selectedItem?.draftOnly)){
@@ -4366,10 +4372,10 @@ function drawAdaptiveProviderCards(kind,choices){
   drawAdaptiveProviderCards(kind,entries);
   if(ui.expanded){ui.search.focus();ui.search.scrollIntoView({block:'nearest'});}
  });
- ui.cards.append(more);
+ if(!unitNeedsHospital)ui.cards.append(more);
  ui.cards.classList.toggle('hidden',!scenarioChoiceMade);
- ui.search.classList.toggle('adaptive-search-collapsed',!ui.expanded);
- document.getElementById(kind+'SearchResults').classList.toggle('adaptive-search-collapsed',!ui.expanded);
+ ui.search.classList.toggle('adaptive-search-collapsed',!ui.expanded||unitNeedsHospital);
+ document.getElementById(kind+'SearchResults').classList.toggle('adaptive-search-collapsed',!ui.expanded||unitNeedsHospital);
  ui.search.placeholder=kind==='hospital'?'🔎 ค้นหาโรงพยาบาลจากทะเบียน':'🔎 ค้นหาแผนก / คลินิกจากทะเบียน';
 }
 // Doctors follow the same recent-first pattern, without showing unvisited names.
@@ -8690,4 +8696,5 @@ document.getElementById('pilotNotice')?.remove();
  sync();
 })();
 </script><!-- release validation rerun for appointment member-switch v2.4.90.125 -->
+<!-- release v2.4.90.142: gate department picker until a hospital is selected -->
 </body></html>
