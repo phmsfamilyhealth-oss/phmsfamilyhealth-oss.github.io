@@ -667,7 +667,7 @@ test('dosage-form picker collapses selected method and form with explicit change
  const customExpanded=renderForm('','other',false,true);
  assert.ok(customExpanded.includes('form-custom-option'));
  assert.ok(med.includes('form-custom-option{border-style:dashed!important}'));
- assert.ok(!med.includes('form-group-panel'));
+ assert.ok(!initial.includes('form-group-panel'),'Legacy nested panel must not render in the method-first picker');
 });
 test('medication catalog suggestions require explicit label confirmation and preserve dosage dimensions',()=>{
  const med=readFileSync(new URL('../medication/index.html',import.meta.url),'utf8');
