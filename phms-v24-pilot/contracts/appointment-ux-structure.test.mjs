@@ -619,6 +619,24 @@ test('medication dosage forms are progressively disclosed in four non-disease-fi
  assert.ok(med.includes('เลือกรูปแบบยาตามฉลากยา เพื่อแสดงหน่วยความแรงที่เกี่ยวข้อง'));
  assert.ok(!med.includes('data-expand="form"'));
  assert.ok(!med.includes('เลือกรูปแบบยาก่อน เพื่อแสดงหน่วยความแรงที่เกี่ยวข้อง'));
+ const formStart=med.indexOf('const formUnits={'),formEnd=med.indexOf('const unitOptions=',formStart);
+ const groupStart=med.indexOf('const dosageFormGroups=['),groupEnd=med.indexOf('const medicationNameEditor=',groupStart);
+ const renderForm=(form,category)=>new Function('d','expandedFormGroup',
+  'const esc=x=>String(x??"");const labelText=(k,t)=>t;const choiceLabel=(k,v)=>v;const field=(k,t)=>"<input>";'+
+  med.slice(formStart,formEnd)+med.slice(groupStart,groupEnd)+'return formControl();'
+ )({form,formOther:''},category);
+ const initial=renderForm('','');
+ assert.equal((initial.match(/class="form-group-card"/g)||[]).length,4);
+ assert.ok(!initial.includes('data-choice="form"'));
+ const oral=renderForm('','oral');
+ assert.deepEqual([...oral.matchAll(/data-choice="form" data-value="([^"]+)"/g)].map(x=>x[1]),['เม็ด','แคปซูล','ยาน้ำ','ยาผง / ยาแกรนูล','ยาอม / ฟิล์ม']);
+ const local=renderForm('','local');
+ assert.equal((local.match(/data-choice="form"/g)||[]).length,6);
+ assert.equal((initial.match(/เลือกรูปแบบยาตามฉลากยา เพื่อแสดงหน่วยความแรงที่เกี่ยวข้อง/g)||[]).length,1);
+ const strengthStart=med.indexOf('const strengthControls='),strengthEnd=med.indexOf('const section=',strengthStart);
+ const strengthRender=new Function('d','const field=k=>"<input>";const unitControl=k=>"<select></select>";'+med.slice(strengthStart,strengthEnd)+'return strengthControls();');
+ assert.equal(strengthRender({form:''}),'');
+ assert.ok(strengthRender({form:'เม็ด'}).includes('ความแรง'));
 });
 test('medication catalog suggestions require explicit label confirmation and preserve dosage dimensions',()=>{
  const med=readFileSync(new URL('../medication/index.html',import.meta.url),'utf8');
