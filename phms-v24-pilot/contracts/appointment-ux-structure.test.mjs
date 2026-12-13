@@ -660,7 +660,7 @@ test('dosage-form picker collapses selected method and form with explicit change
  assert.ok(selected.includes('ยาเม็ดสำหรับกิน'));
  const expanded=renderForm('เม็ด','oral',false,true);
  assert.equal((expanded.match(/data-choice="form"/g)||[]).length,5,'Change control reopens dosage-form options');
- assert.equal((expanded.match(/aria-pressed="true"/g)||[]).length,1,'Current dosage form remains marked in expanded list');
+ assert.equal((expanded.match(/data-choice="form" data-value="[^"]+" aria-pressed="true"/g)||[]).length,1,'Current dosage form remains marked in expanded list');
  const changingMethod=renderForm('เม็ด','oral',true,false);
  assert.equal((changingMethod.match(/data-form-group=/g)||[]).length,4,'Change method reopens method options');
  assert.ok(changingMethod.includes('data-selected-form'),'Current dosage form remains visible during method change');
