@@ -1,0 +1,16 @@
+PHMS Family Health — Medication Form v2.4.93
+Date: 2026-12-13
+
+Changes
+- Display standardized medication strength and dose units with Thai explanations while preserving canonical unit values.
+- Keep the medication schedule visible before dosage-form selection; provide generic dose units until a form is selected.
+- Add a single-dose frequency option and clarify frequency versus prescribed duration.
+- Rename the first medication selector as a dosage-form group; infer administration route from the selected dosage form where unambiguous.
+- Add an optional, patient-scoped link to an existing appointment. Hospital, department and clinician details are sourced from the selected appointment.
+- Do not create appointments from the medication form. Save a draft and select the appointment later before final submission if it does not exist yet.
+- Preserve the appointment reference against the intake candidate; resolve the link to the canonical medication record when the candidate is committed.
+
+Safety
+- Existing medication and appointment records are not rewritten.
+- Appointment references are validated against the same patient and family-person context.
+- Appointment creation remains exclusively in the appointment form.
