@@ -1,0 +1,8 @@
+PHMS Medication Form v2.4.94
+- Move medication photos into an optional collapsed section at the end of the form.
+- Remove the manually entered times-per-day field; display the number of time entries from the schedule.
+- Capture dose quantity and dose unit separately for each scheduled time.
+- Keep one dose and unit field only for non-time-based regimens (PRN, interval, one-time).
+- Migrate older drafts by copying their previous global dose and unit into each existing time row.
+- Update dose validation and stock estimation to use per-time doses; do not estimate when time-row units differ.
+- Preserve the medication form's existing photo categories, appointment linking, person permissions, and draft workflow.
