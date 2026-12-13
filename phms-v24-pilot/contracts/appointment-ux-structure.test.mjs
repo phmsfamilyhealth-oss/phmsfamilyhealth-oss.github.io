@@ -724,3 +724,13 @@ test('provider quick choices prioritize personal history and use family/common d
  assert.ok(quick.includes('ER is intentionally excluded'));
  assert.ok(!quick.includes('rankedCatalogChoices(kind,entries'));
 });
+
+
+test('medication schedule, readable units, and existing-appointment linkage are available',()=>{
+ assert.ok(med.includes("const schedule=()=>{if(!doseNeeded())return '';"),'schedule must remain visible before dosage-form selection');
+ assert.ok(med.includes("unitThaiNames")&&med.includes("มิลลิกรัมต่อมิลลิลิตร"),'unit abbreviations must have Thai explanations');
+ assert.ok(med.includes("routeForForm")&&!med.includes("choose('route','วิธีให้ยา'"),'common administration routes must be derived from dosage form instead of a duplicate picker');
+ assert.ok(med.includes("ครั้งเดียว"),'single-dose frequency must be supported');
+ assert.ok(med.includes("action:'appointment_sources'")&&med.includes("data-appointment-source"),'medication form must be able to reference existing appointments');
+ assert.ok(med.includes("link_existing_appointment")&&med.includes("data-link-later-open"),'a saved medication or pending candidate must be linkable from the result surface');
+});
