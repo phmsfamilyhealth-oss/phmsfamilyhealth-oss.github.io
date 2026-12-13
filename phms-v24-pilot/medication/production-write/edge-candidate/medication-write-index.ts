@@ -27,6 +27,7 @@ function sanitizePayload(input:any){
  out.photos=[]; // photos are server-owned descriptors only
  return out;
 }
+function timeDoseUnit(row:any){return row?.doseUnit==='อื่น ๆ'?clamp(row?.doseUnitOther,80):clamp(row?.doseUnit,80)}
 function validatePayload(p:any,submit=false){
  if(!p)return 'invalid_payload';
  const size=new TextEncoder().encode(JSON.stringify(p)).length;if(size>120000)return 'payload_too_large';
@@ -37,9 +38,11 @@ function validatePayload(p:any,submit=false){
  if(p.form==='อื่น ๆ'&&!clamp(p.formOther,160))return 'custom_dosage_form_required';
  if(['เพิ่มยาใหม่','บันทึกยาที่ใช้อยู่'].includes(p.kind)){
   if(!clamp(p.regimen,120))return 'regimen_required';
-  if(!(Number(p.dose)>0)||!clamp(p.doseUnit,80))return 'dose_required';
+  const timeBased=['ทุกวัน','เฉพาะบางวัน','ตามเงื่อนไข'].includes(p.regimen);
+  if(timeBased){const rows=arr(p.times);if(!rows.length||rows.some((x:any)=>!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(String(x?.time||''))||!(Number(x?.dose)>0)||!timeDoseUnit(x)))return 'dose_required'}
+  else if(!(Number(p.dose)>0)||!clamp(p.doseUnit,80))return 'dose_required';
   if(!clamp(p.route,120))return 'route_required';
- if(p.sourceAppointmentId&&!UUID.test(String(p.sourceAppointmentId)))return 'invalid_source_appointment';
+  if(p.sourceAppointmentId&&!UUID.test(String(p.sourceAppointmentId)))return 'invalid_source_appointment';
  }
  if(p.kind==='เติมยา / รับยาเพิ่ม'&&!clamp(p.related,300))return 'related_medication_required';
  return null;
@@ -59,10 +62,16 @@ function mealRelation(p:any){
  const u=[...new Set(xs.filter(Boolean))];return u.length===1?u[0]:null;
 }
 function normalizedMedication(p:any){
- const form=p.form==='อื่น ๆ'?clamp(p.formOther,160):clamp(p.form,160),du=resolvedUnit(p,'doseUnit'),su=resolvedUnit(p,'strengthUnit');
+ const form=p.form==='อื่น ๆ'?clamp(p.formOther,160):clamp(p.form,160),su=resolvedUnit(p,'strengthUnit');
+ const timeBased=['ทุกวัน','เฉพาะบางวัน','ตามเงื่อนไข'].includes(p.regimen);
  const times=arr(p.times).filter((x:any)=>/^([01]\d|2[0-3]):[0-5]\d$/.test(String(x?.time||'')));
+ const doseSchedule=times.map((x:any)=>({time:String(x.time),dose:Number(x.dose)>0?String(Number(x.dose)):'',dose_unit:timeDoseUnit(x)||null,meal:clamp(x.meal,80)||null}));
  const exactTimes=[...new Set(times.map((x:any)=>String(x.time)))];
  const days=arr(p.days).map((v:any)=>String(v));
+ const signatures=doseSchedule.map(x=>[x.dose,x.dose_unit].join('|'));
+ const commonTimeDose=timeBased&&doseSchedule.length>0&&signatures.every(x=>x===signatures[0]);
+ const doseValue=timeBased?(commonTimeDose?doseSchedule[0].dose:null):(Number(p.dose)>0?String(Number(p.dose)):null);
+ const du=timeBased?(commonTimeDose?doseSchedule[0].dose_unit||'':''):resolvedUnit(p,'doseUnit');
  let ft:string|null=null,fv:number|null=null,fu:string|null=null;
  if(p.regimen==='ทุกวัน'){ft='times_per_day';fv=exactTimes.length||Number(p.frequency)||null;fu='day'}
  else if(p.regimen==='เฉพาะบางวัน'){ft='times_per_week';fv=(exactTimes.length||Number(p.frequency)||0)*days.length||null;fu='week'}
@@ -71,7 +80,7 @@ function normalizedMedication(p:any){
  else if(p.regimen==='ตามเงื่อนไข'){ft='conditional';fv=exactTimes.length||Number(p.frequency)||null;fu='day'}
  else if(p.regimen==='ครั้งเดียว'){ft='once';fv=1;fu='once'}
  const instructionParts=[clamp(p.instructions,2000)];
- if(times.length)instructionParts.push(times.map((x:any)=>[x.time,clamp(x.meal,80),clamp(x.dose,40)?'ขนาด '+clamp(x.dose,40)+' '+du:''].filter(Boolean).join(' ')).join('; '));
+ if(times.length)instructionParts.push(times.map((x:any)=>{const unit=timeDoseUnit(x),dose=Number(x.dose)>0?String(Number(x.dose)):'';return [x.time,clamp(x.meal,80),dose?'ขนาด '+dose+' '+unit:''].filter(Boolean).join(' ')}).join('; '));
  if(p.regimen==='เมื่อมีอาการ (PRN)'&&clamp(p.prnSymptom,400))instructionParts.push('ใช้เมื่อมีอาการ: '+clamp(p.prnSymptom,400));
  if(p.regimen==='ตามเงื่อนไข'&&arr(p.rules).length)instructionParts.push(arr(p.rules).map((x:any)=>[clamp(x.metric,80),clamp(x.op,20),clamp(x.value,120),'→',clamp(x.action,300)].filter(Boolean).join(' ')).join('; '));
  const notes=[clamp(p.note,2000),clamp(p.warnings,2000)&&'ข้อควรระวัง: '+clamp(p.warnings,2000),clamp(p.sideEffects,1000)&&'อาการเฝ้าระวัง: '+clamp(p.sideEffects,1000),clamp(p.hospital,300)&&'โรงพยาบาล: '+clamp(p.hospital,300),clamp(p.department,300)&&'แผนก: '+clamp(p.department,300),clamp(p.doctor,300)&&'แพทย์: '+clamp(p.doctor,300)].filter(Boolean);
@@ -84,18 +93,18 @@ function normalizedMedication(p:any){
   source_appointment_id:UUID.test(String(p.sourceAppointmentId||''))?p.sourceAppointmentId:null,source_appointment_label:clamp(p.sourceAppointmentLabel,300)||null,
   indication:clamp(p.indication,500)||null,status:p.regimen==='เมื่อมีอาการ (PRN)'?'prn':'regular',
   start_date:validDate(p.start),end_date:validDate(p.end),
-  dose_value:Number(p.dose)>0?String(Number(p.dose)):null,dose_unit:du||null,dose_text:Number(p.dose)>0?[String(Number(p.dose)),du].filter(Boolean).join(' '):null,
+  dose_value:doseValue,dose_unit:du||null,dose_text:doseValue?[String(doseValue),du].filter(Boolean).join(' '):null,
   frequency_type:ft,frequency_value:Number.isFinite(fv as number)&&Number(fv)>0?String(fv):null,frequency_unit:fu,
   route:routeValue(p.route)||null,administration_site:clamp(p.site,200)||null,meal_relation:mealRelation(p),
   exact_times:exactTimes,time_of_day:[],
   instructions:instructionParts.filter(Boolean).join('\n')||clamp(p.instructions,2000)||null,
   notes:notes.join('\n')||null,
   source_text:arr(p.sources).map((x:any)=>clamp(x,120)).filter(Boolean).join(' · ')||clamp(p.source,300)||'LIFF structured medication form',
-  input_values:{kind:clamp(p.kind,80),regimen:clamp(p.regimen,120),period_type:clamp(p.periodType,120),supply:clamp(p.supply,80),supply_unit:resolvedUnit(p,'supplyUnit'),received_date:validDate(p.receivedDate),ui_mode:clamp(p.uiMode,20)}
+  input_values:{kind:clamp(p.kind,80),regimen:clamp(p.regimen,120),period_type:clamp(p.periodType,120),supply:clamp(p.supply,80),supply_unit:resolvedUnit(p,'supplyUnit'),received_date:validDate(p.receivedDate),ui_mode:clamp(p.uiMode,20),frequency_count:timeBased?String(times.length):null,dose_schedule:timeBased?doseSchedule:[]}
  };
 }
 async function sha256Text(value:string){const bytes=new TextEncoder().encode(value);return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('')}
-function rawMedicationSummary(p:any){return ['ชื่อยา: '+clamp(p.name,200),'รูปแบบ: '+(p.form==='อื่น ๆ'?clamp(p.formOther,160):clamp(p.form,160)),'ลักษณะการปลดปล่อย: '+clamp(p.releaseType,80),'วิธีใช้: '+[clamp(p.dose,50),resolvedUnit(p,'doseUnit'),clamp(p.regimen,120),routeValue(p.route)].filter(Boolean).join(' '),'วันที่เริ่ม: '+(validDate(p.start)||'-'),'วันสิ้นสุด: '+(validDate(p.end)||'-')].join('\n')}
+function rawMedicationSummary(p:any){const timed=['ทุกวัน','เฉพาะบางวัน','ตามเงื่อนไข'].includes(p.regimen);const rows=arr(p.times).filter((x:any)=>x?.time).map((x:any)=>[x.time,clamp(x.dose,40),timeDoseUnit(x)].filter(Boolean).join(' '));const doseText=timed?rows.join('; '):[clamp(p.dose,50),resolvedUnit(p,'doseUnit')].filter(Boolean).join(' ');return ['ชื่อยา: '+clamp(p.name,200),'รูปแบบ: '+(p.form==='อื่น ๆ'?clamp(p.formOther,160):clamp(p.form,160)),'ลักษณะการปลดปล่อย: '+clamp(p.releaseType,80),'วิธีใช้: '+[doseText,clamp(p.regimen,120),routeValue(p.route)].filter(Boolean).join(' '),'วันที่เริ่ม: '+(validDate(p.start)||'-'),'วันสิ้นสุด: '+(validDate(p.end)||'-')].join('\n')}
 
 let client:any=null,db:any=null,verifyLineIdentity:any=null,authority:any=null;
 if(env('SUPABASE_URL')&&env('SUPABASE_DB_URL')&&serviceKey()){
