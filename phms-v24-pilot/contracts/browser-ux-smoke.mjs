@@ -971,6 +971,7 @@ try {
   assert.equal(await methodSection.locator('.form-group-menu button[data-form-group]').count(),0,'Selecting a method collapses the other method options');
   assert.equal(await methodSection.locator('[data-selected-method]').count(),1,'Selected method remains visible');
   assert.equal(await methodSection.locator('[data-change-method]').count(),1,'Selected method exposes a dashed change control');
+  assert.equal(await methodSection.locator('[data-change-method]').evaluate(el=>getComputedStyle(el).borderTopStyle),'dashed','Change method control uses a dashed border');
   assert.equal(await typeSection.count(),1,'Dosage-form section appears after method selection');
   assert.equal(await typeSection.locator('.form-type-options button strong').count(),5,'Each dosage-form choice has one first line');
   assert.equal(await typeSection.locator('.form-type-options button small').count(),5,'Each dosage-form choice has one short second line');
@@ -988,6 +989,7 @@ try {
   assert.equal(await typeSection.locator('.form-type-options button[data-choice="form"]').count(),0,'Selecting a dosage form collapses the other dosage-form options');
   assert.equal(await typeSection.locator('[data-selected-form]').count(),1,'Selected dosage form remains visible');
   assert.equal(await typeSection.locator('[data-change-form]').count(),1,'Selected dosage form exposes a dashed change control');
+  assert.equal(await typeSection.locator('[data-change-form]').evaluate(el=>getComputedStyle(el).borderTopStyle),'dashed','Change dosage-form control uses a dashed border');
   await typeSection.locator('[data-change-form]').click();
   assert.equal(await typeSection.locator('.form-type-options button[data-choice="form"]').count(),6,'Change dosage form expands the choices');
   const selectedOption=typeSection.locator('.form-type-options button[aria-pressed="true"][data-choice="form"]');
