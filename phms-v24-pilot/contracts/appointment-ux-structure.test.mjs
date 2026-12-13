@@ -708,3 +708,19 @@ test('department picker waits for a hospital before offering search',()=>{
  assert.ok(picker.includes('if(!unitNeedsHospital)ui.cards.append(more)'));
  assert.ok(picker.includes('เลือกโรงพยาบาลก่อน เพื่อแสดง 3 แผนกที่เกี่ยวข้อง'));
 });
+
+
+test('provider quick choices prioritize personal history and use family/common defaults only when history is absent',()=>{
+ const start=script.indexOf('function providerQuickChoices(kind,entries)');
+ const end=script.indexOf('// Confirm only dependent input',start);
+ const quick=script.slice(start,end);
+ assert.ok(quick.includes('const limit=3,result=[],seen=new Set()'));
+ assert.ok(quick.includes('rankedPersonProviderHistory(kind,organizationId)'));
+ assert.ok(quick.includes('if(personal.length)'));
+ assert.ok(quick.includes('authorizedCatalog?.familyProviderHistory?.organizations'));
+ assert.ok(quick.includes('เวชปฏิบัติทั่วไป'));
+ assert.ok(quick.includes('อายุรกรรม'));
+ assert.ok(quick.includes('กระดูก'));
+ assert.ok(quick.includes('ER is intentionally excluded'));
+ assert.ok(!quick.includes('rankedCatalogChoices(kind,entries'));
+});
