@@ -734,6 +734,7 @@ test('appointment provider fields reveal progressively and manual other-hospital
  assert.ok(page.includes('const showUnit=permitted&&hospitalChosen,showDoctor=showUnit&&departmentChosen'));
  assert.ok(page.includes("title.textContent='🏥 โรงพยาบาลอื่น ๆ'"));
  assert.ok(page.includes("ui.search.placeholder='พิมพ์ชื่อโรงพยาบาลอื่น ๆ'"));
+ assert.ok(page.includes('ชื่อที่ระบุเองใช้บันทึกร่างได้เท่านั้น การบันทึกจริงต้องเลือกโรงพยาบาลจากทะเบียน'));
  assert.ok(page.includes('ดูโรงพยาบาลทั้งหมด'));
  assert.ok(!page.includes('ประวัติโรงพยาบาลของสมาชิกครอบครัว'));
  assert.ok(page.includes('min-height:88px!important'));
@@ -748,6 +749,8 @@ test('per-time dose values and units survive medication intake normalization',()
  assert.ok(write.includes('dose_schedule:timeBased?doseSchedule:[]'));
  assert.ok(write.includes("dose?'ขนาด '+dose+' '+unit:''"));
  assert.ok(write.includes("if(timeBased){const rows=arr(p.times)"));
+ assert.ok(write.includes('new Set(times).size!==times.length'),'server rejects duplicate administration times');
+ assert.ok(write.includes('Number.isFinite(Number(x?.dose))'),'server rejects non-finite per-time doses');
 });
 
 test('medication schedule, readable units, and existing-appointment linkage are available',()=>{
