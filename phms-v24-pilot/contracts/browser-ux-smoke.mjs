@@ -998,7 +998,6 @@ try {
   await typeSection.locator('[data-selected-form]').click();
   assert.equal(await typeSection.locator('.form-type-options button[data-choice="form"]').count(),6,'Tapping the selected dosage-form card deselects it and reopens choices');
   assert.equal(await typeSection.locator('.form-type-options button[aria-pressed="true"][data-choice="form"]').count(),0,'Deselected dosage form has no active option');
-  await typeSection.locator('.form-type-options button[data-choice="form"]').first().click();
   const firstLocalForm=page.locator('.form-type-options button[data-choice="form"]').first();
   await firstLocalForm.click();await page.locator('#strength').fill('0.05');
   await typeSection.locator('[data-change-form]').click();
