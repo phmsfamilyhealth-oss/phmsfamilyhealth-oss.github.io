@@ -635,7 +635,7 @@ const dosageFormGroups=[
 ];
 const formGroupFor=value=>dosageFormGroups.find(g=>g.forms.includes(value))?.key||'';
 const formDependentKeys=['strength','strengthUnit','strengthUnitOther','releaseType','dose','doseUnit','doseUnitOther','supply','supplyUnit','supplyUnitOther','reserve','stockFactor','stockFactorKey','formOther'];
-const hasFormDependentData=()=>formDependentKeys.some(k=>String(d[k]??'').trim()!=='')||d.times.some(t=>String(t.dose||'').trim()!=='')||d.lots.some(t=>[t.qty,t.unit,t.unitOther].some(v=>String(v||'').trim()!==''));
+const hasFormDependentData=()=>formDependentKeys.some(k=>String(d[k]??'').trim()!=='')||Boolean(d.stockTotalDoseConfirmed)||d.times.some(t=>String(t.dose||'').trim()!=='')||d.lots.some(t=>[t.qty,t.unit,t.unitOther].some(v=>String(v||'').trim()!==''));
 function clearFormDependentData(){for(const k of formDependentKeys)d[k]='';d.times.forEach(t=>t.dose='');d.lots.forEach(t=>{t.qty='';t.unit='';t.unitOther=''});d.stockTotalDoseConfirmed=false}
 const formControl=()=>{
  const selected=Object.hasOwn(formUnits,d.form)?d.form:'',activeGroupKey=formGroupFor(selected)||expandedFormGroup;
