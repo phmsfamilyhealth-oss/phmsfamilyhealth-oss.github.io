@@ -495,9 +495,9 @@ test('private person photo metadata bypasses no permissions and uses only the au
 test('category canvases remain independent of the access gate',()=>{
  const layout=readFileSync(new URL('../shared/form-layout.css',import.meta.url),'utf8');
  const med=readFileSync(new URL('../medication/index.html',import.meta.url),'utf8');
- const versioned=readFileSync(new URL('../medication/v2.4.85.html',import.meta.url),'utf8');
+ const versioned=readFileSync(new URL('../medication/v2.4.86.html',import.meta.url),'utf8');
  assert.equal(med,versioned);
- assert.ok(med.includes('>v2.4.85</span>'));assert.ok(page.includes('id="phmsUiVersion" class="phms-ui-version">v2.4.90.132</span>'));
+ assert.ok(med.includes('>v2.4.86</span>'));assert.ok(page.includes('id="phmsUiVersion" class="phms-ui-version">v2.4.90.133</span>'));
  assert.ok(med.includes('data-phms-entry="medication" data-phms-access="pending"'));
  assert.ok(med.includes('medicationPersonStateCache'));
  assert.ok(page.includes('appointmentPersonStateCache'));
@@ -613,8 +613,12 @@ test('medication dosage forms are progressively disclosed in four non-disease-fi
  assert.deepEqual([...listed].sort(),[...forms].sort());
  assert.equal(new Set(listed).size,listed.length);
  assert.ok(med.includes("if(a.formGroup)"));
- assert.ok(med.includes('data-expand="form"'));
- assert.ok(med.includes('ไม่ต้องเลือกตามกลุ่มโรค'));
+ assert.ok(med.includes('const groups=dosageFormGroups.map'));
+ assert.ok(med.includes('const subtypes=group?'));
+ assert.ok(med.includes('aria-pressed="'+(activeGroupKey===g.key)+'"'));
+ assert.ok(med.includes('เลือกรูปแบบยาตามฉลากยา เพื่อแสดงหน่วยความแรงที่เกี่ยวข้อง'));
+ assert.ok(!med.includes('data-expand="form"'));
+ assert.ok(!med.includes('เลือกรูปแบบยาก่อน เพื่อแสดงหน่วยความแรงที่เกี่ยวข้อง'));
 });
 test('medication catalog suggestions require explicit label confirmation and preserve dosage dimensions',()=>{
  const med=readFileSync(new URL('../medication/index.html',import.meta.url),'utf8');
@@ -625,6 +629,6 @@ test('medication catalog suggestions require explicit label confirmation and pre
  assert.ok(med.includes("field('releaseType'"));
 });
 test('appointment medication handoff opens the current released medication version',()=>{
- assert.ok(page.includes("medication/v2.4.85.html"));
- assert.ok(page.includes("target.searchParams.set('v','2.4.85')"));
+ assert.ok(page.includes("medication/v2.4.86.html"));
+ assert.ok(page.includes("target.searchParams.set('v','2.4.86')"));
 });
