@@ -725,7 +725,7 @@ const formControl=()=>{
  const groupCard=g=>'<button type="button" class="form-group-card" data-form-group="'+g.key+'" aria-pressed="'+(activeGroupKey===g.key)+'"><strong>'+g.icon+' '+g.title+'</strong><small>'+esc(g.description)+'</small></button>';
  const groupOptions=dosageFormGroups.map(groupCard).join('');
  const methodContent=group&&!showMethodChoices
-  ?'<div class="form-selected-row form-method-selected-row"><button type="button" class="form-group-card form-selected-card" data-form-group="'+group.key+'" data-selected-method aria-pressed="true"><strong>'+group.icon+' '+group.title+'</strong><small>'+esc(group.description)+'</small></button><button type="button" class="form-change-button" data-change-method="1">⇄ เปลี่ยนกลุ่มรูปแบบยา</button></div>'
+  ?'<div class="form-selected-row form-method-selected-row"><button type="button" class="form-group-card form-selected-card" data-form-group="'+group.key+'" data-selected-method aria-pressed="true"><strong>'+group.icon+' '+group.title+'</strong><small>'+esc(group.description)+'</small></button><button type="button" class="form-change-button" data-change-method="1">⇄ เปลี่ยนวิธีใช้ยา</button></div>'
   :'<div class="form-group-menu">'+groupOptions+'</div>';
  const choice=v=>'<button type="button" class="form-choice-card'+(v==='อื่น ๆ'?' form-custom-option':'')+'" data-choice="form" data-value="'+esc(v)+'" aria-pressed="'+(d.form===v)+'"><strong>'+choiceLabel('form',v)+'</strong><small>'+esc(formOptionDescriptions[v]||'')+'</small></button>';
  const selectedForm=selected&&!showFormChoices;
@@ -737,7 +737,7 @@ const formControl=()=>{
   ?'<section class="form-picker-step form-type-section"><h4 class="form-picker-title">💊 รูปแบบยา <span class="required">*</span></h4>'+formOptions+customField+'</section>'
   :'';
  return '<div class="medication-form-picker">'+
-  '<section class="form-picker-step form-method-section"><h4 class="form-picker-title">💊 กลุ่มรูปแบบยา <span class="required">*</span></h4>'+methodContent+'</section>'+
+  '<section class="form-picker-step form-method-section"><h4 class="form-picker-title">💊 วิธีใช้ยา <span class="required">*</span></h4>'+methodContent+'</section>'+
   typeSection+
  '</div>';
 };
