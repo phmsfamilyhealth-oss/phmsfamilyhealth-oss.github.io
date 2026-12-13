@@ -39,7 +39,7 @@ function validatePayload(p:any,submit=false){
  if(['เพิ่มยาใหม่','บันทึกยาที่ใช้อยู่'].includes(p.kind)){
   if(!clamp(p.regimen,120))return 'regimen_required';
   const timeBased=['ทุกวัน','เฉพาะบางวัน','ตามเงื่อนไข'].includes(p.regimen);
-  if(timeBased){const rows=arr(p.times);if(!rows.length||rows.some((x:any)=>!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(String(x?.time||''))||!(Number(x?.dose)>0)||!timeDoseUnit(x)))return 'dose_required'}
+  if(timeBased){const rows=arr(p.times);if(!rows.length||rows.some((x:any)=>!/^([01]\d|2[0-3]):[0-5]\d$/.test(String(x?.time||''))||!(Number(x?.dose)>0)||!timeDoseUnit(x)))return 'dose_required'}
   else if(!(Number(p.dose)>0)||!clamp(p.doseUnit,80))return 'dose_required';
   if(!clamp(p.route,120))return 'route_required';
   if(p.sourceAppointmentId&&!UUID.test(String(p.sourceAppointmentId)))return 'invalid_source_appointment';
