@@ -1,0 +1,7 @@
+PHMS Medication v2.4.90
+- Selected medication method collapses to the chosen method card plus a dashed "เปลี่ยนวิธีใช้ยา" control.
+- Selected dosage form collapses to the chosen form card plus a dashed "เปลี่ยนรูปแบบยา" control.
+- Change controls reopen the relevant options; selecting a different method or form collapses the options again.
+- Repeatedly selecting the active option in an expanded list deselects it. Existing confirmation safeguards remain when dependent data would be cleared.
+- The "อื่น ๆ (ระบุเอง)" option has a dashed border. Its input is presented as the field "ชื่อรูปแบบยา", without a duplicate section heading.
+- Preserves medication values, strength/unit mappings, drafts, photos, LINE identity, permissions, and Supabase write behavior.
