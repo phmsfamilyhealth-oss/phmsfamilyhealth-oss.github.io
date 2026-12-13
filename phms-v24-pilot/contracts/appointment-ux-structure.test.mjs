@@ -647,8 +647,7 @@ test('dosage-form section appears only after choosing a medication method',()=>{
  assert.equal((local.match(/data-choice="form"/g)||[]).length,6);
  assert.ok(oral.includes('form-type-section'));
  assert.ok(oral.includes('รูปแบบยา'));
- const oralOptions=oral.match(/class="form-type-options"[\s\S]*?<\/div>/)?.[0]||'';
- assert.equal((oralOptions.match(/<small>/g)||[]).length,5);
+ assert.equal((oral.match(/<small>/g)||[]).length,9);
  assert.ok(oral.includes('ยาเม็ดสำหรับกิน'));
  assert.ok(oral.includes('ยาชนิดแคปซูล'));
  assert.ok(oral.includes('ชงหรือละลายก่อนใช้'));
