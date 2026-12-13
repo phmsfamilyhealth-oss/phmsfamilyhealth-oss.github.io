@@ -963,7 +963,7 @@ try {
   assert.equal(await methodSection.count(),1,'Medication method selector must have its own section');
   assert.equal(await typeSection.count(),0,'Dosage-form section must remain hidden until a method is selected');
   assert.equal(await page.locator('.form-group-panel').count(),0,'Nested dosage-form panel must be removed');
-  assert.ok(await page.evaluate(()=>{const a=document.querySelector('.form-method-section'),b=document.querySelector('.form-type-section');return !!a&&!!b&&a.parentElement===b.parentElement&&!a.contains(b)&&!b.contains(a)}),'Method and dosage-form sections must be independent siblings');
+  assert.ok(await page.evaluate(()=>!!document.querySelector('.form-method-section')&&!document.querySelector('.form-type-section')),'Dosage-form section must be absent before method selection');
   assert.match(await methodSection.locator('.form-picker-title').textContent(),/วิธีใช้ยา/);
   assert.equal(await methodSection.locator('.form-group-card small').count(),0,'Method choices must not show extra descriptions');
   assert.equal(await methodSection.locator('.form-picker-help').count(),0,'Method section must not show technical helper text');
@@ -973,6 +973,7 @@ try {
   const localGroup=page.locator('.form-group-menu button[data-form-group="local"]');
   await oralGroup.click();
   assert.equal(await typeSection.count(),1,'Dosage-form section appears after method selection');
+  assert.ok(await page.evaluate(()=>{const a=document.querySelector('.form-method-section'),b=document.querySelector('.form-type-section');return !!a&&!!b&&a.parentElement===b.parentElement&&!a.contains(b)&&!b.contains(a)}),'Method and dosage-form sections must be independent siblings');
   assert.match(await typeSection.locator('.form-picker-title').textContent(),/รูปแบบยา/);
   assert.equal(await typeSection.locator('.form-picker-help').count(),0,'Dosage-form section must not show technical helper text');
   assert.equal(await typeSection.evaluate(el=>getComputedStyle(el).borderTopWidth),'0px','No horizontal divider between method and dosage form');
