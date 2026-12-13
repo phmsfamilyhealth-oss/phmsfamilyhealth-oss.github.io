@@ -2,10 +2,10 @@ PHMS Family Health — Medication Form v2.4.93
 Date: 2026-12-13
 
 Changes
-- Display standardized medication strength and dose units with Thai explanations while preserving canonical unit values (mg, mcg, g, IU, units, mmol, mEq, mL and concentration units).
+- Display standardized medication strength and dose units with Thai explanations while preserving canonical unit values.
 - Keep the medication schedule visible before dosage-form selection; provide generic dose units until a form is selected.
 - Add a single-dose frequency option and clarify frequency versus prescribed duration.
-- Rename the first medication selector as a dosage-form group; infer administration route from the selected dosage form where unambiguous. Ask for a route only for custom/ambiguous forms.
+- Keep the familiar "วิธีใช้ยา" group selector; remove the duplicate route picker from the schedule and infer the administration route from the selected dosage form where unambiguous. Ask for a route only for custom/ambiguous forms.
 - Add an optional, patient-scoped link to an existing appointment. Hospital, department and clinician details are sourced from the selected appointment.
 - The medication form cannot create appointments. A draft can be reopened to link an appointment later; a submitted medication or pending intake candidate can also be linked from the result screen.
 - Persist appointment provenance in a separate relation table. Pending intake candidates resolve to the canonical medication record automatically when committed.
