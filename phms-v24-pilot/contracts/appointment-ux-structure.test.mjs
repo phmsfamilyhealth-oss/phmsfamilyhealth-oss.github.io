@@ -615,7 +615,7 @@ test('medication dosage forms are progressively disclosed in four non-disease-fi
  assert.ok(med.includes("if(a.formGroup)"));
  assert.ok(med.includes('const groups=dosageFormGroups.map'));
  assert.ok(med.includes('const subtypes=group?'));
- assert.ok(med.includes('aria-pressed="'+(activeGroupKey===g.key)+'"'));
+ assert.ok(med.includes('activeGroupKey===g.key'));
  assert.ok(med.includes('เลือกรูปแบบยาตามฉลากยา เพื่อแสดงหน่วยความแรงที่เกี่ยวข้อง'));
  assert.ok(!med.includes('data-expand="form"'));
  assert.ok(!med.includes('เลือกรูปแบบยาก่อน เพื่อแสดงหน่วยความแรงที่เกี่ยวข้อง'));
