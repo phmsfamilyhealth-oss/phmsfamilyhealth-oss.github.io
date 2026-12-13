@@ -442,9 +442,13 @@ try {
    assert.match(await page.locator('#hospitalLocationSyncNote').textContent(),/ทะเบียนแผนก/,'Verified master location has provenance');
    assert.equal(await page.locator('#hospital_vn').inputValue(),'','VN starts blank for each new visit');
    await page.locator('#hospital_vn').evaluate(input=>{input.value='VN-FROM-FIRST-VISIT';input.dispatchEvent(new Event('input',{bubbles:true}));});
-   page.once('dialog',d=>d.dismiss());await hospitalButtons.nth(1).click();
+   await page.locator('#hospitalQuickCards .adaptive-provider-more').click();
+   await page.locator('#hospitalSearch').fill('ทดสอบ ข');
+   await page.waitForFunction(()=>document.querySelectorAll('#hospitalSearchResults button[role="option"]').length===1,null,{timeout:8000});
+   const hospitalBOption=page.locator('#hospitalSearchResults button[role="option"]').first();
+   page.once('dialog',d=>d.dismiss());await hospitalBOption.click();
    assert.equal(await page.locator('#hospital_vn').inputValue(),'VN-FROM-FIRST-VISIT');
-   page.once('dialog',d=>d.accept());await hospitalButtons.nth(1).click();
+   page.once('dialog',d=>d.accept());await hospitalBOption.click();
    await page.waitForFunction(()=>document.getElementById('hospital_hn').value==='HN-TEST-B');
    assert.equal(await page.locator('#location_detail').inputValue(),'','Changing hospital must remove the prior clinic location');
    await page.locator('#unitQuickCards .adaptive-provider-choice:not(.adaptive-provider-more)').first().click();
@@ -457,7 +461,10 @@ try {
    await page.locator('#hospital_hn').evaluate(input=>{input.value='HN-CORRECTED-IN-DRAFT';input.dispatchEvent(new Event('input',{bubbles:true}));});
    await page.waitForTimeout(200);
    assert.equal(await page.locator('#hospital_hn').inputValue(),'HN-CORRECTED-IN-DRAFT','Manual HN override must not be overwritten');
-   page.once('dialog',d=>d.accept());await hospitalButtons.nth(0).click();
+   await page.locator('#hospitalQuickCards .adaptive-provider-more').click();
+   await page.locator('#hospitalSearch').fill('ทดสอบ ก');
+   await page.waitForFunction(()=>document.querySelectorAll('#hospitalSearchResults button[role="option"]').length===1,null,{timeout:8000});
+   page.once('dialog',d=>d.accept());await page.locator('#hospitalSearchResults button[role="option"]').first().click();
    await page.waitForFunction(()=>document.getElementById('hospital_hn').value==='HN-TEST-A');
    assert.equal(await page.locator('#location_detail').inputValue(),'','Old hospital location must never bleed into a new hospital');
    await page.locator('#unitQuickCards .adaptive-provider-choice:not(.adaptive-provider-more)').first().click();
