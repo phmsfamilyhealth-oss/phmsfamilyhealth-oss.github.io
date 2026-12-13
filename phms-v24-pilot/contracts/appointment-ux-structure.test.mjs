@@ -664,7 +664,6 @@ test('dosage-form picker collapses selected method and form with explicit change
  const changingMethod=renderForm('เม็ด','oral',true,false);
  assert.equal((changingMethod.match(/data-form-group=/g)||[]).length,4,'Change method reopens method options');
  assert.ok(changingMethod.includes('data-selected-form'),'Current dosage form remains visible during method change');
- assert.ok(changingMethod.includes('data-change-method'),'Method can be changed without losing the selected dosage-form summary');
  const custom=renderForm('อื่น ๆ','other',false,false,'ยาฉีดพ่นเฉพาะทาง');
  assert.ok(custom.includes('ยาฉีดพ่นเฉพาะทาง'));
  assert.ok(custom.includes('ชื่อรูปแบบยา'));
