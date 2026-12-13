@@ -1006,7 +1006,9 @@ try {
   page.once('dialog',d=>d.accept());await secondLocalForm.click();
   assert.equal(await page.locator('#strength').count(),1,'Confirmed dosage-form change keeps the new form active');
   assert.equal(await page.locator('#strength').inputValue(),'','Confirmed dosage-form change clears old dependent data');
-  await typeSection.locator('[data-change-form]').click();
+  await methodSection.locator('[data-change-method]').click();
+  await page.locator('.form-group-menu button[data-form-group="other"]').click();
+  assert.equal(await typeSection.locator('.form-type-options button[data-choice="form"]').count(),3,'Other method reveals injection, suppository, and custom forms');
   const customOption=typeSection.locator('.form-type-options button[data-value="อื่น ๆ"]');
   assert.equal(await customOption.count(),1,'Custom dosage-form option is available');
   assert.equal(await customOption.evaluate(el=>getComputedStyle(el).borderTopStyle),'dashed','Custom dosage-form option uses a dashed border');
