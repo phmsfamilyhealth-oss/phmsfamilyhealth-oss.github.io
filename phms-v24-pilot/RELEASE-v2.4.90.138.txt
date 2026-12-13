@@ -1,0 +1,3 @@
+PHMS Appointment v2.4.90.138
+- Updates the medication handoff and startup marker to Medication v2.4.91.
+- No appointment fields, validation, patient mapping, draft behavior, authorization, or Supabase data behavior changed.

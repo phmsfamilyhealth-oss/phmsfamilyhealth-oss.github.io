@@ -1,0 +1,5 @@
+PHMS Medication v2.4.91
+- Selected method and dosage-form summary cards are now tappable: tapping the active card deselects it and reopens that level's choices.
+- Dashed change controls remain available to expand alternatives without deselecting the current selection.
+- Data-loss confirmation remains active when deselecting or changing a method/form would clear entered strength, dose, stock, or custom-form details.
+- Preserves the v2.4.90 visual pattern: selected card plus dashed change control, two-line choice cards, and dashed "อื่น ๆ (ระบุเอง)" option with the field "ชื่อรูปแบบยา".

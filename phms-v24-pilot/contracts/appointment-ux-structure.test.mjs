@@ -495,9 +495,9 @@ test('private person photo metadata bypasses no permissions and uses only the au
 test('category canvases remain independent of the access gate',()=>{
  const layout=readFileSync(new URL('../shared/form-layout.css',import.meta.url),'utf8');
  const med=readFileSync(new URL('../medication/index.html',import.meta.url),'utf8');
- const versioned=readFileSync(new URL('../medication/v2.4.90.html',import.meta.url),'utf8');
+ const versioned=readFileSync(new URL('../medication/v2.4.91.html',import.meta.url),'utf8');
  assert.equal(med,versioned);
- assert.ok(med.includes('>v2.4.90</span>'));assert.ok(page.includes('id="phmsUiVersion" class="phms-ui-version">v2.4.90.137</span>'));
+ assert.ok(med.includes('>v2.4.91</span>'));assert.ok(page.includes('id="phmsUiVersion" class="phms-ui-version">v2.4.91.138</span>'));
  assert.ok(med.includes('data-phms-entry="medication" data-phms-access="pending"'));
  assert.ok(med.includes('medicationPersonStateCache'));
  assert.ok(page.includes('appointmentPersonStateCache'));
@@ -622,6 +622,9 @@ test('dosage-form picker collapses selected method and form with explicit change
  assert.ok(med.includes('form-custom-option'));
  assert.ok(med.includes('data-change-method="1"'));
  assert.ok(med.includes('data-change-form="1"'));
+ assert.ok(med.includes('data-selected-method aria-pressed="true"'));
+ assert.ok(med.includes('data-selected-form'));
+ assert.ok(med.includes('data-choice="form" data-value="\'+esc(selected)+\'" aria-pressed="true" data-selected-form'));
  assert.ok(med.includes('อื่น ๆ (ระบุเอง)'));
  assert.ok(!med.includes("field('formOther','📝 ระบุรูปแบบยาเอง'"));
  assert.ok(!med.includes('เลือกรูปแบบยาก่อน เพื่อแสดงหน่วยความแรงที่เกี่ยวข้อง'));
@@ -660,6 +663,7 @@ test('dosage-form picker collapses selected method and form with explicit change
  const changingMethod=renderForm('เม็ด','oral',true,false);
  assert.equal((changingMethod.match(/data-form-group=/g)||[]).length,4,'Change method reopens method options');
  assert.ok(changingMethod.includes('data-selected-form'),'Current dosage form remains visible during method change');
+ assert.ok(changingMethod.includes('data-change-method'),'Method can be changed without losing the selected dosage-form summary');
  const custom=renderForm('อื่น ๆ','other',false,false,'ยาฉีดพ่นเฉพาะทาง');
  assert.ok(custom.includes('ยาฉีดพ่นเฉพาะทาง'));
  assert.ok(custom.includes('ชื่อรูปแบบยา'));
@@ -678,6 +682,6 @@ test('medication catalog suggestions require explicit label confirmation and pre
  assert.ok(med.includes("field('releaseType'"));
 });
 test('appointment medication handoff opens the current released medication version',()=>{
- assert.ok(page.includes("medication/v2.4.90.html"));
- assert.ok(page.includes("target.searchParams.set('v','2.4.90')"));
+ assert.ok(page.includes("medication/v2.4.91.html"));
+ assert.ok(page.includes("target.searchParams.set('v','2.4.91')"));
 });

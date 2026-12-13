@@ -848,7 +848,7 @@ try {
    assert.equal(await page.locator('#medicationStartup').isVisible(),true);
    assert.equal(await page.locator('#medicationStartup h1').textContent(),'💊 เพิ่มข้อมูลยา');
    assert.equal(await page.locator('#medicationStartup .startup-person').textContent(),'กำลังเตรียมข้อมูล…');
-   assert.equal(await page.locator('#medicationStartup .startup-version').textContent(),'v2.4.90');
+   assert.equal(await page.locator('#medicationStartup .startup-version').textContent(),'v2.4.91');
    assert.equal(await page.locator('#medicationStartup .startup-version').evaluate(el=>getComputedStyle(el).fontSize),'11px');
    assert.equal(await page.locator('#startupFontToggle').evaluate(el=>getComputedStyle(el).height),'44px');
    assert.equal(await page.locator('#editor').isVisible(),false,'Appointment editor must never paint during medication startup');
@@ -870,8 +870,8 @@ try {
   await page.waitForFunction(()=>typeof window.__finishLiffInit==='function');
   // LIFF may normalize the URL after init: original route and member must survive.
   await page.evaluate(()=>{history.replaceState(null,'',location.pathname);window.__finishLiffInit()});
-  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.90\.html/,{timeout:8000});
-  assert.equal(new URL(page.url()).searchParams.get('v'),'2.4.90','Medication handoff version query must match the released page');
+  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.91\.html/,{timeout:8000});
+  assert.equal(new URL(page.url()).searchParams.get('v'),'2.4.91','Medication handoff version query must match the released page');
   await page.waitForFunction(()=>document.getElementById('lineHint')?.textContent.includes('ขั้นที่ 3/3'),null,{timeout:8000});
   assert.equal(await page.locator('.phms-medication-header h1').textContent(),'💊 เพิ่มข้อมูลยา');
   assert.equal(await page.locator('#requiredLegend').isVisible(),false);
@@ -896,7 +896,7 @@ try {
    font:document.documentElement.style.fontFamily||getComputedStyle(document.documentElement).fontFamily
   }));
   assert.equal(errors.length,0,'Medication LIFF gateway must boot without browser errors');
-  assert.equal(med.version,'v2.4.90','Medication UI must load released version');
+  assert.equal(med.version,'v2.4.91','Medication UI must load released version');
   assert.equal(med.personBanner,'👤 เพิ่มยาให้: ยายปุ','LINE-selected patient must appear only in header');
   assert.equal(await page.locator('#headerPerson').textContent(),'👤 เพิ่มยาให้: ยายปุ','Medication header must follow shared selected-person wording');
   const medCorner=await page.locator('#edit').evaluate(el=>({radius:getComputedStyle(el).borderTopLeftRadius,otherRadius:getComputedStyle(el).borderTopRightRadius,stripe:getComputedStyle(el).borderTopWidth,pseudo:getComputedStyle(el,'::before').content}));
@@ -932,7 +932,7 @@ try {
    body:JSON.stringify({ok:true,people:many,activePersonId:member})
   }));
   await page.goto(base+'?view=medication',{waitUntil:'load'});
-  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.90\.html/,{timeout:8000});
+  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.91\.html/,{timeout:8000});
   await page.locator('#medPersonCards .phms-person-more').waitFor({state:'visible'});
   assert.equal(await page.locator('#person').inputValue(),'');
   assert.equal(await page.locator('#headerPerson').textContent(),'กรุณาเลือกบุคคล');
@@ -973,6 +973,11 @@ try {
   assert.equal(await methodSection.locator('[data-change-method]').count(),1,'Selected method exposes a dashed change control');
   assert.equal(await methodSection.locator('[data-change-method]').evaluate(el=>getComputedStyle(el).borderTopStyle),'dashed','Change method control uses a dashed border');
   assert.equal(await typeSection.count(),1,'Dosage-form section appears after method selection');
+  await methodSection.locator('[data-selected-method]').click();
+  assert.equal(await typeSection.count(),0,'Tapping the selected method card deselects it');
+  assert.equal(await methodSection.locator('.form-group-menu button[data-form-group]').count(),4,'Deselecting the method reopens its options');
+  await page.locator('.form-group-menu button[data-form-group="oral"]').click();
+  assert.equal(await typeSection.count(),1,'Method can be selected again after deselection');
   assert.equal(await typeSection.locator('.form-type-options button strong').count(),5,'Each dosage-form choice has one first line');
   assert.equal(await typeSection.locator('.form-type-options button small').count(),5,'Each dosage-form choice has one short second line');
   await methodSection.locator('[data-change-method]').click();
@@ -990,13 +995,10 @@ try {
   assert.equal(await typeSection.locator('[data-selected-form]').count(),1,'Selected dosage form remains visible');
   assert.equal(await typeSection.locator('[data-change-form]').count(),1,'Selected dosage form exposes a dashed change control');
   assert.equal(await typeSection.locator('[data-change-form]').evaluate(el=>getComputedStyle(el).borderTopStyle),'dashed','Change dosage-form control uses a dashed border');
-  await typeSection.locator('[data-change-form]').click();
-  assert.equal(await typeSection.locator('.form-type-options button[data-choice="form"]').count(),6,'Change dosage form expands the choices');
-  const selectedOption=typeSection.locator('.form-type-options button[aria-pressed="true"][data-choice="form"]');
-  let formToggleDialogs=0;const formToggleHandler=d=>{formToggleDialogs++;void d.dismiss();};
-  page.on('dialog',formToggleHandler);await selectedOption.click();page.off('dialog',formToggleHandler);
-  assert.equal(formToggleDialogs,0,'Deselecting a form without dependent data must not prompt');
-  assert.equal(await typeSection.locator('.form-type-options button[aria-pressed="true"][data-choice="form"]').count(),0,'Repeated selected form click deselects it');
+  await typeSection.locator('[data-selected-form]').click();
+  assert.equal(await typeSection.locator('.form-type-options button[data-choice="form"]').count(),6,'Tapping the selected dosage-form card deselects it and reopens choices');
+  assert.equal(await typeSection.locator('.form-type-options button[aria-pressed="true"][data-choice="form"]').count(),0,'Deselected dosage form has no active option');
+  await typeSection.locator('.form-type-options button[data-choice="form"]').first().click();
   const firstLocalForm=page.locator('.form-type-options button[data-choice="form"]').first();
   await firstLocalForm.click();await page.locator('#strength').fill('0.05');
   await typeSection.locator('[data-change-form]').click();
@@ -1051,7 +1053,7 @@ try {
    body:JSON.stringify({ok:false,error:'unauthenticated'})
   }));
   await page.goto(base+'?view=medication&member='+member,{waitUntil:'load'});
-  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.90\.html/,{timeout:8000});
+  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.91\.html/,{timeout:8000});
   await page.waitForFunction(()=>document.getElementById('connectLine')?.hidden===false,{timeout:8000});
   assert.equal(await page.locator('#person').count(),0,'Production failure cannot show sample patient picker');
   assert.equal(await page.locator('#saveDraft').isDisabled(),true,'Production failure must disable draft save');
