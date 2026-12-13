@@ -1,0 +1,5 @@
+PHMS Appointment v2.4.90.140
+- Corrects the medication startup marker to Medication v2.4.92 so the loading header and destination version agree.
+- Retains the unified bidirectional change symbol (⇄) for person, hospital, department, and clinician changes.
+- Medication handoff continues to open Medication v2.4.92 with the selected family member and LINE context preserved.
+- No appointment fields, validation, patient mapping, draft behavior, authorization, or Supabase data behavior changed.
