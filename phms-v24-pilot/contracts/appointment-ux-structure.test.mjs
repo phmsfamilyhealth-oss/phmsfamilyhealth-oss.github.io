@@ -647,7 +647,8 @@ test('dosage-form section appears only after choosing a medication method',()=>{
  assert.equal((local.match(/data-choice="form"/g)||[]).length,6);
  assert.ok(oral.includes('form-type-section'));
  assert.ok(oral.includes('รูปแบบยา'));
- assert.equal((oral.match(/<small>/g)||[]).length,5);
+ const oralOptions=oral.match(/class="form-type-options"[\s\S]*?<\/div>/)?.[0]||'';
+ assert.equal((oralOptions.match(/<small>/g)||[]).length,5);
  assert.ok(oral.includes('ยาเม็ดสำหรับกิน'));
  assert.ok(oral.includes('ยาชนิดแคปซูล'));
  assert.ok(oral.includes('ชงหรือละลายก่อนใช้'));
@@ -667,5 +668,5 @@ test('medication catalog suggestions require explicit label confirmation and pre
 });
 test('appointment medication handoff opens the current released medication version',()=>{
  assert.ok(page.includes("medication/v2.4.89.html"));
- assert.ok(page.includes("target.searchParams.set('v','2.4.88')"));
+ assert.ok(page.includes("target.searchParams.set('v','2.4.89')"));
 });
