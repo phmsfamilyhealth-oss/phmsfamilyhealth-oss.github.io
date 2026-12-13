@@ -144,6 +144,7 @@ Deno.serve(async(request:Request)=>{
  if(action==='link_existing_appointment'){
   const appointmentId=clamp(raw?.appointmentId,36),personMedicationId=clamp(raw?.personMedicationId,36),candidateId=clamp(raw?.candidateId,36);
   if(!UUID.test(appointmentId)||(!UUID.test(personMedicationId)&&!UUID.test(candidateId)))return cors(json(400,{ok:false,error:'invalid_link_request'}));
+  if(await authority.centralCanAccess(actor.userId,person.familyPersonId,'appointments','view')!==true)return cors(json(403,{ok:false,error:'appointment_permission_denied'}));
   const appointmentRows=await db.unsafe("select id from public.appointments where id=$1::uuid and person_id=$2::uuid and family_id=$3::uuid and family_person_id=$4::uuid and deleted_at is null limit 2",[appointmentId,person.personId,person.familyId,person.familyPersonId]);
   if(appointmentRows.length!==1)return cors(json(404,{ok:false,error:'appointment_not_found'}));
   let resolvedMedicationId=UUID.test(personMedicationId)?personMedicationId:null;
@@ -256,6 +257,7 @@ Deno.serve(async(request:Request)=>{
   const sourceAppointmentId=clamp(clean.sourceAppointmentId,36);
   if(sourceAppointmentId){
    if(!UUID.test(sourceAppointmentId))return cors(json(400,{ok:false,error:'invalid_source_appointment'}));
+   if(await authority.centralCanAccess(actor.userId,person.familyPersonId,'appointments','view')!==true)return cors(json(403,{ok:false,error:'appointment_permission_denied'}));
    const appointmentRows=await db.unsafe("select id from public.appointments where id=$1::uuid and person_id=$2::uuid and family_id=$3::uuid and family_person_id=$4::uuid and deleted_at is null limit 2",[sourceAppointmentId,person.personId,person.familyId,person.familyPersonId]);
    if(appointmentRows.length!==1)return cors(json(409,{ok:false,error:'source_appointment_unavailable'}));
   }
