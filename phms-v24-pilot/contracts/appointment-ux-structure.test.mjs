@@ -683,7 +683,7 @@ test('medication catalog suggestions require explicit label confirmation and pre
 });
 test('appointment medication handoff opens the current released medication version',()=>{
  assert.ok(page.includes("medication/v2.4.93.html"));
- assert.ok(page.includes("target.searchParams.set('v','2.4.92')"));
+ assert.ok(page.includes("target.searchParams.set('v','2.4.93')"));
 });
 
 test('change controls use one bidirectional symbol and medication strength is decimal-only',()=>{
