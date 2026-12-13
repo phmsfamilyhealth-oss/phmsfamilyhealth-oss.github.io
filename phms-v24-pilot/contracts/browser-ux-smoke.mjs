@@ -956,12 +956,30 @@ try {
   assert.equal(emptyMedDialogs,0,'Empty medication category must not prompt');assert.equal(await medKind.getAttribute('aria-pressed'),'false');
   assert.equal(await page.locator('#reviewBtn').isDisabled(),true);
   await medKind.click();assert.equal(await medKind.getAttribute('aria-pressed'),'true');
-  const firstForm=page.locator('.adaptive-form-cards button[data-choice="form"]').first();
-  await firstForm.click();await firstForm.click();assert.equal(await page.locator('.adaptive-form-cards button[aria-pressed="true"][data-choice="form"]').count(),0);
-  await firstForm.click();await page.locator('#strength').fill('500');
-  page.once('dialog',d=>d.dismiss());await firstForm.click();assert.equal(await page.locator('#strength').inputValue(),'500');
+  const groupCards=page.locator('.form-group-menu button[data-form-group]');
+  assert.equal(await groupCards.count(),4);
+  assert.equal(await page.locator('.form-group-panel button[data-choice="form"]').count(),0,'Subtype choices must wait for a category');
+  const oralGroup=page.locator('.form-group-menu button[data-form-group="oral"]');
+  const localGroup=page.locator('.form-group-menu button[data-form-group="local"]');
+  await oralGroup.click();assert.equal(await page.locator('.form-group-panel button[data-choice="form"]').count(),5);
+  let emptyCategoryDialogs=0;const emptyCategoryHandler=d=>{emptyCategoryDialogs++;void d.dismiss();};
+  page.on('dialog',emptyCategoryHandler);await localGroup.click();page.off('dialog',emptyCategoryHandler);
+  assert.equal(emptyCategoryDialogs,0,'Changing category with no dependent data must not prompt');
+  await oralGroup.click();
+  const firstOralForm=page.locator('.form-group-panel button[data-choice="form"]').first();
+  await firstOralForm.click();await firstOralForm.click();assert.equal(await page.locator('.form-group-panel button[aria-pressed="true"][data-choice="form"]').count(),0);
+  await firstOralForm.click();await page.locator('#strength').fill('500');
+  page.once('dialog',d=>d.dismiss());await localGroup.click();assert.equal(await page.locator('#strength').inputValue(),'500');
+  assert.equal(await oralGroup.getAttribute('aria-pressed'),'true','Cancelled category change must retain the original category');
+  page.once('dialog',d=>d.accept());await localGroup.click();assert.equal(await page.locator('#strength').count(),0);
+  assert.equal(await localGroup.getAttribute('aria-pressed'),'true');
+  assert.equal(await page.locator('.form-group-panel button[data-choice="form"]').count(),6);
+  const firstForm=page.locator('.form-group-panel button[data-choice="form"]').first();
+  await firstForm.click();await firstForm.click();assert.equal(await page.locator('.form-group-panel button[aria-pressed="true"][data-choice="form"]').count(),0);
+  await firstForm.click();await page.locator('#strength').fill('0.05');
+  page.once('dialog',d=>d.dismiss());await firstForm.click();assert.equal(await page.locator('#strength').inputValue(),'0.05');
   page.once('dialog',d=>d.accept());await firstForm.click();assert.equal(await page.locator('#strength').count(),0);
-  console.log('MEDICATION_EMPTY_AND_DIRTY_CHOICE_PASS');
+  console.log('MEDICATION_CATEGORY_FIRST_AND_DIRTY_CHOICE_PASS');
   // Scope and ranking are independent; ranking never changes the selected field.
   await page.evaluate(ids=>{
    window.phmsSetPersonPickerScope('medication','a'.repeat(64));
