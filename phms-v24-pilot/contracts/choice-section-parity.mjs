@@ -11,7 +11,7 @@ const [layoutCss,choiceCss,medicationHtml,appointmentHtml,browserSmoke]=await Pr
  readFile(resolve(base,'prototype/index.html'),'utf8'),
  readFile(resolve(base,'contracts/browser-ux-smoke.mjs'),'utf8')
 ]);
-assert.match(medicationHtml,/class="version">v2\.4\.89<\/span>/);
+assert.match(medicationHtml,/class="version">v2\.4\.90<\/span>/);
 assert.match(appointmentHtml,/id="phmsUiVersion" class="phms-ui-version">v2\.4\.90\.136<\/span>/);
 assert.ok(medicationHtml.includes('choice-section.css?v=1'));
 assert.ok(appointmentHtml.includes('choice-section.css?v=1'));
