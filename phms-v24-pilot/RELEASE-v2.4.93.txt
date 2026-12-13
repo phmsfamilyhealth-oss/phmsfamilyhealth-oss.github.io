@@ -2,15 +2,16 @@ PHMS Family Health — Medication Form v2.4.93
 Date: 2026-12-13
 
 Changes
-- Display standardized medication strength and dose units with Thai explanations while preserving canonical unit values.
+- Display standardized medication strength and dose units with Thai explanations while preserving canonical unit values (mg, mcg, g, IU, units, mmol, mEq, mL and concentration units).
 - Keep the medication schedule visible before dosage-form selection; provide generic dose units until a form is selected.
 - Add a single-dose frequency option and clarify frequency versus prescribed duration.
-- Rename the first medication selector as a dosage-form group; infer administration route from the selected dosage form where unambiguous.
+- Rename the first medication selector as a dosage-form group; infer administration route from the selected dosage form where unambiguous. Ask for a route only for custom/ambiguous forms.
 - Add an optional, patient-scoped link to an existing appointment. Hospital, department and clinician details are sourced from the selected appointment.
-- Do not create appointments from the medication form. Save a draft and select the appointment later before final submission if it does not exist yet.
-- Preserve the appointment reference against the intake candidate; resolve the link to the canonical medication record when the candidate is committed.
+- The medication form cannot create appointments. A draft can be reopened to link an appointment later; a submitted medication or pending intake candidate can also be linked from the result screen.
+- Persist appointment provenance in a separate relation table. Pending intake candidates resolve to the canonical medication record automatically when committed.
+- Validate that the appointment, patient medication and intake candidate belong to the same patient; relation table is not directly accessible to anon/authenticated clients.
 
 Safety
 - Existing medication and appointment records are not rewritten.
-- Appointment references are validated against the same patient and family-person context.
+- No medication is automatically prescribed, dispensed, or scheduled based solely on the appointment link.
 - Appointment creation remains exclusively in the appointment form.
