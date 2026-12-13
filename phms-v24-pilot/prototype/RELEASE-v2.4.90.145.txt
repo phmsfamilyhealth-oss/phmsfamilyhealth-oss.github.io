@@ -1,0 +1,9 @@
+PHMS Appointment Form v2.4.90.145
+- Remove the family hospital-history caption from the hospital quick choices.
+- Reveal Department / Clinic only after a hospital has been selected.
+- Reveal Doctor only after a department / clinic has been selected.
+- Replace the combined search label with “ดูโรงพยาบาลทั้งหมด” and “ดูแผนกทั้งหมด”.
+- Add a distinct “โรงพยาบาลอื่น ๆ” option that opens a manual-name field.
+- Keep manually entered hospital names as draft-only until the hospital exists in the authorized registry; real submission remains fail-closed.
+- Increase hospital choice-card size and center the text to match the medication form's readable choice buttons.
+- Update the appointment-to-medication handoff to medication v2.4.94.
