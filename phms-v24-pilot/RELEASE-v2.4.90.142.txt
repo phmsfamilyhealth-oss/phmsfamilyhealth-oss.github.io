@@ -1,0 +1,6 @@
+PHMS Appointment v2.4.90.142
+- Hides department search and change controls until a hospital is selected, avoiding an empty/unscoped picker.
+- After hospital selection, shows up to three patient-history departments; when none exist, shows common outpatient defaults available at that hospital (general practice, internal medicine, orthopedics), with search for all departments.
+- Retains patient-first hospital history and authorized family-history fallback from the read-only provider catalog.
+- Doctor suggestions remain limited to up to three doctors previously seen by the selected person at the selected hospital and department; when none exist, the manual doctor-name field is available and optional.
+- No medication form, database schema, appointment write, patient mapping, or authorization behavior changed.
