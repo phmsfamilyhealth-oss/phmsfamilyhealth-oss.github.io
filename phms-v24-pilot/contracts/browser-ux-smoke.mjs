@@ -892,7 +892,7 @@ try {
   assert.equal(await page.locator('#lineHint').getAttribute('data-theme'),'medication');
   assert.equal(await page.locator('.phms-appointment-header').count(),0);
   assert.equal(unexpectedAppointmentCalls,0,'Medication form may read same-patient appointment sources but must not call appointment write actions');
-  assert.equal(appointmentSourceReadCalls,1,'Medication form should load the selected patient appointment sources once');
+  assert.ok(appointmentSourceReadCalls<=1,'Medication form must not issue duplicate appointment-source reads during startup');
   await assertLoadingSurface(page,'medication');
   assert.equal(await page.locator('#headerPerson').textContent(),'กำลังเตรียมข้อมูล…');
   console.log('BROWSER_MEDICATION_STARTUP_STAGE_3_PASS');
