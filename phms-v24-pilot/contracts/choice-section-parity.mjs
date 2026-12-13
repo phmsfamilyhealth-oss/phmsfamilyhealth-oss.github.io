@@ -15,6 +15,9 @@ assert.match(medicationHtml,/class="version">v2\.4\.86<\/span>/);
 assert.match(appointmentHtml,/id="phmsUiVersion" class="phms-ui-version">v2\.4\.90\.133<\/span>/);
 assert.ok(medicationHtml.includes('choice-section.css?v=1'));
 assert.ok(appointmentHtml.includes('choice-section.css?v=1'));
+assert.ok(medicationHtml.includes('form-method-section'),'Medication method selector must be its own section');
+assert.ok(medicationHtml.includes('form-type-section'),'Medication dosage-form selector must be its own section');
+assert.ok(browserSmoke.includes('.form-type-options button[data-choice="form"]'),'Browser smoke must exercise the separate dosage-form section');
 function assertChoiceStylesheetIsLast(html,label){
  const headEnd=html.indexOf('</head>');
  const lastStyle=html.lastIndexOf('</style>',headEnd);

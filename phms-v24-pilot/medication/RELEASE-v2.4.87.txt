@@ -1,0 +1,6 @@
+PHMS Medication v2.4.87
+- Reorganized the medication form into two independent, sequential sections: “ใช้ยาแบบไหน” and “รูปแบบยา”.
+- Removed the nested dosage-form panel. The four method cards remain visible; the second section displays only the relevant dosage forms after a method is selected.
+- Preserved the dosage-form catalog, strength/unit mapping, selected-state behavior, repeat-to-clear behavior, and existing data-loss confirmation when switching a category would clear populated fields.
+- Renamed the later schedule section to “ตารางการใช้ยา” to distinguish it from the method selector.
+- No database schema, medication payload, permissions, LINE identity, draft, photo, or Supabase write behavior changed.

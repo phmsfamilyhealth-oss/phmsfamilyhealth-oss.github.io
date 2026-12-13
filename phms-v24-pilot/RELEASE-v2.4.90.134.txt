@@ -1,0 +1,3 @@
+PHMS Appointment v2.4.90.134
+- Updated the appointment form's medication handoff to open Medication v2.4.87.
+- No appointment fields, validation, patient mapping, draft behavior, authorization, or Supabase data behavior changed.
