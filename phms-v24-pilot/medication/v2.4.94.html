@@ -535,12 +535,12 @@ function reconnectMedicationLine(){
  const url=new URL('https://liff.line.me/2011619364-D0xazyre');url.searchParams.set('view','medication');
  const requested=medicationEntryParams.get('member');
  if(requested&&/^[0-9a-f-]{36}$/i.test(requested))url.searchParams.set('member',requested);
- url.searchParams.set('v','2.4.93');location.assign(url.href);
+ url.searchParams.set('v','2.4.94');location.assign(url.href);
 }
 const medicationConnection=window.phmsConnection.controller($('lineHint'));
 function showMedicationConnectionFailure(message){window.phmsConnection.gate('blocked');medicationConnection.fail(message+' · ยังไม่เปิดให้บันทึกจริง');
  $('connectLine').textContent='🔗 เปิดฟอร์มผ่าน LINE / เชื่อมใหม่';
- if(!document.getElementById('safeMedicationPreview')){const link=document.createElement('a');link.id='safeMedicationPreview';link.textContent='เปิดโหมดทดสอบ (ไม่บันทึกข้อมูลจริง)';link.href=location.pathname+'?preview=1&v=2.4.93';link.style.display='block';link.style.margin='12px 0';$('connectLine').after(link);}$('connectLine').hidden=false;$('connectLine').onclick=reconnectMedicationLine;
+ if(!document.getElementById('safeMedicationPreview')){const link=document.createElement('a');link.id='safeMedicationPreview';link.textContent='เปิดโหมดทดสอบ (ไม่บันทึกข้อมูลจริง)';link.href=location.pathname+'?preview=1&v=2.4.94';link.style.display='block';link.style.margin='12px 0';$('connectLine').after(link);}$('connectLine').hidden=false;$('connectLine').onclick=reconnectMedicationLine;
  if(productionEntry){$('personArea').hidden=true;$('fields').hidden=true;$('saveDraft').disabled=true;$('reviewBtn').disabled=true;$('confirm').disabled=true;}
 }
 const LINE_BRIDGE_KEY='phms.medication.lineBridge.v1',LINE_BRIDGE_MAX_AGE=10*60*1000;
@@ -1002,7 +1002,7 @@ function refreshStockEstimate(){const el=$('stockEstimateResult');if(!el)return;
 function syncMedicationHeaderPerson(){const name=personLabel(d);if(window.phmsRenderPersonHeader)window.phmsRenderPersonHeader($('headerPerson'),'เพิ่มยาให้',name,d.person);else $('headerPerson').textContent=name?'👤 เพิ่มยาให้: '+name:(document.documentElement?.dataset?.phmsAccess==='blocked'?'ไม่สามารถโหลดข้อมูลได้':document.documentElement?.dataset?.phmsAccess==='pending'?'กำลังเตรียมข้อมูล…':'กรุณาเลือกบุคคล')}
 function render(){window.phmsApplyTypography?.(mode);const oldOpen=[...document.querySelectorAll('#fields details')].filter(x=>x.open).map(x=>x.dataset.detail);syncMedicationHeaderPerson();const lockedLinePerson=lineSessionReady&&Boolean(lineActivePerson)&&d.person===lineActivePerson;$('personArea').hidden=lockedLinePerson;$('personArea').innerHTML=lockedLinePerson?'':section('👤 เพิ่มยาให้ใคร <span class="required">*</span>',personControl()+(d.person==='บุคคลอื่น'?field('personOther','ชื่อสมมติ','text','ชื่อสำหรับทดสอบ',true):''));$('personArea').querySelector('h3')?.classList.add('phms-person-heading');if(!lockedLinePerson)window.phmsRenderPersonPicker?.($('medPersonCards'),$('person'),{label:'เพิ่มยาให้ใคร',beforeChange:()=>!realDraftBusy&&!photoPending});$('fields').innerHTML=
 section('🗒️ บันทึกยาแบบไหน',kindCards())+(kindReady()?'<div id="medicationDetails">'+(d.kind==='เติมยา / รับยาเพิ่ม'?section('💊 ยาที่ได้รับเพิ่ม',field('related','อ้างอิงยาเดิม (ตัวอย่าง)','text','ชื่อรายการยาเดิม',true)):'')+
-section('💊 ข้อมูลยา',medicationNameEditor()+formControl()+strengthControls()+(mode==='detail'||d.releaseType?field('releaseType','ลักษณะการปลดปล่อยยา (ถ้ามี)','text','เช่น ER, XR, CR, SR, EC')+'<p class="muted">ระบุตามข้อความบนฉลากเท่านั้น หากไม่มีให้เว้นว่าง</p>':'')+field('indication','ใช้รักษาอะไร','text','เช่น ความดันโลหิตสูง')+(mode==='detail'?field('generic','ชื่อสามัญทางยา')+field('brand','ชื่อการค้า')+field('concentration','ความเข้มข้น / ส่วนประกอบตามฉลาก'):'')+')+
+section('💊 ข้อมูลยา',medicationNameEditor()+formControl()+strengthControls()+(mode==='detail'||d.releaseType?field('releaseType','ลักษณะการปลดปล่อยยา (ถ้ามี)','text','เช่น ER, XR, CR, SR, EC')+'<p class="muted">ระบุตามข้อความบนฉลากเท่านั้น หากไม่มีให้เว้นว่าง</p>':'')+field('indication','ใช้รักษาอะไร','text','เช่น ความดันโลหิตสูง')+(mode==='detail'?field('generic','ชื่อสามัญทางยา')+field('brand','ชื่อการค้า')+field('concentration','ความเข้มข้น / ส่วนประกอบตามฉลาก'):'') )+
 schedule()+
 section('📅 ระยะเวลาการใช้ยา',periodEditor())+
 appointmentLinkEditor()+
