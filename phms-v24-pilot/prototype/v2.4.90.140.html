@@ -3767,7 +3767,7 @@ html:not([data-phms-access="pending"]):not([data-phms-access="blocked"]) body ma
  <header class="startup-header"><div class="startup-top"><div class="phms-header-identity"><h1>💊 เพิ่มข้อมูลยา</h1><p class="startup-person" data-phms-person-state="pending">กำลังเตรียมข้อมูล…</p></div><div class="startup-tools" aria-hidden="true"><span class="startup-version">v2.4.92</span><button id="startupFontToggle" type="button" class="startup-font" aria-pressed="true" tabindex="-1" inert><span class="font-symbol">กก</span><span data-font-label>ตัวใหญ่</span></button></div></div><div class="startup-mode" aria-hidden="true"><span>✨ แบบง่าย</span><span>🛠️ แบบละเอียด</span></div></header><script>(function(){const root=document.documentElement;const normal=root.dataset.phmsType==='normal';const category=root.dataset.phmsEntry;const button=document.getElementById(category==='medication'&&document.getElementById('startupFontToggle')?'startupFontToggle':'phmsFontToggle');if(button){button.setAttribute('aria-pressed',String(!normal));button.querySelector('[data-font-label]').textContent=normal?'ปกติ':'ตัวใหญ่'}})();</script>
 </section>
 <section id="personPicker" class="box hidden"><h2></h2><label for="personSelect">👤 เพิ่มนัดให้ใคร <span class="required-star" aria-label="จำเป็นต้องเลือก">*</span></label><select id="personSelect"><option value="">เลือกบุคคล</option></select><p class="error" id="personStatus" role="status"></p></section>
-<section id="editor" class="box simple-ui unified-appointment-editor"><header class="phms-appointment-header" aria-label="เพิ่มนัดหมายใหม่"><div class="phms-appointment-header-top"><div class="phms-header-identity"><h1>📅 เพิ่มนัดหมาย</h1><p id="appointmentHeaderPerson" data-phms-person-state="pending">กำลังเตรียมข้อมูล…</p></div><div class="phms-font-tools"><span id="phmsUiVersion" class="phms-ui-version">v2.4.90.140</span><button id="phmsFontToggle" type="button" aria-label="ปรับขนาดตัวอักษร" aria-pressed="true"><span class="font-symbol" aria-hidden="true">กก</span><span data-font-label>ตัวใหญ่</span></button></div></div><div class="phms-header-person-mode-row"><div class="appointment-mode-bar phms-header-mode-switch"><div class="mode-choices phms-mode-segmented" role="group" aria-label="วิธีกรอกข้อมูล"><button type="button" class="phms-mode-segment is-active" data-mode="simple" aria-pressed="true">✨ แบบง่าย</button><button type="button" class="phms-mode-segment" data-mode="full" aria-pressed="false">🛠️ แบบละเอียด</button></div></div></div></header><script>(function(){const root=document.documentElement;const normal=root.dataset.phmsType==='normal';const category=root.dataset.phmsEntry;const button=document.getElementById(category==='medication'&&document.getElementById('startupFontToggle')?'startupFontToggle':'phmsFontToggle');if(button){button.setAttribute('aria-pressed',String(!normal));button.querySelector('[data-font-label]').textContent=normal?'ปกติ':'ตัวใหญ่'}})();</script><h2>รายละเอียดการนัด</h2><p id="requiredLegend" class="phms-required-legend"><span class="phms-required-mark" aria-hidden="true">*</span> <span>จำเป็นต้องกรอก</span></p><p id="selectedPersonLabel" role="status">กรุณาเลือกบุคคล</p>
+<section id="editor" class="box simple-ui unified-appointment-editor"><header class="phms-appointment-header" aria-label="เพิ่มนัดหมายใหม่"><div class="phms-appointment-header-top"><div class="phms-header-identity"><h1>📅 เพิ่มนัดหมาย</h1><p id="appointmentHeaderPerson" data-phms-person-state="pending">กำลังเตรียมข้อมูล…</p></div><div class="phms-font-tools"><span id="phmsUiVersion" class="phms-ui-version">v2.4.90.141</span><button id="phmsFontToggle" type="button" aria-label="ปรับขนาดตัวอักษร" aria-pressed="true"><span class="font-symbol" aria-hidden="true">กก</span><span data-font-label>ตัวใหญ่</span></button></div></div><div class="phms-header-person-mode-row"><div class="appointment-mode-bar phms-header-mode-switch"><div class="mode-choices phms-mode-segmented" role="group" aria-label="วิธีกรอกข้อมูล"><button type="button" class="phms-mode-segment is-active" data-mode="simple" aria-pressed="true">✨ แบบง่าย</button><button type="button" class="phms-mode-segment" data-mode="full" aria-pressed="false">🛠️ แบบละเอียด</button></div></div></div></header><script>(function(){const root=document.documentElement;const normal=root.dataset.phmsType==='normal';const category=root.dataset.phmsEntry;const button=document.getElementById(category==='medication'&&document.getElementById('startupFontToggle')?'startupFontToggle':'phmsFontToggle');if(button){button.setAttribute('aria-pressed',String(!normal));button.querySelector('[data-font-label]').textContent=normal?'ปกติ':'ตัวใหญ่'}})();</script><h2>รายละเอียดการนัด</h2><p id="requiredLegend" class="phms-required-legend"><span class="phms-required-mark" aria-hidden="true">*</span> <span>จำเป็นต้องกรอก</span></p><p id="selectedPersonLabel" role="status">กรุณาเลือกบุคคล</p>
 <label for="detail">วิธีกรอกข้อมูล</label><select id="detail"><option value="simple">แบบง่าย</option><option value="full">แบบละเอียด</option></select>
 <label for="scenario">รูปแบบการนัด <span class="required-star" aria-label="จำเป็นต้องกรอก">*</span></label><select id="scenario"><option value="booked">นัดตามวันและเวลาที่โรงพยาบาลแจ้ง</option><option value="walk_in">ไปโรงพยาบาลโดยไม่ได้นัด (Walk-in)</option><option value="historical">บันทึกวันที่ไปมาแล้ว</option></select>
 <label for="date">วันที่ <span class="required-star" aria-label="จำเป็นต้องกรอก">*</span></label><input type="date" id="date" required aria-describedby="dateThaiPreview dateRule"><p id="dateRule" class="help" role="status"></p><p id="dateThaiPreview" class="help thai-preview" aria-live="polite" hidden></p>
@@ -4139,22 +4139,53 @@ function rankedPersonHistory(fieldNames){
 function topHistoryNames(fieldNames,limit=3){
  return rankedPersonHistory(fieldNames).slice(0,limit).map(x=>x.name);
 }
+function rankedPersonProviderHistory(kind,organizationId=''){
+ const visits=Array.isArray(relatedAllItems)?relatedAllItems:[];
+ const ordered=[...visits].sort((a,b)=>String(b.planned_visit_date||b.appointment_at||b.created_at||'').localeCompare(String(a.planned_visit_date||a.appointment_at||a.created_at||'')));
+ const rows=new Map();
+ ordered.forEach((visit,index)=>{
+  if(kind==='unit'&&(!organizationId||visit.organization_id!==organizationId))return;
+  const id=String(kind==='hospital'?visit.organization_id||'':visit.service_unit_id||'');
+  const name=String(kind==='hospital'?visit.hospital_name||'':visit.department||'').trim();
+  if(!id&&!name)return;
+  const key=id?'id:'+id:'name:'+normalizedMasterName(name);
+  if(key.endsWith('name:'))return;
+  const row=rows.get(key)||{id,name,count:0,lastIndex:index};
+  row.count++;row.lastIndex=Math.min(row.lastIndex,index);
+  if(!row.name&&name)row.name=name;
+  rows.set(key,row);
+ });
+ return [...rows.values()].sort((a,b)=>b.count-a.count||a.lastIndex-b.lastIndex||a.name.localeCompare(b.name,'th'));
+}
 function rankedCatalogChoices(kind,entries,selected){
  if(appointmentPreview)return (entries||[]).slice(0,3);
- const fields=kind==='hospital'?['hospital_name','hospital']:kind==='unit'?['department_name','department','unit_name']:['doctor_name','clinician_name','doctor'];
- const ranked=rankedPersonHistory(fields),byName=new Map();
+ const organizationId=kind==='unit'?document.getElementById('providerOrg').value:'';
+ const ranked=rankedPersonProviderHistory(kind,organizationId),byId=new Map(),byName=new Map();
  for(const item of (entries||[])){
+  if(item.value&&!byId.has(item.value))byId.set(item.value,item);
   for(const label of [item.label,item.name,item.display_name].filter(Boolean)){
    const key=normalizedMasterName(String(label).replace(/\s*\([^()]+\)\s*$/,''));
    if(key&&!byName.has(key))byName.set(key,item);
   }
  }
  const result=[];
- for(const row of ranked){const item=byName.get(normalizedMasterName(row.name));if(item&&!result.some(x=>x.value===item.value))result.push(item);if(result.length===3)break;}
- if(selected&&!result.some(x=>x.value===selected)){
-  const item=(entries||[]).find(x=>x.value===selected);if(item){if(result.length>=3)result.pop();result.unshift(item);}
+ const add=item=>{if(item&&!result.some(x=>x.value===item.value))result.push(item);};
+ for(const row of ranked){
+  add((row.id&&byId.get(row.id))||byName.get(normalizedMasterName(row.name)));
+  if(result.length===3)break;
  }
- return result;
+ // Only when this person has no hospital history, use the aggregate family fallback.
+ if(kind==='hospital'&&!ranked.length){
+  for(const row of authorizedCatalog?.familyProviderHistory?.organizations||[]){
+   add(byId.get(row.id));
+   if(result.length===3)break;
+  }
+ }
+ if(selected&&!result.some(x=>x.value===selected)){
+  const item=(entries||[]).find(x=>x.value===selected);
+  if(item){if(result.length>=3)result.pop();result.unshift(item);}
+ }
+ return result.slice(0,3);
 }
 function normalizedMasterName(value){return String(value||'').normalize('NFKC').toLocaleLowerCase('th-TH').replace(/[\\s._()\u200b-\u200d-]+/g,'').replace(/^(?:โรงพยาบาล|รพ)/,'');}
 function masterMatches(item,term){const q=normalizedMasterName(term);return !q||[item.label,item.name,item.display_name,item.code,item.external_code,...(Array.isArray(item.aliases)?item.aliases:[])].filter(Boolean).some(v=>normalizedMasterName(v).includes(q));}
@@ -4206,16 +4237,22 @@ for(const kind of ['hospital','unit']){
 }
 
 function providerQuickChoices(kind,entries){
- const limit=kind==='unit'?4:3,result=[],seen=new Set();
+ const limit=3,result=[],seen=new Set();
  const add=item=>{
   if(!item||!item.value||seen.has(item.value)||result.length>=limit)return;
   seen.add(item.value);result.push(item);
  };
- // Keep the person's recent choices in their original order, then fill any
- // remaining cards from the authorized catalog in Thai alphabetical order.
  for(const item of rankedCatalogChoices(kind,entries,''))add(item);
- const fallback=(entries||[]).slice()
-  .sort((a,b)=>String(a.label||'').localeCompare(String(b.label||''),'th'));
+ if(kind==='unit'&&!rankedPersonProviderHistory('unit',document.getElementById('providerOrg').value).length){
+  // Routine outpatient defaults: general practice, internal medicine, orthopedics.
+  // Only show a default when that exact department exists in this hospital's catalog.
+  const common=[/เวชปฏิบัติทั่วไป|เวชปฏิบัติ|ผู้ป่วยนอกทั่วไป|แพทย์ทั่วไป/,/อายุรกรรม/,/กระดูก|ข้อ|ออร์โธ/];
+  for(const pattern of common){
+   const item=(entries||[]).find(x=>pattern.test(String(x.label||'')));
+   add(item);
+  }
+ }
+ const fallback=(entries||[]).slice().sort((a,b)=>String(a.label||'').localeCompare(String(b.label||''),'th'));
  for(const item of fallback)add(item);
  return result;
 }
@@ -4224,11 +4261,12 @@ function providerChoiceImpact(kind){
  if(kind==='clinician')return false;
  const filled=id=>Boolean(String(document.getElementById(id)?.value||'').trim());
  const manual=id=>document.getElementById(id)?.dataset.phmsSource==='manual'&&filled(id);
- const dependent=kind==='hospital'?['providerUnit','unitSearch','providerClinician','clinicianSearch','hospital_vn']:['providerClinician','clinicianSearch'];
+ const manualDoctor=comboState.clinician.selectedItem?.draftOnly===true&&filled('doctor');
  const manualContact=document.getElementById('rescheduleDraftNote')?.textContent.includes('แก้ไขสำหรับนัดนี้แล้ว')&&
  (['contact_phone','contactPhoneEntry','rescheduleDays','rescheduleHours','rescheduleStart','rescheduleEnd','rescheduleNotice','rescheduleInstructions'].some(filled)||chosenContactWeekdays.size>0);
- // Master HN/location and retained journey details are not user-input loss.
- return dependent.some(filled)||(kind==='hospital'&&manual('hospital_hn'))||manual('location_detail')||Boolean(manualContact);
+ // Saved department/doctor selections are not manually entered data; clear them
+ // immediately. Confirm only when a typed value or manual detail would be lost.
+ return manualDoctor||manual('location_detail')||Boolean(manualContact)||(kind==='hospital'&&manual('hospital_hn'));
 }
 function drawAdaptiveProviderCards(kind,choices){
  const ui=adaptivePickers[kind];if(!ui)return;
@@ -4246,12 +4284,15 @@ function drawAdaptiveProviderCards(kind,choices){
  if(registryItem&&!suggestions.some(x=>x.value===selectedId)){
   if(suggestions.length>=limit)suggestions[suggestions.length-1]=registryItem;else suggestions.push(registryItem);
  }
- const visible=chosen?.isDraft
-  ?[chosen,...suggestions.filter(x=>normalizedMasterName(x.label)!==normalizedMasterName(chosen.label)).slice(0,limit-1)]
-  :suggestions;
+ const visible=chosen?[chosen]:suggestions;
  ui.cards.replaceChildren();
  const caption=document.createElement('p');caption.className='provider-choice-caption';
- caption.textContent=chosen?'รายการที่เลือกและตัวเลือกอื่น':'แตะชื่อเพื่อเลือก หรือค้นหารายการอื่น';
+ const personalHistory=rankedPersonProviderHistory(kind,kind==='unit'?$('providerOrg').value:'');
+ const familyHistory=authorizedCatalog?.familyProviderHistory?.organizations||[];
+ caption.textContent=chosen?'รายการที่เลือก':
+  kind==='hospital'&&!personalHistory.length&&familyHistory.length?'ประวัติโรงพยาบาลของสมาชิกครอบครัว':
+  kind==='unit'&&!personalHistory.length?'แผนกพื้นฐานที่มีในโรงพยาบาลนี้':
+  kind==='hospital'?'โรงพยาบาลที่บุคคลนี้เคยใช้บริการ':'แผนกที่บุคคลนี้เคยใช้ในโรงพยาบาลนี้';
  ui.cards.append(caption);
  if(kind==='unit'&&!$('providerOrg').value&&!comboState.hospital.selectedItem?.draftOnly){
   const note=document.createElement('p');note.className='provider-choice-empty';
@@ -4316,8 +4357,8 @@ function drawAdaptiveProviderCards(kind,choices){
  const more=document.createElement('button');more.type='button';
  more.className='adaptive-provider-choice adaptive-provider-more';
  more.textContent=ui.expanded?'▴ ซ่อนตัวเลือกอื่น':chosen
-  ?(kind==='hospital'?'⇄ เปลี่ยนโรงพยาบาล / ค้นหา':'⇄ เปลี่ยนแผนก / ค้นหา')
-  :(kind==='hospital'?'＋ ค้นหา / ดูโรงพยาบาลอื่น':'＋ ค้นหา / ดูแผนกอื่น');
+  ?(kind==='hospital'?'⇄ เปลี่ยนโรงพยาบาล':'⇄ เปลี่ยนแผนก / ดูทั้งหมด')
+  :(kind==='hospital'?'＋ ค้นหา / ดูโรงพยาบาลทั้งหมด':'＋ ค้นหา / ดูแผนกทั้งหมด');
  more.setAttribute('aria-expanded',String(ui.expanded));
  more.addEventListener('click',()=>{
   ui.expanded=!ui.expanded;ui.search.value='';comboState[kind].searchText='';
@@ -4344,7 +4385,7 @@ function clinicianEmoji(name){
 }
 let doctorSearchExpanded=false;
 const doctorSearchInput=document.getElementById('clinicianSearch');
-doctorSearchInput.placeholder='🔎 ค้นหาหรือพิมพ์ชื่อแพทย์';
+doctorSearchInput.placeholder='พิมพ์ชื่อแพทย์ (ถ้าไม่ทราบสามารถเว้นว่างได้)';
 // Past doctor names belong to the selected person AND the exact hospital/clinic.
  // A historical free-text name is reusable, but is never promoted to verified registry data.
 // Doctor selections are person/organization/clinic scoped, not global.
@@ -4399,25 +4440,22 @@ function drawRecentDoctorCards(choices){
    const registry=verified.find(x=>normalizedDoctorName(x.label)===past.key);
    add(registry?.label||past.name,registry||null,past,past.regular?'หมอประจำ':'เคยพบ');
   }
- }else{
-  for(const item of verified.slice().sort((a,b)=>String(a.label||'').localeCompare(String(b.label||''),'th')).slice(0,3)){
-   add(item.label,item,null,'แพทย์ในทะเบียน');
-  }
  }
- const visible=chosen?.draft
-  ?[chosen,...suggestions.filter(x=>normalizedDoctorName(x.name)!==normalizedDoctorName(chosen.name)).slice(0,2)]
-  :suggestions.some(x=>chosen&&normalizedDoctorName(x.name)===normalizedDoctorName(chosen.name))
-   ?suggestions
-   :chosen?[...suggestions.slice(0,2),chosen]:suggestions;
+ const hasScope=!!$('providerOrg').value&&!!$('providerUnit').value;
+ if(!history.length&&hasScope&&!chosen)doctorSearchExpanded=true;
+ if(!hasScope)doctorSearchExpanded=false;
+ const visible=chosen?[chosen]:suggestions;
  const caption=document.createElement('p');caption.className='provider-choice-caption';
- caption.textContent=chosen?'แพทย์ที่เลือกและตัวเลือกอื่น':'เลือกแพทย์ที่เคยพบ หรือค้นหาจากทะเบียน';
+ caption.textContent=history.length?'แพทย์ที่บุคคลนี้เคยพบในโรงพยาบาลและแผนกนี้':
+  hasScope?'ยังไม่มีประวัติแพทย์ในแผนกนี้ · พิมพ์ชื่อแพทย์เองได้':
+  'เลือกโรงพยาบาลและแผนกก่อน เพื่อแสดงรายชื่อแพทย์ที่เคยพบ';
  doctorQuickCards.append(caption);
  if(!visible.length){
   const note=document.createElement('p');note.className='provider-choice-empty';
-  note.textContent='ยังไม่มีรายชื่อแพทย์ในทะเบียนนี้ · ไม่ทราบชื่อแพทย์สามารถเว้นว่างได้';
+  note.textContent=hasScope?'พิมพ์ชื่อแพทย์ในช่องด้านล่าง หรือเว้นว่างได้':'ยังไม่แสดงรายชื่อแพทย์จนกว่าจะเลือกโรงพยาบาลและแผนก';
   doctorQuickCards.append(note);
  }
- for(const entry of visible.slice(0,4)){
+ for(const entry of visible.slice(0,3)){
   const button=document.createElement('button');button.type='button';button.className='adaptive-provider-choice phms-doctor-choice';
   const wasSelected=!!chosen&&normalizedDoctorName(chosen.name)===normalizedDoctorName(entry.name);
   button.setAttribute('aria-pressed',String(wasSelected));
@@ -4438,17 +4476,20 @@ function drawRecentDoctorCards(choices){
   });
   doctorQuickCards.append(button);
  }
- const other=document.createElement('button');other.type='button';
- other.className='adaptive-provider-choice adaptive-provider-more';
- other.textContent=doctorSearchExpanded?'▴ ซ่อนตัวเลือกอื่น':chosen
-  ?'⇄ เปลี่ยนแพทย์ / ค้นหา':'＋ ค้นหา / ดูรายชื่อแพทย์อื่น';
- other.setAttribute('aria-expanded',String(doctorSearchExpanded));
- other.addEventListener('click',()=>{
-  doctorSearchExpanded=!doctorSearchExpanded;doctorSearchInput.value='';
-  comboState.clinician.searchText='';comboState.clinician.isOpen=false;closeCombo('clinician');
-  drawRecentDoctorCards(choices);
-  if(doctorSearchExpanded)doctorSearchInput.focus();
- });
+ if(history.length||verified.length||chosen){
+  const other=document.createElement('button');other.type='button';
+  other.className='adaptive-provider-choice adaptive-provider-more';
+  other.textContent=doctorSearchExpanded?'▴ ซ่อนช่องพิมพ์ชื่อ':chosen
+   ?'⇄ เปลี่ยนแพทย์ / ค้นหา':'＋ ค้นหาแพทย์ในแผนกนี้';
+  other.setAttribute('aria-expanded',String(doctorSearchExpanded));
+  other.addEventListener('click',()=>{
+   doctorSearchExpanded=!doctorSearchExpanded;doctorSearchInput.value='';
+   comboState.clinician.searchText='';comboState.clinician.isOpen=false;closeCombo('clinician');
+   drawRecentDoctorCards(choices);
+   if(doctorSearchExpanded)doctorSearchInput.focus();
+  });
+  doctorQuickCards.append(other);
+ }
  doctorQuickCards.classList.toggle('hidden',!scenarioChoiceMade);
  doctorSearchInput.classList.toggle('adaptive-search-collapsed',!doctorSearchExpanded);
  $('clinicianSearchResults').classList.toggle('adaptive-search-collapsed',!doctorSearchExpanded);
