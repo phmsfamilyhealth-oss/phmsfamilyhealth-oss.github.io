@@ -438,7 +438,7 @@ try {
    const hospitalButtons=page.locator('#hospitalQuickCards .adaptive-provider-choice:not(.adaptive-provider-more)');
    await page.waitForFunction(()=>document.querySelectorAll('#hospitalQuickCards .adaptive-provider-choice:not(.adaptive-provider-more)').length===2,null,{timeout:8000});
    assert.equal(await hospitalButtons.count(),2,'Synthetic authorized hospital cards must load after authorized catalog resolves');
-   assert.match(await page.locator('#hospitalQuickCards .adaptive-provider-more').textContent(),/ค้นหาโรงพยาบาล/,'Use a search action instead of an all-hospitals list');
+   assert.match(await page.locator('#hospitalQuickCards .adaptive-provider-more:not(.phms-provider-other)').textContent(),/ค้นหาโรงพยาบาล/,'Use a search action instead of an all-hospitals list');
    await hospitalButtons.nth(0).click();
    await page.waitForFunction(()=>document.getElementById('hospital_hn').value==='HN-TEST-A');
    await page.waitForFunction(()=>!document.getElementById('providerExtras').hidden);
