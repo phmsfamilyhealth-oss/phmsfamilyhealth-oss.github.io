@@ -33,7 +33,7 @@ try{
  const calls=[];
  await page.route('https://static.line-scdn.net/liff/edge/2/sdk.js',route=>route.fulfill({
   status:200,contentType:'text/javascript',
-  body:`window.liff={init:async()=>{},isLoggedIn:()=>true,isInClient:()=>true,getIDToken:()=>'synthetic-token',login:()=>{},logout:()=>{},closeWindow:()=>{}}`
+  body:`window.liff={init:async()=>{},isLoggedIn:()=>true,isInClient:()=>true,getIDToken:()=>'eyJhbGciOiJub25lIn0.eyJleHAiOjk5OTk5OTk5OTl9.synthetic-token',login:()=>{},logout:()=>{},closeWindow:()=>{}}`
  }));
  await page.route('**/functions/v1/phms-v24-appointment-read',async route=>{
   let request={};try{request=JSON.parse(route.request().postData()||'{}')}catch{}
