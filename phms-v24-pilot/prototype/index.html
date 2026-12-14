@@ -8068,7 +8068,7 @@ systemDraftSave.addEventListener('click',saveSystemDraft);
 reauthAfterDraft.addEventListener('click',()=>{
  // Reload/login never silently discards a draft; saving with expired token is impossible.
  if(!window.confirm('การเข้าสู่ LINE ใหม่จะเปลี่ยนหน้าเว็บ โปรดแน่ใจว่าร่างถูกบันทึกในระบบแล้ว หรือเก็บข้อมูลในหน้านี้ไว้ก่อน'))return;
- try{window.liff.logout();window.liff.login({redirectUri:location.href});}
+ try{if(!restartLineAuthentication(true))draftStatus.textContent='กรุณาเปิดผ่าน LINE ใหม่';}
  catch{draftStatus.textContent='กรุณาเปิดผ่าน LINE ใหม่';}
 });
 
