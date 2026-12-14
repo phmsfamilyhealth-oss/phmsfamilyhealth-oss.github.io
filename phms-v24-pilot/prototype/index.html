@@ -20,7 +20,7 @@
   const version=get('v');
   const category=explicit==='medication'||explicit==='appointment'?explicit:
    /^2\.4\.90(?:\.|$)/.test(version)?'appointment':
-   /^2\.4\.(?:44|45|5[5-9]|6[0-9]|7[0-9]|8[0-3])$/.test(version)?'medication':
+   /^2\.4\.(?:44|45|5[5-9]|6[0-9]|7[0-9]|8[0-3]|97)$/.test(version)?'medication':
    get('preview')==='1'?'appointment':'unknown';
   return {view:category==='unknown'?'':category,member:get('member'),version,callback:layers.some(q=>q.has('code')||q.has('liff.state')||q.has('liffRedirectUri')||q.has('state'))};
  }
