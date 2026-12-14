@@ -1,0 +1,11 @@
+PHMS Medication Form v2.4.95
+
+- Move appointment reference into the Treatment Information disclosure as a subordinate heading.
+- Selecting an existing appointment continues to populate hospital, department, and prescriber automatically.
+- If no appointment is available, users can enter treatment details manually and save the medication draft without creating an appointment.
+- Clearing an appointment link preserves the copied hospital, department, and prescriber values as editable manual details.
+- Move medication duration into an optional disclosure under Additional Information.
+- Duration is not mandatory. Users can record a prescribed course, ongoing use, or unknown duration when known.
+- Existing duration/date validation remains active when a duration is supplied.
+- Preserve appointment provenance and duration fields in the existing medication payload.
+- No production deployment; canonical scheduled-dose mapping and reminder execution remain subject to the separate reviewed migration.
