@@ -290,11 +290,12 @@ test('LINE boot uses shared phase controller and bounded authorized member read'
   assert.ok(form.includes('../shared/connection-status.mjs?v=2'));
   assert.ok(form.includes('../shared/connection-status.css?v=6'));
   assert.ok(form.includes('../shared/form-layout.css?v=14'));
-  assert.ok(form.includes('window.phmsConnection.openLine'));
+  if(form===page)assert.ok(form.includes('window.phmsConnection.openLine'));
   assert.ok(form.includes('window.phmsConnection.readPeople'));
   assert.ok(form.includes('data-phms-access="pending"'));
   assert.ok(form.includes("window.phmsConnection.gate('ready')"));
  }
+ assert.ok(med.includes('reconnectMedicationLine();return;'),'Medication must return to the canonical LIFF endpoint when its short-lived bridge is missing or expired');
  for(const phrase of ['กำลังเปิด LINE','กำลังยืนยันตัวตน','กำลังตรวจสิทธิ์และรายชื่อบุคคล'])assert.ok(shared.includes(phrase));
  assert.ok(shared.includes('controller.abort(),12000'));
  assert.ok(shared.includes('3500'));assert.ok(shared.includes('9000'));
