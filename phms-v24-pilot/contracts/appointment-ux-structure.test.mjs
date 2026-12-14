@@ -495,9 +495,9 @@ test('private person photo metadata bypasses no permissions and uses only the au
 test('category canvases remain independent of the access gate',()=>{
  const layout=readFileSync(new URL('../shared/form-layout.css',import.meta.url),'utf8');
  const med=readFileSync(new URL('../medication/index.html',import.meta.url),'utf8');
- const versioned=readFileSync(new URL('../medication/v2.4.94.html',import.meta.url),'utf8');
+ const versioned=readFileSync(new URL('../medication/v2.4.95.html',import.meta.url),'utf8');
  assert.equal(med,versioned);
- assert.ok(med.includes('>v2.4.94</span>'));assert.match(page,/id="phmsUiVersion" class="phms-ui-version">v2\.4\.90\.\d+<\/span>/);
+ assert.ok(med.includes('>v2.4.95</span>'));assert.match(page,/id="phmsUiVersion" class="phms-ui-version">v2\.4\.90\.\d+<\/span>/);
  assert.ok(med.includes('data-phms-entry="medication" data-phms-access="pending"'));
  assert.ok(med.includes('medicationPersonStateCache'));
  assert.ok(page.includes('appointmentPersonStateCache'));
@@ -682,7 +682,7 @@ test('medication catalog suggestions require explicit label confirmation and pre
  assert.ok(med.includes("field('releaseType'"));
 });
 test('appointment medication handoff opens the current released medication version',()=>{
- assert.ok(page.includes("medication/v2.4.94.html"));
+ assert.ok(page.includes("medication/v2.4.95.html"));
  assert.ok(page.includes("target.searchParams.set('v','2.4.94')"));
 });
 
@@ -753,6 +753,21 @@ test('per-time dose values and units survive medication intake normalization',()
  assert.ok(write.includes('Number.isFinite(Number(x?.dose))'),'server rejects non-finite per-time doses');
 });
 
+test('appointment reference is a subordinate part of treatment information',()=>{
+ const med=readFileSync(new URL('../medication/index.html',import.meta.url),'utf8');
+ assert.ok(med.includes("details('🏥 ข้อมูลการรักษ',appointmentLinkEditor()+treatmentSourceFields())"));
+ assert.ok(med.includes("const wrap=content=>'<div class=\"treatment-appointment-reference\"><h4>🔗 อ้างอิงนัดหมาย (ไม่บังคับ)</h4>'+content+'</div>'"));
+ assert.ok(med.includes("'🏥 ข้อมูลการรักษ':['sourceAppointmentId','hospital','department','doctor']"));
+ assert.ok(!med.includes("section('🔗 อ้างอิงนัดหมาย (ไม่บังคับ)'"));
+ assert.ok(med.includes("if(a.appointmentClear!==undefined){d.sourceAppointmentId='';d.sourceAppointmentLabel='';appointmentSourcesError=''"),'unlinking an appointment keeps copied treatment details available for manual editing');
+});
+test('medication duration is optional and lives under additional information',()=>{
+ const med=readFileSync(new URL('../medication/index.html',import.meta.url),'utf8');
+ assert.ok(med.includes("details('📅 ระยะเวลาการใช้ยา (ไม่บังคับ)',periodEditor())"));
+ assert.ok(med.includes('ไม่จำเป็นต้องกรอกทุกครั้ง'));
+ assert.ok(!med.includes("section('📅 ระยะเวลาการใช้ยา',periodEditor())"));
+ assert.ok(med.includes("x.dataset.detail==='📅 ระยะเวลาการใช้ยา (ไม่บังคับ)'&&Boolean(periodTypeOf(d))"),'configured duration disclosure opens when a draft is reopened');
+});
 test('medication schedule, readable units, and existing-appointment linkage are available',()=>{
  const med=readFileSync(new URL('../medication/index.html',import.meta.url),'utf8');
  assert.ok(med.includes('const schedule=()=>{')&&med.includes("if(!doseNeeded())return '';"),'schedule renderer remains available for selected medication types');
