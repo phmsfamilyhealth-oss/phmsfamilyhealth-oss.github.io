@@ -430,15 +430,24 @@ try {
    });
    assert.match(await page.locator('#arrivalLeadPreview').textContent(),/08:45 น./);
 
+   // Department and doctor labels must stay hidden until their parent choice exists.
+   assert.equal(await page.locator('#providerExtras').isVisible(),false,'Department and doctor block must be hidden before hospital selection');
+   assert.equal(await page.locator('label[for="unitSearch"]').isVisible(),false,'Department heading must be hidden before hospital selection');
+   assert.equal(await page.locator('label[for="clinicianSearch"]').isVisible(),false,'Doctor heading must be hidden before hospital selection');
    // Hospital picker sets a hidden select programmatically. It must still trigger HN sync.
    const hospitalButtons=page.locator('#hospitalQuickCards .adaptive-provider-choice:not(.adaptive-provider-more)');
    await page.waitForFunction(()=>document.querySelectorAll('#hospitalQuickCards .adaptive-provider-choice:not(.adaptive-provider-more)').length===2,null,{timeout:8000});
    assert.equal(await hospitalButtons.count(),2,'Synthetic authorized hospital cards must load after authorized catalog resolves');
+   assert.match(await page.locator('#hospitalQuickCards .adaptive-provider-more').textContent(),/ค้นหาโรงพยาบาล/,'Use a search action instead of an all-hospitals list');
    await hospitalButtons.nth(0).click();
    await page.waitForFunction(()=>document.getElementById('hospital_hn').value==='HN-TEST-A');
+   await page.waitForFunction(()=>!document.getElementById('providerExtras').hidden);
+   assert.equal(await page.locator('label[for="unitSearch"]').isVisible(),true,'Department heading appears after hospital selection');
+   assert.equal(await page.locator('label[for="clinicianSearch"]').isVisible(),false,'Doctor heading remains hidden until department selection');
    await page.waitForFunction(()=>document.querySelectorAll('#unitQuickCards .adaptive-provider-choice:not(.adaptive-provider-more)').length>0,null,{timeout:8000});
    await page.locator('#unitQuickCards .adaptive-provider-choice:not(.adaptive-provider-more)').first().click();
    await page.waitForFunction(()=>document.getElementById('location_detail').value==='อาคาร A ชั้น 2 ช่องยื่นใบนัด');
+   assert.equal(await page.locator('label[for="clinicianSearch"]').isVisible(),true,'Doctor heading appears only after department selection');
    assert.match(await page.locator('#hospitalLocationSyncNote').textContent(),/ทะเบียนแผนก/,'Verified master location has provenance');
    assert.equal(await page.locator('#hospital_vn').inputValue(),'','VN starts blank for each new visit');
    await page.locator('#hospital_vn').evaluate(input=>{input.value='VN-FROM-FIRST-VISIT';input.dispatchEvent(new Event('input',{bubbles:true}));});
