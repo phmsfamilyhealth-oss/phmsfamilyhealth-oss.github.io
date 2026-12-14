@@ -495,9 +495,9 @@ test('private person photo metadata bypasses no permissions and uses only the au
 test('category canvases remain independent of the access gate',()=>{
  const layout=readFileSync(new URL('../shared/form-layout.css',import.meta.url),'utf8');
  const med=readFileSync(new URL('../medication/index.html',import.meta.url),'utf8');
- const versioned=readFileSync(new URL('../medication/v2.4.95.html',import.meta.url),'utf8');
+ const versioned=readFileSync(new URL('../medication/v2.4.96.html',import.meta.url),'utf8');
  assert.equal(med,versioned);
- assert.ok(med.includes('>v2.4.95</span>'));assert.match(page,/id="phmsUiVersion" class="phms-ui-version">v2\.4\.90\.\d+<\/span>/);
+ assert.ok(med.includes('>v2.4.96</span>'));assert.match(page,/id="phmsUiVersion" class="phms-ui-version">v2\.4\.90\.\d+<\/span>/);
  assert.ok(med.includes('data-phms-entry="medication" data-phms-access="pending"'));
  assert.ok(med.includes('medicationPersonStateCache'));
  assert.ok(page.includes('appointmentPersonStateCache'));
@@ -682,8 +682,8 @@ test('medication catalog suggestions require explicit label confirmation and pre
  assert.ok(med.includes("field('releaseType'"));
 });
 test('appointment medication handoff opens the current released medication version',()=>{
- assert.ok(page.includes("medication/v2.4.95.html"));
- assert.ok(page.includes("target.searchParams.set('v','2.4.95')"));
+ assert.ok(page.includes("medication/v2.4.96.html"));
+ assert.ok(page.includes("target.searchParams.set('v','2.4.96')"));
 });
 
 test('change controls use one bidirectional symbol and medication strength is decimal-only',()=>{
@@ -732,10 +732,14 @@ test('appointment provider fields reveal progressively and manual other-hospital
  assert.ok(page.includes('<label for="clinicianSearch" hidden>👨‍⚕️ แพทย์</label>'));
  assert.ok(page.includes('function syncProviderFieldVisibility'));
  assert.ok(page.includes('const showUnit=permitted&&hospitalChosen,showDoctor=showUnit&&departmentChosen'));
- assert.ok(page.includes("title.textContent='🏥 โรงพยาบาลอื่น ๆ'"));
- assert.ok(page.includes("ui.search.placeholder='พิมพ์ชื่อโรงพยาบาลอื่น ๆ'"));
+  assert.ok(script.includes("set(document.getElementById('providerExtras'),showUnit)"),'The entire department/doctor block must wait for hospital selection');
+  assert.ok(page.includes('#editor #mainFlow #providerExtras.provider-inline-fields[hidden]'));
+  assert.ok(page.includes('#editor #mainFlow #providerExtras.provider-inline-fields>label[hidden]'));
+ assert.ok(page.includes("title.textContent='✍️ ระบุชื่อเอง'"));
+ assert.ok(page.includes("ui.search.placeholder='พิมพ์ชื่อโรงพยาบาล'"));
  assert.ok(page.includes('ชื่อที่ระบุเองใช้บันทึกร่างได้เท่านั้น การบันทึกจริงต้องเลือกโรงพยาบาลจากทะเบียน'));
- assert.ok(page.includes('ดูโรงพยาบาลทั้งหมด'));
+ assert.ok(page.includes('🔎 ค้นหาโรงพยาบาล'));
+  assert.ok(!page.includes('ดูโรงพยาบาลทั้งหมด'));
  assert.ok(!page.includes('ประวัติโรงพยาบาลของสมาชิกครอบครัว'));
  assert.ok(page.includes('min-height:88px!important'));
  assert.ok(page.includes('providerPickerState(authorizedCatalog'));
@@ -755,18 +759,20 @@ test('per-time dose values and units survive medication intake normalization',()
 
 test('appointment reference is a subordinate part of treatment information',()=>{
  const med=readFileSync(new URL('../medication/index.html',import.meta.url),'utf8');
- assert.ok(med.includes("details('🏥 ข้อมูลการรักษ',appointmentLinkEditor()+treatmentSourceFields())"));
- assert.ok(med.includes("const wrap=content=>'<div class=\"treatment-appointment-reference\"><h4>🔗 อ้างอิงนัดหมาย (ไม่บังคับ)</h4>'+content+'</div>'"));
+ assert.ok(med.includes("details('🏥 ข้อมูลการรักษ',appointmentLinkEditor())"));
+  assert.ok(!med.includes('function treatmentSourceFields()'),'Unlinked forms must not expose blank manual hospital, department, and doctor fields');
+  assert.ok(med.includes('ยังไม่มีนัดหมายของบุคคลนี้'),'An empty appointment list must show a clear empty state');
+ assert.ok(med.includes("const wrap=content=>'<div class=\"treatment-appointment-reference\"><h4>🔗 เชื่อมโยงนัดหมาย</h4>'+content+'</div>'"));
  assert.ok(med.includes("'🏥 ข้อมูลการรักษ':['sourceAppointmentId','hospital','department','doctor']"));
  assert.ok(!med.includes("section('🔗 อ้างอิงนัดหมาย (ไม่บังคับ)'"));
- assert.ok(med.includes("if(a.appointmentClear!==undefined){d.sourceAppointmentId='';d.sourceAppointmentLabel='';appointmentSourcesError=''"),'unlinking an appointment keeps copied treatment details available for manual editing');
+ assert.ok(med.includes("if(a.appointmentClear!==undefined){d.sourceAppointmentId='';d.sourceAppointmentLabel='';d.hospital='';d.department='';d.doctor='';appointmentSourcesError=''"),'unlinking an appointment clears all appointment-derived treatment details');
 });
-test('medication duration is optional and lives under additional information',()=>{
+test('medication duration is a core optional section in both form modes',()=>{
  const med=readFileSync(new URL('../medication/index.html',import.meta.url),'utf8');
- assert.ok(med.includes("details('📅 ระยะเวลาการใช้ยา (ไม่บังคับ)',periodEditor())"));
- assert.ok(med.includes('ไม่จำเป็นต้องกรอกทุกครั้ง'));
- assert.ok(!med.includes("section('📅 ระยะเวลาการใช้ยา',periodEditor())"));
- assert.ok(med.includes("x.dataset.detail==='📅 ระยะเวลาการใช้ยา (ไม่บังคับ)'&&Boolean(periodTypeOf(d))"),'configured duration disclosure opens when a draft is reopened');
+ assert.ok(med.includes("section('🗓️ ระยะเวลาการใช้ยา',periodEditor())"));
+ assert.ok(!med.includes("details('📅 ระยะเวลาการใช้ยา (ไม่บังคับ)'"));
+ assert.ok(!med.includes('ไม่จำเป็นต้องกรอกทุกครั้ง'));
+ assert.ok(med.includes('เลือกตามฉลากหรือคำสั่งแพทย์'));
 });
 test('medication schedule, readable units, and existing-appointment linkage are available',()=>{
  const med=readFileSync(new URL('../medication/index.html',import.meta.url),'utf8');
@@ -776,8 +782,9 @@ test('medication schedule, readable units, and existing-appointment linkage are 
  assert.ok(med.includes("เพิ่มแล้ว '+d.times.length+' เวลา"),'time-entry count is derived automatically');
  assert.ok(med.includes('out.frequency=String(out.times.length)'),'legacy frequency is derived from the time rows');
  assert.ok(!med.includes("field('frequency','จำนวนครั้งต่อวัน'"),'manual daily frequency input must be removed');
- assert.ok(med.includes("details('📷 รูปภาพประกอบข้อมูลยา (ไม่บังคับ)'"),'photos are optional and collapsed');
- assert.ok(med.indexOf("photoEditor()+'</div>'")>med.indexOf("details('🗒️ บันทึกอื่น ๆ'"),'photo section must appear after the other details');
+ assert.ok(med.includes("details('📷 รูปภาพประกอบข้อมูลยา'"),'image heading has no redundant optional marker');
+  assert.ok(med.includes("(mode==='detail'?photoEditor():'')"),'photos are available in detailed mode only');
+ assert.ok(med.indexOf("(mode==='detail'?photoEditor():'')")>med.indexOf("details('🗒️ บันทึกอื่น ๆ'"),'photo section must appear at the end of detailed mode');
  assert.ok(med.includes("unitThaiNames")&&med.includes("มิลลิกรัมต่อมิลลิลิตร"),'unit abbreviations must have Thai explanations');
  assert.ok(med.includes("routeForForm")&&!med.includes("choose('route','วิธีให้ยา'"),'common administration routes must be derived from dosage form instead of a duplicate picker');
  assert.ok(med.includes("ครั้งเดียว"),'single-dose frequency must be supported');
