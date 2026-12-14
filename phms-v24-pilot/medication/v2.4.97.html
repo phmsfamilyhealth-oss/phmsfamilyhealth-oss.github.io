@@ -1207,7 +1207,7 @@ async function initializeOptionalLine(){if(lineInit)return lineInit;lineInit=(as
  }
  medicationConnection.show('people');
  const result=await fetchMedicationPeople(token);
- if(!result.ok){if(result.error==='unauthenticated'){try{sessionStorage.removeItem(LINE_BRIDGE_KEY)}catch{};reconnectMedicationLine();return;}showMedicationConnectionFailure(window.phmsConnection.errorMessage(result.error));return;}
+ if(!result.ok){if(result.error==='unauthenticated'){try{sessionStorage.removeItem(LINE_BRIDGE_KEY)}catch{}}showMedicationConnectionFailure(window.phmsConnection.errorMessage(result.error));return;}
  await window.phmsSetTypographyAccount?.(token);
  const data=result.data,people=data.people.filter(p=>/^[0-9a-f-]{36}$/i.test(p?.id)&&typeof p.name==='string');
  if(!people.length){showMedicationConnectionFailure(window.phmsConnection.errorMessage('no_people'));return}
