@@ -1219,11 +1219,16 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
  display:block!important;border:0!important;background:transparent!important;
  padding:0!important;margin:12px 0!important;box-shadow:none!important;
 }
+#editor #mainFlow #providerExtras.provider-inline-fields[hidden],
+#editor #mainFlow #providerExtras.provider-inline-fields.hidden{display:none!important}
 #editor #mainFlow #providerExtras.provider-inline-fields>h3{
  display:block!important;margin:8px 0 12px!important;padding:0!important;
  font-size:1rem!important;font-weight:750!important;color:#3a2a1b!important;
 }
-#editor #mainFlow #providerExtras.provider-inline-fields>label{display:block!important}
+#editor #mainFlow #providerExtras.provider-inline-fields>label:not([hidden]):not(.hidden){display:block!important}
+#editor #mainFlow #providerExtras.provider-inline-fields>label[hidden],
+#editor #mainFlow #providerExtras.provider-inline-fields>label.hidden,
+#editor #mainFlow #providerExtras.provider-inline-fields #doctorHint[hidden]{display:none!important}
 #editor #mainFlow #providerExtras.provider-inline-fields #unitQuickCards,
 #editor #mainFlow #providerExtras.provider-inline-fields #doctorQuickCards{
  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
@@ -3764,10 +3769,10 @@ html:not([data-phms-access="pending"]):not([data-phms-access="blocked"]) body ma
 <p class="notice phms-connection-status" id="connectionStatus" role="status" aria-live="polite" data-state="loading" data-theme="appointment">⏳ กำลังเปิด LINE… (ขั้นที่ 1/3)</p><script>document.getElementById('connectionStatus').dataset.theme=document.documentElement.dataset.phmsEntry;</script>
 <section id="neutralStartup" aria-label="กำลังเปิดฟอร์ม"><h1>อิ่มอุ่น · PHMS</h1><p>กำลังตรวจสอบประเภทฟอร์ม</p></section>
 <section id="medicationStartup" aria-label="เพิ่มข้อมูลยา">
- <header class="startup-header"><div class="startup-top"><div class="phms-header-identity"><h1>💊 เพิ่มข้อมูลยา</h1><p class="startup-person" data-phms-person-state="pending">กำลังเตรียมข้อมูล…</p></div><div class="startup-tools" aria-hidden="true"><span class="startup-version">v2.4.95</span><button id="startupFontToggle" type="button" class="startup-font" aria-pressed="true" tabindex="-1" inert><span class="font-symbol">กก</span><span data-font-label>ตัวใหญ่</span></button></div></div><div class="startup-mode" aria-hidden="true"><span>✨ แบบง่าย</span><span>🛠️ แบบละเอียด</span></div></header><script>(function(){const root=document.documentElement;const normal=root.dataset.phmsType==='normal';const category=root.dataset.phmsEntry;const button=document.getElementById(category==='medication'&&document.getElementById('startupFontToggle')?'startupFontToggle':'phmsFontToggle');if(button){button.setAttribute('aria-pressed',String(!normal));button.querySelector('[data-font-label]').textContent=normal?'ปกติ':'ตัวใหญ่'}})();</script>
+ <header class="startup-header"><div class="startup-top"><div class="phms-header-identity"><h1>💊 เพิ่มข้อมูลยา</h1><p class="startup-person" data-phms-person-state="pending">กำลังเตรียมข้อมูล…</p></div><div class="startup-tools" aria-hidden="true"><span class="startup-version">v2.4.96</span><button id="startupFontToggle" type="button" class="startup-font" aria-pressed="true" tabindex="-1" inert><span class="font-symbol">กก</span><span data-font-label>ตัวใหญ่</span></button></div></div><div class="startup-mode" aria-hidden="true"><span>✨ แบบง่าย</span><span>🛠️ แบบละเอียด</span></div></header><script>(function(){const root=document.documentElement;const normal=root.dataset.phmsType==='normal';const category=root.dataset.phmsEntry;const button=document.getElementById(category==='medication'&&document.getElementById('startupFontToggle')?'startupFontToggle':'phmsFontToggle');if(button){button.setAttribute('aria-pressed',String(!normal));button.querySelector('[data-font-label]').textContent=normal?'ปกติ':'ตัวใหญ่'}})();</script>
 </section>
 <section id="personPicker" class="box hidden"><h2></h2><label for="personSelect">👤 เพิ่มนัดให้ใคร <span class="required-star" aria-label="จำเป็นต้องเลือก">*</span></label><select id="personSelect"><option value="">เลือกบุคคล</option></select><p class="error" id="personStatus" role="status"></p></section>
-<section id="editor" class="box simple-ui unified-appointment-editor"><header class="phms-appointment-header" aria-label="เพิ่มนัดหมายใหม่"><div class="phms-appointment-header-top"><div class="phms-header-identity"><h1>📅 เพิ่มนัดหมาย</h1><p id="appointmentHeaderPerson" data-phms-person-state="pending">กำลังเตรียมข้อมูล…</p></div><div class="phms-font-tools"><span id="phmsUiVersion" class="phms-ui-version">v2.4.90.145</span><button id="phmsFontToggle" type="button" aria-label="ปรับขนาดตัวอักษร" aria-pressed="true"><span class="font-symbol" aria-hidden="true">กก</span><span data-font-label>ตัวใหญ่</span></button></div></div><div class="phms-header-person-mode-row"><div class="appointment-mode-bar phms-header-mode-switch"><div class="mode-choices phms-mode-segmented" role="group" aria-label="วิธีกรอกข้อมูล"><button type="button" class="phms-mode-segment is-active" data-mode="simple" aria-pressed="true">✨ แบบง่าย</button><button type="button" class="phms-mode-segment" data-mode="full" aria-pressed="false">🛠️ แบบละเอียด</button></div></div></div></header><script>(function(){const root=document.documentElement;const normal=root.dataset.phmsType==='normal';const category=root.dataset.phmsEntry;const button=document.getElementById(category==='medication'&&document.getElementById('startupFontToggle')?'startupFontToggle':'phmsFontToggle');if(button){button.setAttribute('aria-pressed',String(!normal));button.querySelector('[data-font-label]').textContent=normal?'ปกติ':'ตัวใหญ่'}})();</script><h2>รายละเอียดการนัด</h2><p id="requiredLegend" class="phms-required-legend"><span class="phms-required-mark" aria-hidden="true">*</span> <span>จำเป็นต้องกรอก</span></p><p id="selectedPersonLabel" role="status">กรุณาเลือกบุคคล</p>
+<section id="editor" class="box simple-ui unified-appointment-editor"><header class="phms-appointment-header" aria-label="เพิ่มนัดหมายใหม่"><div class="phms-appointment-header-top"><div class="phms-header-identity"><h1>📅 เพิ่มนัดหมาย</h1><p id="appointmentHeaderPerson" data-phms-person-state="pending">กำลังเตรียมข้อมูล…</p></div><div class="phms-font-tools"><span id="phmsUiVersion" class="phms-ui-version">v2.4.90.146</span><button id="phmsFontToggle" type="button" aria-label="ปรับขนาดตัวอักษร" aria-pressed="true"><span class="font-symbol" aria-hidden="true">กก</span><span data-font-label>ตัวใหญ่</span></button></div></div><div class="phms-header-person-mode-row"><div class="appointment-mode-bar phms-header-mode-switch"><div class="mode-choices phms-mode-segmented" role="group" aria-label="วิธีกรอกข้อมูล"><button type="button" class="phms-mode-segment is-active" data-mode="simple" aria-pressed="true">✨ แบบง่าย</button><button type="button" class="phms-mode-segment" data-mode="full" aria-pressed="false">🛠️ แบบละเอียด</button></div></div></div></header><script>(function(){const root=document.documentElement;const normal=root.dataset.phmsType==='normal';const category=root.dataset.phmsEntry;const button=document.getElementById(category==='medication'&&document.getElementById('startupFontToggle')?'startupFontToggle':'phmsFontToggle');if(button){button.setAttribute('aria-pressed',String(!normal));button.querySelector('[data-font-label]').textContent=normal?'ปกติ':'ตัวใหญ่'}})();</script><h2>รายละเอียดการนัด</h2><p id="requiredLegend" class="phms-required-legend"><span class="phms-required-mark" aria-hidden="true">*</span> <span>จำเป็นต้องกรอก</span></p><p id="selectedPersonLabel" role="status">กรุณาเลือกบุคคล</p>
 <label for="detail">วิธีกรอกข้อมูล</label><select id="detail"><option value="simple">แบบง่าย</option><option value="full">แบบละเอียด</option></select>
 <label for="scenario">รูปแบบการนัด <span class="required-star" aria-label="จำเป็นต้องกรอก">*</span></label><select id="scenario"><option value="booked">นัดตามวันและเวลาที่โรงพยาบาลแจ้ง</option><option value="walk_in">ไปโรงพยาบาลโดยไม่ได้นัด (Walk-in)</option><option value="historical">บันทึกวันที่ไปมาแล้ว</option></select>
 <label for="date">วันที่ <span class="required-star" aria-label="จำเป็นต้องกรอก">*</span></label><input type="date" id="date" required aria-describedby="dateThaiPreview dateRule"><p id="dateRule" class="help" role="status"></p><p id="dateThaiPreview" class="help thai-preview" aria-live="polite" hidden></p>
@@ -4023,9 +4028,9 @@ function handoffMedicationAfterLiff(){
  try{sessionStorage.setItem('phms.medication.lineBridge.v1',JSON.stringify({token,createdAt:Date.now()}))}catch{return false}
  // Open the explicitly released medication form, not the legacy alias.
  // Keep the selected family-person UUID and the authenticated LINE bridge.
- const target=new URL('../medication/v2.4.95.html',location.href),member=resolveAppointmentMemberDeepLink();
+ const target=new URL('../medication/v2.4.96.html',location.href),member=resolveAppointmentMemberDeepLink();
  if(member)target.searchParams.set('member',member);
- target.searchParams.set('v','2.4.95');target.searchParams.set('from','liff');
+ target.searchParams.set('v','2.4.96');target.searchParams.set('from','liff');
  location.replace(target.href);return true;
 }
 
@@ -4396,23 +4401,23 @@ function drawAdaptiveProviderCards(kind,choices){
  if(kind==='hospital'&&comboState.hospital.selectedItem?.other){const note=document.createElement('p');note.className='provider-choice-empty';note.textContent='ชื่อที่ระบุเองใช้บันทึกร่างได้เท่านั้น การบันทึกจริงต้องเลือกโรงพยาบาลจากทะเบียน';ui.cards.append(note);}
  if(kind==='hospital'&&!chosen){
   const other=document.createElement('button');other.type='button';other.className='adaptive-provider-choice adaptive-provider-more phms-provider-other';
-  const title=document.createElement('span');title.className='adaptive-choice-th';title.textContent='🏥 โรงพยาบาลอื่น ๆ';other.append(title);
-  const sub=document.createElement('span');sub.className='adaptive-choice-code';sub.textContent='พิมพ์ชื่อเอง';other.append(sub);
+  const title=document.createElement('span');title.className='adaptive-choice-th';title.textContent='✍️ ระบุชื่อเอง';other.append(title);
+  const sub=document.createElement('span');sub.className='adaptive-choice-code';sub.textContent='กรณีไม่มีในทะเบียน · ใช้บันทึกร่างเท่านั้น';other.append(sub);
   other.addEventListener('click',()=>{
    if(providerChoiceImpact('hospital')&&!window.phmsChoice.next('old','new',{impact:true,warning:'เปลี่ยนโรงพยาบาลหรือไม่? ข้อมูลที่เกี่ยวข้องอาจต้องเลือกใหม่'}).apply)return;
    $('providerOrg').value='';$('providerUnit').value='';$('providerClinician').value='';$('hospital').value='';$('department').value='';$('doctor').value='';
    comboState.hospital={searchText:'',selectedItem:{draftOnly:true,other:true,label:'โรงพยาบาลอื่น ๆ',typedName:''},isOpen:false};
    comboState.unit={searchText:'',selectedItem:null,isOpen:false};comboState.clinician={searchText:'',selectedItem:null,isOpen:false};
    ui.expanded=true;ui.search.value='';adaptivePickers.unit.expanded=false;doctorSearchExpanded=false;
-   $('unitSearch').value='';$('clinicianSearch').value='';refreshProviderPicker('providerOrg');syncProviderNames();syncProviderFieldVisibility();ui.search.placeholder='พิมพ์ชื่อโรงพยาบาลอื่น ๆ';ui.search.focus();
+   $('unitSearch').value='';$('clinicianSearch').value='';refreshProviderPicker('providerOrg');syncProviderNames();syncProviderFieldVisibility();ui.search.placeholder='พิมพ์ชื่อโรงพยาบาล';ui.search.focus();
   });
   ui.cards.append(other);
  }
  const more=document.createElement('button');more.type='button';
  more.className='adaptive-provider-choice adaptive-provider-more';
- more.textContent=ui.expanded?'ซ่อนรายการ':chosen
-  ?(kind==='hospital'?'เปลี่ยนโรงพยาบาล':'เปลี่ยนแผนก')
-  :(kind==='hospital'?'ดูโรงพยาบาลทั้งหมด':'ดูแผนกทั้งหมด');
+ more.textContent=ui.expanded?'▴ ซ่อนช่องค้นหา':chosen
+   ?(kind==='hospital'?'⇄ เปลี่ยนโรงพยาบาล':'⇄ เปลี่ยนแผนก')
+   :(kind==='hospital'?'🔎 ค้นหาโรงพยาบาล':'🔎 ค้นหาแผนก / คลินิก');
  more.setAttribute('aria-expanded',String(ui.expanded));
  more.addEventListener('click',()=>{
   ui.expanded=!ui.expanded;ui.search.value='';comboState[kind].searchText='';
@@ -4424,7 +4429,7 @@ function drawAdaptiveProviderCards(kind,choices){
  ui.cards.classList.toggle('hidden',!scenarioChoiceMade);
  ui.search.classList.toggle('adaptive-search-collapsed',!ui.expanded||unitNeedsHospital);
  document.getElementById(kind+'SearchResults').classList.toggle('adaptive-search-collapsed',!ui.expanded||unitNeedsHospital);
- ui.search.placeholder=kind==='hospital'&&comboState.hospital.selectedItem?.other?'พิมพ์ชื่อโรงพยาบาลอื่น ๆ':kind==='hospital'?'🔎 ค้นหาโรงพยาบาลจากทะเบียน':'🔎 ค้นหาแผนก / คลินิกจากทะเบียน';
+ ui.search.placeholder=kind==='hospital'&&comboState.hospital.selectedItem?.other?'พิมพ์ชื่อโรงพยาบาล':kind==='hospital'?'🔎 ค้นหาโรงพยาบาลจากทะเบียน':'🔎 ค้นหาแผนก / คลินิกจากทะเบียน';
 }
 // Doctors follow the same recent-first pattern, without showing unvisited names.
 const doctorQuickCards=document.createElement('div');
@@ -4556,7 +4561,7 @@ function syncProviderFieldVisibility(){
  const departmentChosen=Boolean($('providerUnit').value||(comboState.unit.selectedItem?.draftOnly&&$('department').value.trim()));
  const showUnit=permitted&&hospitalChosen,showDoctor=showUnit&&departmentChosen;
  const set=(node,visible)=>{if(!node)return;node.hidden=!visible;node.classList.toggle('hidden',!visible)};
- set(document.querySelector('label[for="unitSearch"]'),showUnit);set(adaptivePickers.unit?.cards,showUnit);set($('unitSearch'),showUnit);set($('unitSearchResults'),showUnit);
+ set(document.getElementById('providerExtras'),showUnit);set(document.querySelector('label[for="unitSearch"]'),showUnit);set(adaptivePickers.unit?.cards,showUnit);set($('unitSearch'),showUnit);set($('unitSearchResults'),showUnit);
  set(document.querySelector('label[for="clinicianSearch"]'),showDoctor);set(doctorQuickCards,showDoctor);set($('clinicianSearch'),showDoctor);set($('clinicianSearchResults'),showDoctor);set($('doctorHint'),showDoctor);
 }
 function refreshProviderPicker(changed=''){
@@ -6906,6 +6911,7 @@ const providerSummary=document.createElement('h3');providerSummary.textContent='
 // Keep the internal title node for existing observers, but do not insert a duplicate heading.
 const unitFieldLabel=document.querySelector('label[for="unitSearch"]');unitFieldLabel.before(providerExtras);
 moveRangeTo(unitFieldLabel,$('doctorHint'),providerExtras);
+syncProviderFieldVisibility();
 
 const outcome=$('outcomeDetails');
 $('historicalGuide').before(outcome);
@@ -8759,7 +8765,7 @@ document.getElementById('pilotNotice')?.remove();
  sync();
 })();
 </script><!-- release validation rerun for appointment member-switch v2.4.90.125 -->
-<!-- release v2.4.90.145: progressive provider fields, manual other-hospital draft, elder-friendly hospital cards -->
+<!-- release v2.4.90.146: progressive provider fields, manual other-hospital draft, elder-friendly hospital cards -->
 <style id="phms-provider-choice-elder-ux">
 #hospitalQuickCards{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;align-items:stretch!important}
 #hospitalQuickCards .provider-choice-caption{grid-column:1/-1;margin:0 0 2px!important}
