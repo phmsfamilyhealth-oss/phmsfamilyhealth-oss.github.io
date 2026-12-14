@@ -764,7 +764,7 @@ test('appointment reference is a subordinate part of treatment information',()=>
   assert.ok(med.includes('ยังไม่มีนัดหมายของบุคคลนี้'),'An empty appointment list must show a clear empty state');
  assert.ok(med.includes("const wrap=content=>'<div class=\"treatment-appointment-reference\"><h4>🔗 เชื่อมโยงนัดหมาย</h4>'+content+'</div>'"));
  assert.ok(med.includes("'🏥 ข้อมูลการรักษ':['sourceAppointmentId','hospital','department','doctor']"));
- assert.ok(!med.includes("section('🔗 อ้างอิงนัดหมาย (ไม่บังคับ)'"));
+ assert.ok(!med.includes('อ้างอิงนัดหมาย (ไม่บังคับ)'));
  assert.ok(med.includes("if(a.appointmentClear!==undefined){d.sourceAppointmentId='';d.sourceAppointmentLabel='';d.hospital='';d.department='';d.doctor='';appointmentSourcesError=''"),'unlinking an appointment clears all appointment-derived treatment details');
 });
 test('medication duration is a core optional section in both form modes',()=>{
