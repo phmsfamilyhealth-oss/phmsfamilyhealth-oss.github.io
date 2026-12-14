@@ -84,14 +84,18 @@ jobs:
           grep -q 'v2.4.90.145' /tmp/phms-appointment-versioned
           grep -q 'medication/v2.4.95.html' /tmp/phms-appointment-versioned
           grep -q 'person-picker.mjs?v=10' /tmp/phms-appointment-versioned
-          grep -q '⇄ เปลี่ยนโรงพยาบาล / ค้นหา' /tmp/phms-appointment-versioned
+          grep -q 'ดูโรงพยาบาลทั้งหมด' /tmp/phms-appointment-versioned
+          grep -q 'โรงพยาบาลอื่น ๆ' /tmp/phms-appointment-versioned
           curl --fail --location --silent --show-error --retry 8 --retry-delay 5 --retry-all-errors --max-time 15 -o /tmp/phms-med-page "$base/medication/index.html?release=${GITHUB_SHA}"
           grep -q 'v2.4.95' /tmp/phms-med-page
           grep -q 'person-picker.mjs?v=10' /tmp/phms-med-page
           grep -q 'data-numeric-only="decimal"' /tmp/phms-med-page
           grep -q 'choice-section.css?v=1' /tmp/phms-med-page
-          curl --fail --location --silent --show-error --retry 8 --retry-delay 5 --retry-all-errors --max-time 15 -o /tmp/phms-choice-css "$base/shared/choice-section.css?v=1"
-          grep -q 'PHMS Shared Choice Section v1.0' /tmp/phms-choice-css
+          css_status=$(curl --fail --location --silent --show-error --retry 8 --retry-delay 5 --retry-all-errors --max-time 15 -o /tmp/phms-choice-css -w '%{http_code}' "$base/shared/choice-section.css?release=${GITHUB_SHA}")
+          echo "Shared choice CSS HTTP status: $css_status; bytes: $(wc -c < /tmp/phms-choice-css)"
+          head -c 180 /tmp/phms-choice-css
+          echo
+          grep -Fq 'PHMS Shared Choice Section v1.0' /tmp/phms-choice-css
           echo 'Published GitHub Pages HTML and browser modules: HTTP 200, content verified'
       - name: Verify read-only backend rejects unauthenticated caller
         shell: bash
