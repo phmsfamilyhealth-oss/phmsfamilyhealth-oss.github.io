@@ -1040,7 +1040,7 @@ details('🧴 อายุหลังเปิดใช้','<div class="grid">
 details('💰 ค่าใช้จ่าย',field('price','ค่าใช้จ่ายรวม (บาท)','number')+field('paidBy','สิทธิ / ผู้ชำระเงิน'))+
 details('🗒️ บันทึกอื่น ๆ',area('note','หมายเหตุ')+field('recorder','ผู้บันทึก (ชื่อสมมติ)')+(mode==='detail'?'<label>📄 แหล่งข้อมูลอ้างอิง <span class="muted">(เลือกได้หลายข้อ)</span></label>'+sourceCards():''))+
 (mode==='detail'?photoEditor():'')+'</div>':'');
-document.querySelectorAll('#fields details').forEach(x=>{if(oldOpen.includes(x.dataset.detail)||false||(d.regimen==='ตามเงื่อนไข'&&x.querySelector('summary').textContent.includes('เงื่อนไข'))||(d.kind==='เติมยา / รับยาเพิ่ม'&&x.querySelector('summary').textContent.includes('จำนวนยา')))x.open=true});
+document.querySelectorAll('#fields details').forEach(x=>{if(oldOpen.includes(x.dataset.detail)||(d.regimen==='ตามเงื่อนไข'&&x.querySelector('summary').textContent.includes('เงื่อนไข'))||(d.kind==='เติมยา / รับยาเพิ่ม'&&x.querySelector('summary').textContent.includes('จำนวนยา')))x.open=true});
 $('mode').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.mode===mode));syncProgress();syncDraftPanel();}
 const arrDefaults={times:{time:'',dose:'',doseUnit:'',doseUnitOther:'',meal:''},rules:{metric:'',op:'',value:'',action:''},lots:{lot:'',qty:'',unit:'',unitOther:'',expiry:'',opened:'',location:''},steps:{text:''}};
 const medicationPersonStateCache=new Map();
