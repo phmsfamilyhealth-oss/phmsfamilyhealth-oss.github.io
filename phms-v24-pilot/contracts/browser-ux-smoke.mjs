@@ -430,15 +430,24 @@ try {
    });
    assert.match(await page.locator('#arrivalLeadPreview').textContent(),/08:45 น./);
 
+   // Department and doctor labels must stay hidden until their parent choice exists.
+   assert.equal(await page.locator('#providerExtras').isVisible(),false,'Department and doctor block must be hidden before hospital selection');
+   assert.equal(await page.locator('label[for="unitSearch"]').isVisible(),false,'Department heading must be hidden before hospital selection');
+   assert.equal(await page.locator('label[for="clinicianSearch"]').isVisible(),false,'Doctor heading must be hidden before hospital selection');
    // Hospital picker sets a hidden select programmatically. It must still trigger HN sync.
    const hospitalButtons=page.locator('#hospitalQuickCards .adaptive-provider-choice:not(.adaptive-provider-more)');
    await page.waitForFunction(()=>document.querySelectorAll('#hospitalQuickCards .adaptive-provider-choice:not(.adaptive-provider-more)').length===2,null,{timeout:8000});
    assert.equal(await hospitalButtons.count(),2,'Synthetic authorized hospital cards must load after authorized catalog resolves');
+   assert.match(await page.locator('#hospitalQuickCards .adaptive-provider-more').textContent(),/ค้นหาโรงพยาบาล/,'Use a search action instead of an all-hospitals list');
    await hospitalButtons.nth(0).click();
    await page.waitForFunction(()=>document.getElementById('hospital_hn').value==='HN-TEST-A');
+   await page.waitForFunction(()=>!document.getElementById('providerExtras').hidden);
+   assert.equal(await page.locator('label[for="unitSearch"]').isVisible(),true,'Department heading appears after hospital selection');
+   assert.equal(await page.locator('label[for="clinicianSearch"]').isVisible(),false,'Doctor heading remains hidden until department selection');
    await page.waitForFunction(()=>document.querySelectorAll('#unitQuickCards .adaptive-provider-choice:not(.adaptive-provider-more)').length>0,null,{timeout:8000});
    await page.locator('#unitQuickCards .adaptive-provider-choice:not(.adaptive-provider-more)').first().click();
    await page.waitForFunction(()=>document.getElementById('location_detail').value==='อาคาร A ชั้น 2 ช่องยื่นใบนัด');
+   assert.equal(await page.locator('label[for="clinicianSearch"]').isVisible(),true,'Doctor heading appears only after department selection');
    assert.match(await page.locator('#hospitalLocationSyncNote').textContent(),/ทะเบียนแผนก/,'Verified master location has provenance');
    assert.equal(await page.locator('#hospital_vn').inputValue(),'','VN starts blank for each new visit');
    await page.locator('#hospital_vn').evaluate(input=>{input.value='VN-FROM-FIRST-VISIT';input.dispatchEvent(new Event('input',{bubbles:true}));});
@@ -862,7 +871,7 @@ try {
    assert.equal(await page.locator('#medicationStartup').isVisible(),true);
    assert.equal(await page.locator('#medicationStartup h1').textContent(),'💊 เพิ่มข้อมูลยา');
    assert.equal(await page.locator('#medicationStartup .startup-person').textContent(),'กำลังเตรียมข้อมูล…');
-   assert.equal(await page.locator('#medicationStartup .startup-version').textContent(),'v2.4.95');
+   assert.equal(await page.locator('#medicationStartup .startup-version').textContent(),'v2.4.96');
    assert.equal(await page.locator('#medicationStartup .startup-version').evaluate(el=>getComputedStyle(el).fontSize),'11px');
    assert.equal(await page.locator('#startupFontToggle').evaluate(el=>getComputedStyle(el).height),'44px');
    assert.equal(await page.locator('#editor').isVisible(),false,'Appointment editor must never paint during medication startup');
@@ -885,7 +894,7 @@ try {
   // LIFF may normalize the URL after init: original route and member must survive.
   await page.evaluate(()=>{history.replaceState(null,'',location.pathname);window.__finishLiffInit()});
   await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.95\.html/,{timeout:8000});
-  assert.equal(new URL(page.url()).searchParams.get('v'),'2.4.95','Medication handoff version query must match the released page');
+  assert.equal(new URL(page.url()).searchParams.get('v'),'2.4.96','Medication handoff version query must match the released page');
   await page.waitForFunction(()=>document.getElementById('lineHint')?.textContent.includes('ขั้นที่ 3/3'),null,{timeout:8000});
   assert.equal(await page.locator('.phms-medication-header h1').textContent(),'💊 เพิ่มข้อมูลยา');
   assert.equal(await page.locator('#requiredLegend').isVisible(),false);
@@ -911,7 +920,7 @@ try {
    font:document.documentElement.style.fontFamily||getComputedStyle(document.documentElement).fontFamily
   }));
   assert.equal(errors.length,0,'Medication LIFF gateway must boot without browser errors');
-  assert.equal(med.version,'v2.4.95','Medication UI must load released version');
+  assert.equal(med.version,'v2.4.96','Medication UI must load released version');
   assert.equal(med.personBanner,'👤 เพิ่มยาให้: ยายปุ','LINE-selected patient must appear only in header');
   assert.equal(await page.locator('#headerPerson').textContent(),'👤 เพิ่มยาให้: ยายปุ','Medication header must follow shared selected-person wording');
   const medCorner=await page.locator('#edit').evaluate(el=>({radius:getComputedStyle(el).borderTopLeftRadius,otherRadius:getComputedStyle(el).borderTopRightRadius,stripe:getComputedStyle(el).borderTopWidth,pseudo:getComputedStyle(el,'::before').content}));
