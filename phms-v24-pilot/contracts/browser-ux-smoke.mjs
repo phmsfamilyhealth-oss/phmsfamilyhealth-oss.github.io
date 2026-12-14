@@ -80,7 +80,7 @@ try {
    status:200,contentType:'text/javascript',
    body:`window.liff={
     init:async()=>{},isLoggedIn:()=>true,isInClient:()=>true,
-    getIDToken:()=> 'synthetic-identity-token',
+    getIDToken:()=> 'eyJhbGciOiJub25lIn0.eyJleHAiOjk5OTk5OTk5OTl9.synthetic-identity-token',
     login:()=>{},logout:()=>{},sendMessages:async()=>{}
    }`
   }));
@@ -198,7 +198,7 @@ try {
    // Compare actual geometry of two authorized, unselected forms, not screenshots
    // with different viewport sizes, banners or account preferences.
    const layoutPage=await context.newPage();
-   await layoutPage.route('https://static.line-scdn.net/liff/edge/2/sdk.js',route=>route.fulfill({status:200,contentType:'text/javascript',body:"window.liff={init:async()=>{},isLoggedIn:()=>true,getIDToken:()=> 'synthetic-layout-token',isInClient:()=>true}"}));
+   await layoutPage.route('https://static.line-scdn.net/liff/edge/2/sdk.js',route=>route.fulfill({status:200,contentType:'text/javascript',body:"window.liff={init:async()=>{},isLoggedIn:()=>true,getIDToken:()=> 'eyJhbGciOiJub25lIn0.eyJleHAiOjk5OTk5OTk5OTl9.synthetic-layout-token',isInClient:()=>true}"}));
    await layoutPage.route('**/functions/v1/phms-v24-medication-read',route=>route.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify({ok:true,people:[{id:member,name:'ยายปุ'}]})}));
    await layoutPage.goto(base.replace('/prototype/index.html','/medication/index.html'),{waitUntil:'load'});
    await layoutPage.waitForFunction(()=>document.documentElement.dataset.phmsAccess==='ready');
@@ -845,7 +845,7 @@ try {
   let releasePeople;const peopleGate=new Promise(resolve=>releasePeople=resolve);
   await page.route('https://static.line-scdn.net/liff/edge/2/sdk.js',async route=>{await sdkGate;return route.fulfill({
    status:200,contentType:'text/javascript',
-   body:`window.liff={init:async()=>{if(!sessionStorage.getItem('test-init-done')){await new Promise(resolve=>window.__finishLiffInit=resolve);sessionStorage.setItem('test-init-done','1')}},isLoggedIn:()=>true,isInClient:()=>true,getIDToken:()=> 'synthetic-medication-token-abcdefghijklmnopqrstuvwxyz',login:()=>{},logout:()=>{}}`
+   body:`window.liff={init:async()=>{if(!sessionStorage.getItem('test-init-done')){await new Promise(resolve=>window.__finishLiffInit=resolve);sessionStorage.setItem('test-init-done','1')}},isLoggedIn:()=>true,isInClient:()=>true,getIDToken:()=> 'eyJhbGciOiJub25lIn0.eyJleHAiOjk5OTk5OTk5OTl9.synthetic-medication-token-abcdefghijklmnopqrstuvwxyz',login:()=>{},logout:()=>{}}`
   })});
   let unexpectedAppointmentCalls=0,appointmentSourceReadCalls=0;
   await page.route('**/functions/v1/phms-v24-appointment-read',async route=>{
