@@ -1,9 +1,46 @@
-/* PHMS shared draft trigger — equal metrics for both form themes and type modes. */
-html body :is(#edit#edit,#editor#editor) #draftOpenArea#draftOpenArea > button.phms-draft-trigger-button {
- box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;
- width:100%!important;min-height:44px!important;margin:0!important;padding:9px 12px!important;border-radius:11px!important;
- font-family:inherit!important;font-size:var(--phms-type-help,16px)!important;font-weight:700!important;line-height:1.5!important;text-align:left!important;
+/* PHMS shared Draft Center trigger — header-resident, same interaction in both forms. */
+html body #edit#edit .header-top,
+html body #editor#editor .phms-appointment-header .phms-appointment-header-top{
+ grid-template-columns:minmax(0,1fr) 130px!important;align-items:center!important;
 }
-html body :is(#edit,#editor) #draftOpenArea .phms-draft-trigger-button > span{font:inherit!important;color:inherit!important}
-html body :is(#edit,#editor) #draftOpenArea .phms-draft-count{flex:none;white-space:nowrap;text-align:right}
-html body :is(#edit,#editor) #draftOpenArea[hidden]{display:none!important}
+html body :is(#edit,#editor) .phms-header-actions{
+ display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:4px!important;
+ width:130px!important;min-width:130px!important;max-width:130px!important;flex:none!important;
+}
+html body :is(#edit,#editor) .phms-header-actions .phms-font-tools{
+ width:82px!important;min-width:82px!important;max-width:82px!important;
+ grid-template-columns:minmax(0,1fr)!important;grid-template-rows:23px 44px!important;
+ gap:0!important;align-self:center!important;
+}
+html body :is(#edit#edit,#editor#editor) .phms-header-actions #draftOpenArea#draftOpenArea{
+ box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;
+ width:44px!important;min-width:44px!important;max-width:44px!important;height:44px!important;min-height:44px!important;
+ margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;
+}
+html body #edit#edit .phms-header-actions #draftOpenArea > button.phms-draft-trigger-button,
+html body #editor#editor .phms-header-actions #draftOpenArea > button.phms-draft-trigger-button{
+ position:relative!important;box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;
+ width:44px!important;min-width:44px!important;max-width:44px!important;height:44px!important;min-height:44px!important;
+ margin:0!important;padding:0!important;border:1px solid var(--phms-draft-border)!important;border-radius:50%!important;
+ background:var(--phms-draft-bg)!important;color:var(--phms-draft-ink)!important;font-family:inherit!important;
+ font-size:20px!important;font-weight:700!important;line-height:1!important;box-shadow:none!important;overflow:visible!important;
+}
+html body #edit#edit{--phms-draft-border:#c58a98;--phms-draft-bg:#fff9fa;--phms-draft-ink:#963f50;--phms-draft-badge:#963f50}
+html body #editor#editor{--phms-draft-border:#d9c0a1;--phms-draft-bg:#fffaf3;--phms-draft-ink:#76532f;--phms-draft-badge:#76532f}
+html body :is(#edit,#editor) #draftOpenArea .phms-draft-trigger-button > span:first-child{
+ display:block!important;margin:0!important;padding:0!important;font:inherit!important;line-height:1!important;color:inherit!important;
+}
+html body :is(#edit,#editor) #draftOpenArea .phms-draft-count{
+ position:absolute!important;top:-5px!important;right:-6px!important;z-index:2!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ min-width:18px!important;height:18px!important;padding:0 4px!important;border:1px solid #fff!important;border-radius:999px!important;
+ background:var(--phms-draft-badge)!important;color:#fff!important;font:700 11px/1 system-ui,sans-serif!important;
+ font-variant-numeric:tabular-nums!important;white-space:nowrap!important;
+}
+html body :is(#edit,#editor) #draftOpenArea .phms-draft-count[hidden]{display:none!important}
+html body :is(#edit,#editor) #draftOpenArea .phms-draft-trigger-button:disabled{opacity:.45!important;cursor:not-allowed!important}
+html body :is(#edit,#editor) #draftOpenArea .phms-draft-trigger-button:focus-visible{outline:3px solid var(--phms-draft-border)!important;outline-offset:3px!important}
+@media(max-width:375px){
+ html body #edit#edit .header-top,html body #editor#editor .phms-appointment-header .phms-appointment-header-top{grid-template-columns:minmax(0,1fr) 126px!important}
+ html body :is(#edit,#editor) .phms-header-actions{width:126px!important;min-width:126px!important;max-width:126px!important;gap:2px!important}
+}

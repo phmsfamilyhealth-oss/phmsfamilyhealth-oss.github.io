@@ -1,0 +1,6 @@
+PHMS Medication Form v2.4.100
+- Moved the medication draft-library shortcut into the upper-right header beside the existing font-size control.
+- Kept the font-size toggle, large-text default, and independent saved preference unchanged.
+- Kept the medication draft library medication-only and scoped to the currently selected authorized person.
+- The folder shortcut remains visible with no drafts; the count badge is hidden at zero, and the empty library can be opened.
+- Preserved the existing continue-draft prompt, save/open/delete behavior, form state, and backend authorization. No database or write-permission changes.

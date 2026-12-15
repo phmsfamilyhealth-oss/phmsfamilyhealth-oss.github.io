@@ -67,49 +67,64 @@ try{
  await page.route('**/functions/v1/phms-v24-journey-guide',route=>route.fulfill({
   status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify({ok:true,template:null,canSaveTemplate:false})
  }));
- await page.goto(base+'?view=appointment&v=2.4.90.115&member='+member,{waitUntil:'load'});
+ await page.goto(base+'?view=appointment&v=2.4.90.150&member='+member,{waitUntil:'load'});
  await page.waitForFunction(()=>document.getElementById('personSelect')?.value==='11111111-1111-4111-8111-111111111111');
  try{
   await page.waitForFunction(()=>{
    const area=document.getElementById('draftOpenArea'),button=document.getElementById('systemDraftOpen');
    const editor=document.getElementById('editor');
-   return area&&area.hidden&&button&&!button.disabled&&editor&&editor.getBoundingClientRect().height>0&&document.querySelector('#draftChoiceList .phms-draft-list-title')?.textContent.includes('ยังไม่มีร่างนัดหมาย');
+   return area&&!area.hidden&&area.parentElement?.classList.contains('phms-header-actions')&&button&&!button.disabled&&editor&&editor.getBoundingClientRect().height>0&&document.querySelector('#draftChoiceList .phms-draft-list-title')?.textContent.includes('ยังไม่มีร่างนัดหมาย');
   },{timeout:8000});
  }catch(error){
   const diagnostic=await page.evaluate(()=>{
    const area=document.getElementById('draftOpenArea'),button=document.getElementById('systemDraftOpen'),editor=document.getElementById('editor'),select=document.getElementById('personSelect');
-   return {areaHidden:area?.hidden,buttonDisabled:button?.disabled,buttonRect:button?.getBoundingClientRect().toJSON(),editorHidden:editor?.hidden,editorRect:editor?.getBoundingClientRect().toJSON(),editorDisplay:editor?getComputedStyle(editor).display:null,gate:document.documentElement.dataset.phmsAccess,person:select?.value,token:window.liff?.getIDToken?.(),connection:document.getElementById('connectionStatus')?.textContent,personStatus:document.getElementById('personStatus')?.textContent};
+   return {areaHidden:area?.hidden,buttonDisabled:button?.disabled,buttonParent:area?.parentElement?.className,buttonRect:button?.getBoundingClientRect().toJSON(),editorHidden:editor?.hidden,editorRect:editor?.getBoundingClientRect().toJSON(),editorDisplay:editor?getComputedStyle(editor).display:null,gate:document.documentElement.dataset.phmsAccess,person:select?.value,token:window.liff?.getIDToken?.(),connection:document.getElementById('connectionStatus')?.textContent,personStatus:document.getElementById('personStatus')?.textContent};
   });
   console.log('DRAFT_READY_DIAGNOSTIC',JSON.stringify(diagnostic));
   throw error;
  }
  const layout=await page.evaluate(()=>{
   const open=document.getElementById('draftOpenArea'),save=document.getElementById('systemDraftBar');
-  const person=document.getElementById('personPicker'),review=document.getElementById('review');
-  return {openAfterPerson:!!(person.compareDocumentPosition(open)&Node.DOCUMENT_POSITION_FOLLOWING),
+  const review=document.getElementById('review');
+  return {openInHeader:document.querySelector('.phms-header-actions')?.contains(open),
+   fontControlPresent:!!document.getElementById('phmsFontToggle'),
+   fontLabel:document.querySelector('#phmsFontToggle [data-font-label]')?.textContent,
+   openVisible:!open.hidden,
    saveBeforeReview:!!(save.compareDocumentPosition(review)&Node.DOCUMENT_POSITION_FOLLOWING),
    deleteFolded:document.getElementById('draftManagement').hidden,
    oldControlAbsent:!document.getElementById('draftPersonSelect'),
    saveText:document.getElementById('systemDraftSave').textContent,
-   openText:document.getElementById('systemDraftOpen').textContent};
+   openLabel:document.getElementById('systemDraftOpen').getAttribute('aria-label')};
  });
- assert.equal(layout.openAfterPerson,true,'Open draft must follow person selection');
+ assert.equal(layout.openInHeader,true,'Draft control must be inside the header actions');
+ assert.equal(layout.fontControlPresent,true,'Font-size control must remain in the header');
+ assert.equal(layout.fontLabel,'ตัวใหญ่','Large text remains the default');
+ assert.equal(layout.openVisible,true,'Draft control remains visible when the library is empty');
  assert.equal(layout.saveBeforeReview,true,'Save draft must be near final review');
  assert.equal(layout.deleteFolded,true,'Delete draft must be initially hidden');
  assert.equal(layout.oldControlAbsent,true,'Do not show redundant draft person selector');
  assert.match(layout.saveText,/บันทึกไว้กรอกต่อ/);
- assert.match(layout.openText,/คลังร่างนัดหมาย/);
+ assert.match(layout.openLabel,/คลังร่างนัดหมาย/);
 
  // A verified empty library is hidden and does not interrupt entry.
  assert.equal(stored,null);
- assert.equal(await page.locator('#draftOpenArea').evaluate(el=>el.hidden),true);
+ assert.equal(await page.locator('#draftOpenArea').evaluate(el=>el.hidden),false);
+ assert.equal(await page.locator('#systemDraftOpen .phms-draft-count').evaluate(el=>el.hidden),true);
+ const fontBeforeEmptyOpen=await page.locator('#phmsFontToggle').getAttribute('aria-pressed');
+ const scrollBeforeEmptyOpen=await page.evaluate(()=>window.scrollY);
+ await page.locator('#systemDraftOpen').click();
+ await page.waitForFunction(()=>document.getElementById('draftLibraryDialog').open);
+ assert.match(await page.locator('#draftChoiceList').textContent(),/ยังไม่มีร่างนัดหมาย/);
+ await page.locator('#draftLibraryDialog .phms-draft-library-close').click();
+ assert.equal(await page.evaluate(()=>window.scrollY),scrollBeforeEmptyOpen,'Closing Draft Center must preserve scroll position');
+ assert.equal(await page.locator('#phmsFontToggle').getAttribute('aria-pressed'),fontBeforeEmptyOpen,'Closing Draft Center must preserve font preference');
  assert.equal(await page.locator('#draftPromptDialog').evaluate(el=>el.open),false);
  await page.locator('.scenario-option[data-scenario="booked"]').click();
  await page.locator('#purpose').evaluate(el=>{el.value='ตรวจเข่าครั้งแรก';el.dispatchEvent(new Event('input',{bubbles:true}));});
  await page.locator('#additionalNote').evaluate(el=>{el.value='หมายเหตุทดสอบ';el.dispatchEvent(new Event('input',{bubbles:true}));});
  await page.locator('#systemDraftSave').click();
  await page.waitForFunction(()=>document.getElementById('draftSaveStatus').textContent.includes('เก็บร่างแล้ว'));
- await page.waitForFunction(()=>!document.getElementById('draftOpenArea').hidden&&document.getElementById('systemDraftOpen').textContent.includes('1 ร่าง'));
+ await page.waitForFunction(()=>!document.getElementById('draftOpenArea').hidden&&document.querySelector('#systemDraftOpen .phms-draft-count')?.textContent==='1'&&!document.querySelector('#systemDraftOpen .phms-draft-count')?.hidden);
  assert.equal(stored.fields.purpose,'ตรวจเข่าครั้งแรก');
  assert.equal(stored.fields.additionalNote,'หมายเหตุทดสอบ');
  assert.equal(await page.locator('#draftManagement').evaluate(el=>el.hidden),false);
@@ -142,7 +157,8 @@ try{
  await page.locator('#draftDeleteDialog .phms-draft-danger').click();
  await page.waitForFunction(()=>document.getElementById('draftOpenStatus').textContent.includes('ลบร่างแล้ว'));
  assert.equal(stored,null);
- assert.equal(await page.locator('#draftOpenArea').evaluate(el=>el.hidden),true);
+ assert.equal(await page.locator('#draftOpenArea').evaluate(el=>el.hidden),false);
+ assert.equal(await page.locator('#systemDraftOpen .phms-draft-count').evaluate(el=>el.hidden),true);
  assert.equal(await page.locator('#draftManagement').evaluate(el=>el.hidden),true);
  assert.equal(await page.locator('#purpose').inputValue(),'ตรวจเข่าครั้งแรก','Deleting stored draft must not clear current form');
  assert.ok(calls.includes('draft_list')&&calls.includes('draft_get')&&calls.includes('draft_save')&&calls.includes('draft_delete'));

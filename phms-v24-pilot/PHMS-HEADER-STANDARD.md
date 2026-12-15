@@ -93,3 +93,11 @@ Photo preferences and metadata use the existing trusted SQL connection with expl
 - The visible version pill and font pill use the same 82px column width. Category-specific pink/burgundy and cream/brown colors remain separate.
 - Header height is content-driven in both forms. Equivalent content states have matching geometry; long person names may expand both headers naturally rather than being clipped.
 - Medication and appointment continue to use their existing independent access, patient mapping, validation, draft, and persistence logic. This release changes presentation only.
+
+
+## Draft Center Header Control (v1)
+- Keep the existing font-size toggle visible and unchanged in both medication and appointment headers. It remains large by default and retains each form's independent saved preference.
+- Add one 44px folder-icon control beside the font toggle in the shared header-actions area. The version pill and font toggle keep their existing 82px column; the folder icon uses a compact count badge.
+- Keep the folder control visible when the draft count is zero; hide only the zero badge. Opening an empty library shows its empty state rather than silently doing nothing.
+- A medication form opens only the medication draft library; an appointment form opens only the appointment draft library. The library remains scoped to the currently selected, authorized person. Switching the selected person refreshes the count and list.
+- Preserve the existing continue-from-draft prompt after person selection, draft save/open/delete logic, current form data, font preference, and scroll position when closing the library. Do not mix medication and appointment drafts or change backend authorization.

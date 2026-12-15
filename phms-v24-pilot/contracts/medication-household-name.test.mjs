@@ -33,3 +33,14 @@ test('real draft list returns both the household label and the package label',()
  assert.match(write,/householdName:clamp\(x\.draft\?\.householdName,120\)/);
  assert.match(write,/medicationName:clamp\(x\.draft\?\.name,200\)/);
 });
+
+test('medication Draft Center is in the header beside the retained font-size control',()=>{
+ assert.ok(page.includes('<div class="phms-header-actions"><div class="phms-font-tools">'));
+ assert.ok(page.includes('id="phmsFontToggle"'));
+ assert.ok(page.includes('id="draftOpenArea" class="phms-draft-trigger"'));
+ assert.ok(page.includes('id="draftFeedback"'));
+ assert.match(page,/count\.hidden=!draftListFailed&&drafts\.length===0/);
+ assert.match(page,/trigger\.disabled=!personReady\(\)\|\|realDraftBusy/);
+ assert.match(page,/draftListOpen=true;syncDraftPanel\(\);showMedDialog\('medDraftDialog'\)/);
+ assert.doesNotMatch(page,/if\(d\.person!==selected\|\|!drafts\.length\)return/);
+});

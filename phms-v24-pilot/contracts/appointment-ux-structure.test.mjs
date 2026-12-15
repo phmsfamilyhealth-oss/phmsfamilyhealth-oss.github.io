@@ -804,3 +804,12 @@ test('medication schedule, readable units, and existing-appointment linkage are 
  assert.ok(med.includes("action:'appointment_sources'")&&med.includes("data-appointment-source"),'medication form must be able to reference existing appointments');
  assert.ok(med.includes("link_existing_appointment")&&med.includes("data-link-later-open"),'a saved medication or pending candidate must be linkable from the result surface');
 });
+
+test('draft center is in the header and preserves the existing font-size control',()=>{
+ assert.ok(page.includes('<div class="phms-header-actions"><div class="phms-font-tools">'));
+ assert.ok(page.includes('id="phmsFontToggle"'));
+ assert.match(script,/document\.querySelector\('\.phms-header-actions'\)\.append\(draftOpenArea\)/);
+ assert.match(script,/count\.hidden=!failed&&appointmentDraftRows\.length===0/);
+ assert.match(script,/if\(loaded&&person===memberId&&person===\$\('personSelect'\)\.value/);
+ assert.doesNotMatch(script,/personSection\.after\(draftOpenArea\)/);
+});
