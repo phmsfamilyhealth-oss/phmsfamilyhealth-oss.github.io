@@ -1,0 +1,35 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+
+const page=readFileSync(new URL('../medication/index.html',import.meta.url),'utf8');
+const write=readFileSync(new URL('../medication/production-write/edge-candidate/medication-write-index.ts',import.meta.url),'utf8');
+
+test('medication form separates the package label from the household display name',()=>{
+ assert.match(page,/field\('name','ชื่อยาตามฉลาก'/);
+ assert.match(page,/field\('householdName','ชื่อเรียกในบ้าน'/);
+ assert.match(page,/ชื่อที่สมาชิกทุกคนในบ้านใช้เรียกให้ตรงกัน/);
+ assert.match(page,/householdName:'',generic:/);
+ assert.match(page,/householdName\|\|x\.data\.name/);
+ assert.match(page,/rr\('ชื่อเรียกในบ้าน',x\.householdName\)\+rr\('ชื่อยาตามฉลาก',x\.name\)/);
+});
+
+test('household name is optional and never replaces the canonical medication name',()=>{
+ assert.match(write,/'name','householdName','generic'/);
+ assert.match(write,/if\(!clamp\(p\.name,200\)\)return 'medication_name_required'/);
+ assert.match(write,/generic_name:generic,medication_name:clamp\(p\.name,200\)/);
+ assert.match(write,/household_name:clamp\(p\.householdName,120\)/);
+});
+
+test('family-scoped alias is registered only after canonical commit',()=>{
+ assert.match(write,/if\(householdAlias&&production\.medicationMasterId\)/);
+ assert.match(write,/production\.canonicalCommit=true/);
+ assert.match(write,/public\.medication_aliases/);
+ assert.match(write,/'household'/);
+ assert.match(write,/person\.familyId,person\.personId,actor\.userId/);
+});
+
+test('real draft list returns both the household label and the package label',()=>{
+ assert.match(write,/householdName:clamp\(x\.draft\?\.householdName,120\)/);
+ assert.match(write,/medicationName:clamp\(x\.draft\?\.name,200\)/);
+});
