@@ -118,6 +118,10 @@ try{
  await page.locator('#purpose').evaluate(el=>{el.value='ข้อความที่ยังไม่ได้เก็บ';el.dispatchEvent(new Event('input',{bubbles:true}));});
  await page.locator('#systemDraftOpen').click();
  await page.waitForFunction(()=>document.getElementById('draftLibraryDialog').open&&document.querySelectorAll('#draftChoiceList .phms-draft-list-item').length===1);
+ assert.equal(await page.locator('#draftChoiceList .phms-draft-card').count(),1,'Drafts render as consistent library cards');
+ assert.match(await page.locator('#draftChoiceList .phms-draft-card-open').first().textContent(),/กรอกต่อ/,'Resume is the primary action');
+ assert.ok(await page.locator('#draftChoiceList .phms-draft-card-delete').first().getAttribute('aria-label'),'Delete icon has an accessible label');
+ assert.match(await page.locator('#draftLibraryScope').textContent(),/ร่างของ/,'Library is scoped to the selected person');
  await page.locator('#draftChoiceList .phms-draft-list-open').first().click();
  await page.waitForFunction(()=>document.getElementById('draftOverwriteDialog').open);
  assert.equal(await page.locator('#purpose').inputValue(),'ข้อความที่ยังไม่ได้เก็บ');
