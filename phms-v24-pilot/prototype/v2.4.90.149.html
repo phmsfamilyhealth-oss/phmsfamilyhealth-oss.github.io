@@ -4067,7 +4067,7 @@ function restartLineAuthentication(manual=false){
   const view=resolveLiffEntryParam('view')||(document.documentElement.dataset.phmsEntry==='medication'?'medication':'appointment');
   target.searchParams.set('view',view);
   const member=resolveAppointmentMemberDeepLink();if(member)target.searchParams.set('member',member);
-  const version=resolveLiffEntryParam('version')||(view==='medication'?'2.4.98':'2.4.90.149');
+  const version=resolveLiffEntryParam('version')||(view==='medication'?'2.4.99':'2.4.90.149');
   target.searchParams.set('v',version);
   location.replace(target.href);return true;
  }
@@ -4089,7 +4089,7 @@ function handoffMedicationAfterLiff(){
  // Keep the selected family-person UUID and the authenticated LINE bridge.
  const target=new URL('../medication/v2.4.99.html',location.href),member=resolveAppointmentMemberDeepLink();
  if(member)target.searchParams.set('member',member);
- target.searchParams.set('v','2.4.98');target.searchParams.set('from','liff');
+ target.searchParams.set('v','2.4.99');target.searchParams.set('from','liff');
  location.replace(target.href);return true;
 }
 
