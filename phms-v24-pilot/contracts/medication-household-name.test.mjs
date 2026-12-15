@@ -23,7 +23,7 @@ test('household name is optional and never replaces the canonical medication nam
 
 test('family-scoped alias is registered only after canonical commit',()=>{
  assert.match(write,/if\(householdAlias&&production\.medicationMasterId\)/);
- assert.match(write,/production\.canonicalCommit=true/);
+ assert.match(write,/canonicalCommit:true/);
  assert.match(write,/public\.medication_aliases/);
  assert.match(write,/'household'/);
  assert.match(write,/person\.familyId,person\.personId,actor\.userId/);
