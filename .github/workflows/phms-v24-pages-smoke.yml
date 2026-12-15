@@ -75,20 +75,20 @@ jobs:
               grep -Eq 'export |import ' /tmp/phms-check
             fi
           done
-          for path in medication/index.html medication/v2.4.98.html shared/choice-section.css; do
+          for path in medication/index.html medication/v2.4.99.html shared/choice-section.css; do
             echo "Checking $base/$path"
             curl --fail --location --silent --show-error --retry 8 --retry-delay 5 --retry-all-errors --max-time 15 -o /tmp/phms-choice-check "$base/$path?release=${GITHUB_SHA}"
             test -s /tmp/phms-choice-check
           done
           curl --fail --location --silent --show-error --retry 8 --retry-delay 5 --retry-all-errors --max-time 15 -o /tmp/phms-appointment-versioned "$base/prototype/v2.4.90.148.html?release=${GITHUB_SHA}"
           grep -q 'v2.4.90.148' /tmp/phms-appointment-versioned
-          grep -q 'medication/v2.4.98.html' /tmp/phms-appointment-versioned
+          grep -q 'medication/v2.4.99.html' /tmp/phms-appointment-versioned
           grep -q 'person-picker.mjs?v=10' /tmp/phms-appointment-versioned
           grep -q '🔎 ค้นหาโรงพยาบาล' /tmp/phms-appointment-versioned
           if grep -q 'ดูโรงพยาบาลทั้งหมด' /tmp/phms-appointment-versioned; then echo 'ERROR: long all-hospitals option remains'; exit 1; fi
           grep -q 'ใช้บันทึกร่างเท่านั้น' /tmp/phms-appointment-versioned
           curl --fail --location --silent --show-error --retry 8 --retry-delay 5 --retry-all-errors --max-time 15 -o /tmp/phms-med-page "$base/medication/index.html?release=${GITHUB_SHA}"
-          grep -q 'v2.4.98' /tmp/phms-med-page
+          grep -q 'v2.4.99' /tmp/phms-med-page
           grep -q 'person-picker.mjs?v=10' /tmp/phms-med-page
           grep -q 'data-numeric-only="decimal"' /tmp/phms-med-page
           grep -q 'choice-section.css?v=1' /tmp/phms-med-page
