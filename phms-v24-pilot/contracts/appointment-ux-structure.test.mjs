@@ -589,6 +589,18 @@ test('appointment draft library uses person-scoped modal and prompt',()=>{
  assert.ok(page.includes('async function loadAppointmentDrafts({prompt=false}={})'));
  assert.ok(page.includes('if(prompt&&appointmentDraftRows.length&&!appointmentDraftPromptedPeople.has(person)'));assert.ok(page.includes('(!appointmentDraftRows.length&&!failed)'));assert.ok(page.includes('draftPromptLatestSummary.textContent'));
 });
+test('medication and appointment draft libraries share the resume-first card pattern',()=>{
+ const med=readFileSync(new URL('../medication/index.html',import.meta.url),'utf8');
+ assert.ok(med.includes('phms-draft-library-scope'));
+ assert.ok(med.includes('phms-draft-card--medication'));
+ assert.ok(med.includes('phms-draft-card-open'));
+ assert.ok(med.includes('phms-draft-card-delete'));
+ assert.ok(page.includes('phms-draft-card--appointment'));
+ assert.ok(page.includes('draftLibraryScope'));
+ assert.ok(page.includes('draftLibraryCount'));
+ assert.ok(page.includes('phms-draft-card-delete'));
+ assert.ok(page.includes('phms-draft-empty phms-draft-list-title'));
+});
 test('medication draft library uses modal and only prompts when person drafts exist',()=>{
  const med=readFileSync(new URL('../medication/index.html',import.meta.url),'utf8');
  assert.ok(med.includes('id="medDraftDialog"'));
