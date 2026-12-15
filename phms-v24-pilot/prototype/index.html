@@ -3783,7 +3783,7 @@ html:not([data-phms-access="pending"]):not([data-phms-access="blocked"]) body ma
 #draftLibraryDialog .phms-draft-card-badge{flex:none;max-width:45%;padding:4px 8px;border-radius:8px;background:#f4eadb;color:#63492e;font-size:.76rem;line-height:1.35;overflow-wrap:anywhere}
 #draftLibraryDialog .phms-draft-card-meta,#draftLibraryDialog .phms-draft-card-time{margin:4px 0 0;color:#756451;font-size:.86rem;line-height:1.5}
 #draftLibraryDialog .phms-draft-card-actions{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
-#draftLibraryDialog .phms-draft-card-open{flex:1 1 130px;min-height:44px;padding:8px 12px;border-radius:10px;background:#65482e;color:#fff;font-size:.93rem}
+#draftLibraryDialog .phms-draft-card-open{display:inline-flex;flex-direction:row;align-items:center;justify-content:center;text-align:center;flex:1 1 130px;min-height:44px;padding:8px 12px;border-radius:10px;background:#65482e;color:#fff;font-size:.93rem}
 #draftLibraryDialog .phms-draft-card-detail{min-height:42px;padding:6px 8px;border:0;background:transparent;color:#765332;font-size:.86rem;text-decoration:underline;text-underline-offset:3px}
 #draftLibraryDialog .phms-draft-card-delete{flex:0 0 42px;width:42px;height:42px;min-height:42px;padding:0;border:1px solid #eadbd1;border-radius:10px;background:#fff8f6;color:#9b4b4b;font-size:1rem}
 #draftLibraryDialog .phms-draft-card-summary{grid-column:1/-1;margin:8px 0 0;padding:9px 11px;border-radius:10px;background:#faf3e9;color:#604b36;font-size:.87rem;line-height:1.55;overflow-wrap:anywhere}
@@ -7980,7 +7980,7 @@ function renderDraftChoices(items){
  const personName=$('personSelect').selectedOptions[0]?.textContent?.trim()||'บุคคลที่เลือก';
  draftLibraryScope.textContent='👤 ร่างของ '+personName;
  draftLibraryCount.textContent=items.length?'พบ '+items.length+' ร่าง':'ยังไม่มีร่าง';
- if(!items.length){const empty=document.createElement('div');empty.className='phms-draft-empty';empty.innerHTML='<span aria-hidden="true">📂</span><strong>ยังไม่มีร่างนัดหมาย</strong><p>เมื่อบันทึกร่างแล้ว รายการจะปรากฏที่นี่</p>';draftChoiceList.append(empty);return;}
+ if(!items.length){const empty=document.createElement('div');empty.className='phms-draft-empty phms-draft-list-title';empty.innerHTML='<span aria-hidden="true">📂</span><strong>ยังไม่มีร่างนัดหมายของบุคคลนี้</strong><p>เมื่อบันทึกร่างแล้ว รายการจะปรากฏที่นี่</p>';draftChoiceList.append(empty);return;}
  for(const item of items){
   const row=document.createElement('article');row.className='phms-draft-list-item phms-draft-card phms-draft-card--appointment';
   const icon=document.createElement('span');icon.className='phms-draft-card-icon';icon.setAttribute('aria-hidden','true');icon.textContent='📅';
