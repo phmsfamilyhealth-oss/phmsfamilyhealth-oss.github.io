@@ -21,7 +21,7 @@ jobs:
       - run: npm run test:transport
       - run: npm run compile
       - name: PHMS pilot form UX contract regression
-        run: node --test phms-v24-pilot/contracts/appointment-ux-structure.test.mjs
+        run: node --test phms-v24-pilot/contracts/appointment-ux-structure.test.mjs phms-v24-pilot/contracts/medication-household-name.test.mjs
       - name: Medication production security smoke
         shell: bash
         run: |
