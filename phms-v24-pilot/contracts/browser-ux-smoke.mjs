@@ -945,6 +945,17 @@ try {
   assert.deepEqual(palettes.appointment,{color:'rgb(118, 83, 47)',bg:'rgb(255, 248, 236)'});
   assert.deepEqual(palettes.error,{color:'rgb(155, 36, 26)',bg:'rgb(255, 241, 238)'});
   assert.equal(palettes.hidden,'none');
+  const householdNameKind=page.locator('.kind-cards button').first();
+  await householdNameKind.click();
+  await page.locator('#name').fill('Losartan');
+  await page.locator('#householdName').fill('ยาความดันตอนเช้า');
+  await page.locator('#mode [data-mode="detail"]').click();
+  assert.equal(await page.locator('#name').inputValue(),'Losartan','Label drug name must persist in detailed mode');
+  assert.equal(await page.locator('#householdName').inputValue(),'ยาความดันตอนเช้า','Household name must appear in detailed mode');
+  await page.locator('#mode [data-mode="simple"]').click();
+  assert.equal(await page.locator('#name').inputValue(),'Losartan','Label drug name must persist in simple mode');
+  assert.equal(await page.locator('#householdName').inputValue(),'ยาความดันตอนเช้า','Household name must persist in simple mode');
+  console.log('BROWSER_MEDICATION_HOUSEHOLD_NAME_MODE_PASS');
   assert.match(med.href,/member=11111111-1111-4111-8111-111111111111/);
   assert.ok(med.bridge&&med.bridge.includes('synthetic-medication-token'),'Gateway token must stay in same-origin sessionStorage');
   assert.ok(!med.href.includes('synthetic-medication-token'),'Identity token must never be placed in URL');
