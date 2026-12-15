@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - 'phms-v24-pilot/**'
+      - 'phms-v24-pilot/contracts/choice-section-parity.mjs'
       - '.github/workflows/phms-v24-browser-ui.yml'
   workflow_dispatch:
 permissions:
@@ -21,6 +22,14 @@ jobs:
         run: |
           npm install --no-save --ignore-scripts playwright@1.56.1
           npx playwright install --with-deps --only-shell chromium
+      - name: Verify current versioned form aliases
+        run: |
+          grep -q 'v2.4.90.150' phms-v24-pilot/prototype/index.html
+          cmp phms-v24-pilot/prototype/index.html phms-v24-pilot/prototype/v2.4.90.150.html
+          grep -q 'v2.4.100' phms-v24-pilot/medication/index.html
+          cmp phms-v24-pilot/medication/index.html phms-v24-pilot/medication/v2.4.100.html
+          grep -q 'draft-trigger.css?v=2' phms-v24-pilot/prototype/index.html
+          grep -q 'draft-trigger.css?v=2' phms-v24-pilot/medication/index.html
       - name: Verify shared repeat-choice policy
         run: node phms-v24-pilot/contracts/choice-policy.test.mjs
       - name: Verify medication and appointment choice-section geometry parity
