@@ -291,7 +291,7 @@ try {
    const version=document.getElementById('phmsUiVersion').getBoundingClientRect();
    const folder=document.getElementById('draftOpenArea').getBoundingClientRect();
    return {pressed:el.getAttribute('aria-pressed'),height:rect.height,width:rect.width,left:rect.left,right:rect.right,centerY:rect.top+rect.height/2,
-    bg:style.backgroundColor,border:style.borderTopWidth,radius:style.borderTopLeftRadius,pillBg:pill.backgroundColor,
+    bg:style.backgroundColor,border:style.borderTopWidth,borderStyle:style.borderTopStyle,borderFull:style.border,inlineStyle:el.getAttribute('style'),cssSheets:[...document.styleSheets].map(x=>x.href||x.ownerNode?.id),radius:style.borderTopLeftRadius,pillBg:pill.backgroundColor,
     versionLeft:version.left,versionRight:version.right,versionTop:version.top,versionBottom:version.bottom,versionWidth:version.width,versionBg:getComputedStyle(document.getElementById('phmsUiVersion')).backgroundColor,versionBorder:getComputedStyle(document.getElementById('phmsUiVersion')).borderTopWidth,
     folderLeft:folder.left,folderRight:folder.right,folderTop:folder.top,folderBottom:folder.bottom,folderCenterY:folder.top+folder.height/2,folderWidth:folder.width,folderHeight:folder.height,folderRadius:getComputedStyle(document.getElementById('systemDraftOpen')||document.getElementById('openDraft')).borderTopLeftRadius,
     versionTag:document.getElementById('phmsUiVersion').tagName};
@@ -299,6 +299,7 @@ try {
   const initialFont=await fontSnapshot();
   for(let i=0;i<2;i++){
    const current=await fontSnapshot();
+   console.log('BROWSER_FONT_DEBUG',JSON.stringify(current));
    assert.equal(current.height,44,'Font control must be a 44px square');
    assert.equal(current.width,44,'Font control must match the folder width');
    assert.equal(current.border,'1px','Font control must have one visible square frame');
