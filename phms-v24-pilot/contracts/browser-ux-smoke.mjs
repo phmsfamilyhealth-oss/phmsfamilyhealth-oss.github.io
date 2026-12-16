@@ -860,7 +860,7 @@ try {
    status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},
    body:JSON.stringify({ok:true,people:[{id:member,name:'ยายปุ',cardColor:'#aabbcc',avatarUrl}],activePersonId:member})
   })});
-  let medDraftListCalls=0,medDraftListFailures=1;
+  let medDraftListCalls=0,medDraftListFailures=0;
   await page.route('**/functions/v1/phms-v24-medication-write',async route=>{
    let data={};try{data=JSON.parse(route.request().postData()||'{}')}catch{}
    let status=200,body={ok:true};
@@ -937,6 +937,8 @@ try {
   assert.match(med.lineHint,/สิทธิ์หมวดยา/);
   await page.waitForFunction(()=>document.documentElement.dataset.phmsAccess==='ready');
   assert.equal(await page.locator('#lineHint').isVisible(),false,'Successful medication connection banner must disappear');
+  medDraftListFailures=1;
+  await page.locator('#openDraft').click();
   await page.waitForFunction(()=>document.getElementById('openDraft')?.getAttribute('aria-label')?.includes('ไม่สำเร็จ')&&document.getElementById('openDraft')?.textContent.includes('🔄'),null,{timeout:8000});
   assert.equal(await page.locator('#openDraft').isDisabled(),false,'Failed draft list leaves the header retry button enabled');
   await page.locator('#openDraft').click();
