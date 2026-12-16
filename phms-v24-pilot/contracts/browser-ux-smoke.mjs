@@ -884,7 +884,7 @@ try {
    assert.equal(await page.locator('#medicationStartup').isVisible(),true);
    assert.equal(await page.locator('#medicationStartup h1').textContent(),'💊 เพิ่มข้อมูลยา');
    assert.equal(await page.locator('#medicationStartup .startup-person').textContent(),'กำลังเตรียมข้อมูล…');
-   assert.equal(await page.locator('#medicationStartup .startup-version').textContent(),'v2.4.105');
+   assert.equal(await page.locator('#medicationStartup .startup-version').textContent(),'v2.4.108');
    assert.equal(await page.locator('#medicationStartup .startup-version').evaluate(el=>getComputedStyle(el).fontSize),'11px');
    assert.equal(await page.locator('#startupFontToggle').evaluate(el=>getComputedStyle(el).height),'44px');
    assert.equal(await page.locator('#editor').isVisible(),false,'Appointment editor must never paint during medication startup');
@@ -907,7 +907,7 @@ try {
   // LIFF may normalize the URL after init: original route and member must survive.
   await page.evaluate(()=>{history.replaceState(null,'',location.pathname);window.__finishLiffInit()});
   await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.105\.html/,{timeout:8000});
-  assert.equal(new URL(page.url()).searchParams.get('v'),'2.4.105','Medication handoff version query must match the released page');
+  assert.equal(new URL(page.url()).searchParams.get('v'),'2.4.108','Medication handoff version query must match the released page');
   await page.waitForFunction(()=>document.getElementById('lineHint')?.textContent.includes('ขั้นที่ 3/3'),null,{timeout:8000});
   assert.equal(await page.locator('.phms-medication-header h1').textContent(),'💊 เพิ่มข้อมูลยา');
   assert.equal(await page.locator('#requiredLegend').isVisible(),false);
@@ -933,7 +933,7 @@ try {
    font:document.documentElement.style.fontFamily||getComputedStyle(document.documentElement).fontFamily
   }));
   assert.equal(errors.length,0,'Medication LIFF gateway must boot without browser errors');
-  assert.equal(med.version,'v2.4.105','Medication UI must load released version');
+  assert.equal(med.version,'v2.4.108','Medication UI must load released version');
   assert.equal(med.personBanner,'👤 เพิ่มยาให้: ยายปุ','LINE-selected patient must appear only in header');
   assert.equal(await page.locator('#headerPerson').textContent(),'👤 เพิ่มยาให้: ยายปุ','Medication header must follow shared selected-person wording');
   const medCorner=await page.locator('#edit').evaluate(el=>({radius:getComputedStyle(el).borderTopLeftRadius,otherRadius:getComputedStyle(el).borderTopRightRadius,stripe:getComputedStyle(el).borderTopWidth,pseudo:getComputedStyle(el,'::before').content}));
