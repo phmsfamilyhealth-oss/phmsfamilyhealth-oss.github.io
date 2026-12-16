@@ -496,9 +496,9 @@ test('private person photo metadata bypasses no permissions and uses only the au
 test('category canvases remain independent of the access gate',()=>{
  const layout=readFileSync(new URL('../shared/form-layout.css',import.meta.url),'utf8');
  const med=readFileSync(new URL('../medication/index.html',import.meta.url),'utf8');
- const versioned=readFileSync(new URL('../medication/v2.4.110.html',import.meta.url),'utf8');
+ const versioned=readFileSync(new URL('../medication/v2.4.111.html',import.meta.url),'utf8');
  assert.equal(med,versioned);
- assert.ok(med.includes('>v2.4.110</span>'));assert.match(page,/id="phmsUiVersion" class="phms-ui-version">v2\.4\.90\.\d+<\/span>/);
+ assert.ok(med.includes('>v2.4.111</span>'));assert.match(page,/id="phmsUiVersion" class="phms-ui-version">v2\.4\.90\.\d+<\/span>/);
  assert.ok(med.includes('data-phms-entry="medication" data-phms-access="pending"'));
  assert.ok(med.includes('medicationPersonStateCache'));
  assert.ok(page.includes('appointmentPersonStateCache'));
@@ -547,8 +547,8 @@ test('medication and appointment headers share a horizontal version, font and fo
   'height:min(620px,88dvh)!important;min-height:min(620px,88dvh)!important',
   '@media(max-width:480px)'
  ])assert.ok(layout.includes(token),'Missing horizontal header geometry: '+token);
- assert.ok(med.includes('../shared/draft-trigger.css?v=8'));
- assert.ok(page.includes('../shared/draft-trigger.css?v=8'));
+ assert.ok(med.includes('../shared/draft-trigger.css?v=9'));
+ assert.ok(page.includes('../shared/draft-trigger.css?v=9'));
 });
 
 
@@ -702,8 +702,8 @@ test('medication catalog suggestions require explicit label confirmation and pre
  assert.ok(med.includes("field('releaseType'"));
 });
 test('appointment medication handoff opens the current released medication version',()=>{
- assert.ok(page.includes("medication/v2.4.110.html"));
- assert.ok(page.includes("target.searchParams.set('v','2.4.110')"));
+ assert.ok(page.includes("medication/v2.4.111.html"));
+ assert.ok(page.includes("target.searchParams.set('v','2.4.111')"));
 });
 
 test('change controls use one bidirectional symbol and medication strength is decimal-only',()=>{
@@ -813,7 +813,7 @@ test('medication schedule, readable units, and existing-appointment linkage are 
 });
 
 test('draft center is in the header and preserves the existing font-size control',()=>{
- assert.ok(page.includes('<div class="phms-header-actions"><span id="phmsUiVersion" class="phms-ui-version">v2.4.90.160</span><div class="phms-header-action-buttons">'));
+ assert.ok(page.includes('<div class="phms-header-actions"><span id="phmsUiVersion" class="phms-ui-version">v2.4.90.161</span><div class="phms-header-action-buttons">'));
  assert.ok(page.includes('class="phms-header-action-buttons"'));
  assert.ok(page.includes("draftLibraryDialog.className='phms-draft-dialog phms-draft-library'"));
  assert.ok(page.includes('id="phmsFontToggle"'));

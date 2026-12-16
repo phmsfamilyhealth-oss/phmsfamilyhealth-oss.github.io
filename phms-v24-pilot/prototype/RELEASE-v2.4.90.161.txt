@@ -1,0 +1,8 @@
+PHMS Appointment Form v2.4.90.161
+- Header version is plain text at the upper-right, without a badge or border.
+- Font-size and draft-library controls are the only two header actions; both are matching 44px rounded-square buttons.
+- Shared CSS v9 is applied after all local appointment styles so no legacy typography rule can override the paired controls.
+- Appointment draft library uses the medication modal's 620px / 94vw width and 620px dialog height, bounded by 88dvh, with 20px radius and shared inner spacing.
+- Draft library background, surface, typography, and borders match medication; appointment retains bronze/brown accent buttons and chips.
+- Appointment continues to omit the redundant “start new appointment” action from the draft library.
+- No database schema, authorization, or write-permission changes.
