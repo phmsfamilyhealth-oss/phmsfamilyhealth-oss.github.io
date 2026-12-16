@@ -10,13 +10,13 @@ const [layoutCss,choiceCss,medicationHtml,appointmentHtml,browserSmoke,medicatio
  readFile(resolve(base,'medication/index.html'),'utf8'),
  readFile(resolve(base,'prototype/index.html'),'utf8'),
  readFile(resolve(base,'contracts/browser-ux-smoke.mjs'),'utf8'),
- readFile(resolve(base,'medication/v2.4.107.html'),'utf8'),
- readFile(resolve(base,'prototype/v2.4.90.157.html'),'utf8')
+ readFile(resolve(base,'medication/v2.4.108.html'),'utf8'),
+ readFile(resolve(base,'prototype/v2.4.90.158.html'),'utf8')
 ]);
 assert.equal(medicationHtml,medicationVersioned,'Medication index must match the released versioned page');
 assert.equal(appointmentHtml,appointmentVersioned,'Appointment index must match the released versioned page');
-assert.match(medicationHtml,/class="version">v2\.4\.107<\/span>/);
-assert.match(appointmentHtml,/id="phmsUiVersion" class="phms-ui-version">v2\.4\.90\.157<\/span>/);
+assert.match(medicationHtml,/class="version">v2\.4\.108<\/span>/);
+assert.match(appointmentHtml,/id="phmsUiVersion" class="phms-ui-version">v2\.4\.90\.158<\/span>/);
 assert.ok(medicationHtml.includes('choice-section.css?v=1'));
 assert.ok(appointmentHtml.includes('choice-section.css?v=1'));
 assert.ok(medicationHtml.includes('form-method-section'),'Medication method selector must be its own section');

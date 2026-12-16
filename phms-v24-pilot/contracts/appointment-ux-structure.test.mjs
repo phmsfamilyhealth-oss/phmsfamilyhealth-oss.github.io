@@ -496,9 +496,9 @@ test('private person photo metadata bypasses no permissions and uses only the au
 test('category canvases remain independent of the access gate',()=>{
  const layout=readFileSync(new URL('../shared/form-layout.css',import.meta.url),'utf8');
  const med=readFileSync(new URL('../medication/index.html',import.meta.url),'utf8');
- const versioned=readFileSync(new URL('../medication/v2.4.107.html',import.meta.url),'utf8');
+ const versioned=readFileSync(new URL('../medication/v2.4.108.html',import.meta.url),'utf8');
  assert.equal(med,versioned);
- assert.ok(med.includes('>v2.4.107</span>'));assert.match(page,/id="phmsUiVersion" class="phms-ui-version">v2\.4\.90\.\d+<\/span>/);
+ assert.ok(med.includes('>v2.4.108</span>'));assert.match(page,/id="phmsUiVersion" class="phms-ui-version">v2\.4\.90\.\d+<\/span>/);
  assert.ok(med.includes('data-phms-entry="medication" data-phms-access="pending"'));
  assert.ok(med.includes('medicationPersonStateCache'));
  assert.ok(page.includes('appointmentPersonStateCache'));
@@ -546,8 +546,8 @@ test('medication and appointment headers share a horizontal version, font and fo
   'flex:0 0 44px!important;width:44px!important',
   '@media(max-width:480px)'
  ])assert.ok(layout.includes(token),'Missing horizontal header geometry: '+token);
- assert.ok(med.includes('../shared/draft-trigger.css?v=5'));
- assert.ok(page.includes('../shared/draft-trigger.css?v=5'));
+ assert.ok(med.includes('../shared/draft-trigger.css?v=6'));
+ assert.ok(page.includes('../shared/draft-trigger.css?v=6'));
 });
 
 
@@ -701,8 +701,8 @@ test('medication catalog suggestions require explicit label confirmation and pre
  assert.ok(med.includes("field('releaseType'"));
 });
 test('appointment medication handoff opens the current released medication version',()=>{
- assert.ok(page.includes("medication/v2.4.107.html"));
- assert.ok(page.includes("target.searchParams.set('v','2.4.107')"));
+ assert.ok(page.includes("medication/v2.4.108.html"));
+ assert.ok(page.includes("target.searchParams.set('v','2.4.108')"));
 });
 
 test('change controls use one bidirectional symbol and medication strength is decimal-only',()=>{

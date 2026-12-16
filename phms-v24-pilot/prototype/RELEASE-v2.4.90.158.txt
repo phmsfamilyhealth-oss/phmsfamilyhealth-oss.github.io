@@ -1,0 +1,10 @@
+PHMS Appointment Form v2.4.90.158
+- Header controls are aligned horizontally in the shared order: version label, font-size control, and draft library.
+- Version remains a subdued, non-action label; font and draft controls retain 44px touch targets.
+- Version pill uses a fixed shared width; font pill is visually smaller than its touch target and aligned on the same row.
+- Both forms use shared draft-trigger.css v6; narrow screens move the control row below the identity without compressing the title.
+- Appointment Draft Center follows the medication dialog's 620px / 94vw width, 88dvh maximum height, 20px radius, and matching inner spacing.
+- Preserves the appointment cream/bronze theme as the medication layout's accent-color substitution; no pink/red medication accent is introduced.
+- Keeps appointment type below the title, details beside the type, and resume beside delete.
+- No database schema, authorization, or write-permission changes.
+- Launch through the configured LIFF URL with view=appointment.

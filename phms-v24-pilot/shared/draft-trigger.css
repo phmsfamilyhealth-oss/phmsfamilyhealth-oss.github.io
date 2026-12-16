@@ -17,7 +17,7 @@ html body #editor#editor .phms-header-actions .phms-font-tools .phms-ui-version,
 html body .phms-header-actions .phms-font-tools .version,
 html body .phms-header-actions .phms-font-tools .phms-ui-version{
  display:inline-flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;
- flex:0 0 auto!important;width:auto!important;min-width:0!important;max-width:none!important;
+ flex:0 0 80px!important;width:80px!important;min-width:80px!important;max-width:80px!important;
  height:24px!important;min-height:24px!important;margin:0!important;padding:0 7px!important;
  border-radius:999px!important;font-size:11px!important;font-weight:650!important;line-height:1.2!important;
  font-variant-numeric:tabular-nums!important;white-space:nowrap!important;
