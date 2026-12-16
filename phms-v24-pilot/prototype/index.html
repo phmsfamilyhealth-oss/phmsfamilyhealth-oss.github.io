@@ -7972,11 +7972,12 @@ let appointmentDraftRows=[],appointmentDraftEpoch=0,appointmentDraftListLoading=
 function syncAppointmentDraftTrigger(failed){
  if(typeof failed==='boolean')appointmentDraftListFailed=failed;
  draftOpenArea.hidden=false;
- const title=document.createElement('span'),count=document.createElement('span');
- title.textContent='📂';title.setAttribute('aria-hidden','true');
+ const title=document.createElement('span'),label=document.createElement('span'),count=document.createElement('span');
+ title.className='phms-header-menu-icon';title.textContent='📂';title.setAttribute('aria-hidden','true');
+ label.className='phms-header-menu-text';label.textContent='คลังร่าง';
  count.className='phms-draft-count';count.textContent=String(appointmentDraftRows.length);
  count.hidden=appointmentDraftRows.length===0;count.setAttribute('aria-hidden','true');
- systemDraftOpen.replaceChildren(title,count);
+ systemDraftOpen.replaceChildren(title,label,count);
  const ready=!!memberId&&memberId===$('personSelect').value&&!!window.liff?.getIDToken?.();
  systemDraftOpen.disabled=!ready||draftOpening||systemDraftBusy;
  systemDraftOpen.removeAttribute('aria-busy');

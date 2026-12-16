@@ -1215,14 +1215,15 @@ function medicationDraftMoreState(){
 }
 function syncDraftPanel(){
  const trigger=$('openDraft');
- const triggerTitle=document.createElement('span');triggerTitle.textContent='📂';triggerTitle.setAttribute('aria-hidden','true');
+ const triggerTitle=document.createElement('span');triggerTitle.className='phms-header-menu-icon';triggerTitle.textContent='📂';triggerTitle.setAttribute('aria-hidden','true');
+ const triggerLabel=document.createElement('span');triggerLabel.className='phms-header-menu-text';triggerLabel.textContent='คลังร่าง';
  const count=document.createElement('span');count.className='phms-draft-count';count.textContent=String(drafts.length);
  count.hidden=drafts.length===0;count.setAttribute('aria-hidden','true');
  trigger.disabled=!personReady()||realDraftBusy;
  trigger.removeAttribute('aria-busy');
  trigger.dataset.listState=draftListLoading?'loading':draftListFailed?'error':'ready';
  trigger.setAttribute('aria-label','เปิดคลังร่างข้อมูลยา'+(drafts.length?' มี '+drafts.length+' ร่าง':''));
- trigger.title='คลังร่างข้อมูลยา';trigger.replaceChildren(triggerTitle,count);
+ trigger.title='คลังร่างข้อมูลยา';trigger.replaceChildren(triggerTitle,triggerLabel,count);
  const scope=$('medDraftScope');if(scope)scope.textContent='👤 ร่างของ '+(person(d)||'บุคคลที่เลือก');
  const libraryCount=$('medDraftCount');if(libraryCount)libraryCount.textContent=draftListLoading?'กำลังโหลดรายการร่าง…':drafts.length?'พบ '+drafts.length+' ร่าง':draftListFailed?'โหลดรายการไม่สำเร็จ':'ยังไม่มีร่าง';
  const list=$('draftChoiceList');if(!draftListOpen){list.replaceChildren();return;}
