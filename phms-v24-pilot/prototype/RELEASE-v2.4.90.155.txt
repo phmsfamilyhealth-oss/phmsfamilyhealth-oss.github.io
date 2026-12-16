@@ -1,0 +1,10 @@
+PHMS Appointment Form v2.4.90.155
+- Appointment Draft Center uses the same 620px / 94vw sizing and 88dvh height limit as the medication Draft Center.
+- Keeps the folder icon stable; loading and retry states appear inside the open library.
+- Removes “ดูคลังร่างทั้งหมด” from the latest-draft prompt; latest draft and start-new actions remain.
+- Removes the “เริ่มนัดหมายใหม่” footer action from the library.
+- Moves appointment type under the title, left aligned, with “ดูรายละเอียด” immediately beside the type.
+- Places “กรอกต่อ” beside the trash action in the same row.
+- Preserves latest notice-photo thumbnails, person-scoped authorization, and existing draft operations.
+- No database schema or write-permission changes.
+- Launch through the configured LIFF URL with view=appointment.

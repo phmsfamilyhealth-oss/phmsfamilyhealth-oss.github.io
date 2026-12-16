@@ -1,0 +1,7 @@
+PHMS Medication Form v2.4.105
+- Keeps the folder icon stable while the draft list loads.
+- Shows an in-library loading state and an in-library retry action when loading fails.
+- Removes “ดูคลังร่างทั้งหมด” from the latest-draft prompt; latest draft summary and start-new action remain.
+- Preserves person-scoped authorization, draft save/open/delete, and attachment handling.
+- No database schema or write-permission changes.
+- Launch through the configured LIFF URL with view=medication.

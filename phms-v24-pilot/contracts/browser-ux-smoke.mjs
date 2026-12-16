@@ -877,7 +877,7 @@ try {
    assert.equal(await page.locator('#medicationStartup').isVisible(),true);
    assert.equal(await page.locator('#medicationStartup h1').textContent(),'💊 เพิ่มข้อมูลยา');
    assert.equal(await page.locator('#medicationStartup .startup-person').textContent(),'กำลังเตรียมข้อมูล…');
-   assert.equal(await page.locator('#medicationStartup .startup-version').textContent(),'v2.4.104');
+   assert.equal(await page.locator('#medicationStartup .startup-version').textContent(),'v2.4.105');
    assert.equal(await page.locator('#medicationStartup .startup-version').evaluate(el=>getComputedStyle(el).fontSize),'11px');
    assert.equal(await page.locator('#startupFontToggle').evaluate(el=>getComputedStyle(el).height),'44px');
    assert.equal(await page.locator('#editor').isVisible(),false,'Appointment editor must never paint during medication startup');
@@ -900,7 +900,7 @@ try {
   // LIFF may normalize the URL after init: original route and member must survive.
   await page.evaluate(()=>{history.replaceState(null,'',location.pathname);window.__finishLiffInit()});
   await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.104\.html/,{timeout:8000});
-  assert.equal(new URL(page.url()).searchParams.get('v'),'2.4.104','Medication handoff version query must match the released page');
+  assert.equal(new URL(page.url()).searchParams.get('v'),'2.4.105','Medication handoff version query must match the released page');
   await page.waitForFunction(()=>document.getElementById('lineHint')?.textContent.includes('ขั้นที่ 3/3'),null,{timeout:8000});
   assert.equal(await page.locator('.phms-medication-header h1').textContent(),'💊 เพิ่มข้อมูลยา');
   assert.equal(await page.locator('#requiredLegend').isVisible(),false);
@@ -926,7 +926,7 @@ try {
    font:document.documentElement.style.fontFamily||getComputedStyle(document.documentElement).fontFamily
   }));
   assert.equal(errors.length,0,'Medication LIFF gateway must boot without browser errors');
-  assert.equal(med.version,'v2.4.104','Medication UI must load released version');
+  assert.equal(med.version,'v2.4.105','Medication UI must load released version');
   assert.equal(med.personBanner,'👤 เพิ่มยาให้: ยายปุ','LINE-selected patient must appear only in header');
   assert.equal(await page.locator('#headerPerson').textContent(),'👤 เพิ่มยาให้: ยายปุ','Medication header must follow shared selected-person wording');
   const medCorner=await page.locator('#edit').evaluate(el=>({radius:getComputedStyle(el).borderTopLeftRadius,otherRadius:getComputedStyle(el).borderTopRightRadius,stripe:getComputedStyle(el).borderTopWidth,pseudo:getComputedStyle(el,'::before').content}));
@@ -939,13 +939,13 @@ try {
   assert.equal(await page.locator('#lineHint').isVisible(),false,'Successful medication connection banner must disappear');
   medDraftListFailures=1;
   await page.locator('#openDraft').click();
-  await page.waitForFunction(()=>document.getElementById('openDraft')?.getAttribute('aria-label')?.includes('ไม่สำเร็จ')&&document.getElementById('openDraft')?.textContent.includes('🔄'),null,{timeout:8000});
-  assert.equal(await page.locator('#openDraft').isDisabled(),false,'Failed draft list leaves the header retry button enabled');
-  await page.locator('#openDraft').click();
   await page.waitForFunction(()=>document.getElementById('medDraftDialog')?.open);
-  assert.ok(medDraftListCalls>=2,'Tapping the medication folder retries the failed list request');
-  assert.match(await page.locator('#draftChoiceList').textContent(),/ยังไม่มีร่างข้อมูลยา/);
+  await page.waitForFunction(()=>document.querySelector('#draftChoiceList [data-retry-drafts]'));
+  assert.ok((await page.locator('#openDraft').textContent()).includes('📂'),'Folder icon remains stable while draft loading fails');
   assert.equal(await page.locator('#openDraft .phms-draft-count').evaluate(el=>el.hidden),true,'Zero drafts hide only the count badge');
+  await page.locator('#draftChoiceList [data-retry-drafts]').click();
+  await page.waitForFunction(()=>document.querySelector('#draftChoiceList .phms-draft-empty')?.textContent.includes('ยังไม่มีร่างข้อมูลยา'));
+  assert.ok(medDraftListCalls>=3,'The retry action inside the medication library repeats the authorized request');
   await page.locator('#closeMedDraftDialog').click();
   assert.equal(await page.locator('#requiredLegend').isVisible(),true);
   const palettes=await page.locator('#lineHint').evaluate(el=>{

@@ -496,9 +496,9 @@ test('private person photo metadata bypasses no permissions and uses only the au
 test('category canvases remain independent of the access gate',()=>{
  const layout=readFileSync(new URL('../shared/form-layout.css',import.meta.url),'utf8');
  const med=readFileSync(new URL('../medication/index.html',import.meta.url),'utf8');
- const versioned=readFileSync(new URL('../medication/v2.4.104.html',import.meta.url),'utf8');
+ const versioned=readFileSync(new URL('../medication/v2.4.105.html',import.meta.url),'utf8');
  assert.equal(med,versioned);
- assert.ok(med.includes('>v2.4.104</span>'));assert.match(page,/id="phmsUiVersion" class="phms-ui-version">v2\.4\.90\.\d+<\/span>/);
+ assert.ok(med.includes('>v2.4.105</span>'));assert.match(page,/id="phmsUiVersion" class="phms-ui-version">v2\.4\.90\.\d+<\/span>/);
  assert.ok(med.includes('data-phms-entry="medication" data-phms-access="pending"'));
  assert.ok(med.includes('medicationPersonStateCache'));
  assert.ok(page.includes('appointmentPersonStateCache'));
@@ -583,12 +583,18 @@ test('appointment draft save control stays hidden until person, scenario and tit
  assert.ok(page.includes("systemDraftBar.style.display=draftReady?'flex':'none'"));
 });
 
-test('appointment draft library uses person-scoped modal and prompt',()=>{
+test('appointment draft library uses person-scoped modal and latest-draft prompt',()=>{
  assert.ok(page.includes("draftLibraryDialog.id='draftLibraryDialog'"));
  assert.ok(page.includes("draftPromptDialog.id='draftPromptDialog'"));
  assert.ok(page.includes('async function loadAppointmentDrafts({prompt=false}={})'));
- assert.ok(page.includes('if(prompt&&appointmentDraftRows.length&&!appointmentDraftPromptedPeople.has(person)'));assert.ok(page.includes('draftOpenArea.hidden=false'));
- assert.ok(page.includes('count.hidden=!loading&&!appointmentDraftListFailed&&appointmentDraftRows.length===0'));assert.ok(page.includes('draftPromptLatestSummary.textContent'));
+ assert.ok(page.includes('if(prompt&&appointmentDraftRows.length&&!appointmentDraftPromptedPeople.has(person)'));
+ assert.ok(page.includes('draftOpenArea.hidden=false'));
+ assert.ok(page.includes('draftPromptLatestSummary.textContent'));
+ assert.ok(page.includes('draftPromptActions.append(draftPromptLatest,draftPromptNew)'));
+ assert.ok(!page.includes('draftPromptLibrary'));
+ assert.ok(!page.includes('draftLibraryNew'));
+ assert.ok(page.includes("renderAppointmentDraftListState('loading')"));
+ assert.ok(page.includes("renderAppointmentDraftListState('error')"));
 });
 test('medication and appointment draft libraries share the resume-first card pattern',()=>{
  const med=readFileSync(new URL('../medication/index.html',import.meta.url),'utf8');
@@ -696,7 +702,7 @@ test('medication catalog suggestions require explicit label confirmation and pre
  assert.ok(med.includes("field('releaseType'"));
 });
 test('appointment medication handoff opens the current released medication version',()=>{
- assert.ok(page.includes("medication/v2.4.104.html"));
+ assert.ok(page.includes("medication/v2.4.105.html"));
  assert.ok(page.includes("target.searchParams.set('v','2.4.104')"));
 });
 
@@ -815,15 +821,18 @@ test('draft center is in the header and preserves the existing font-size control
  assert.doesNotMatch(script,/personSection\.after\(draftOpenArea\)/);
 });
 
-test('appointment Draft Center supports retry from the persistent header control and compact photo-backed cards',()=>{
+test('appointment Draft Center shows loading and retry inside the library and keeps the folder icon stable',()=>{
  assert.match(page,/appointmentDraftListLoading=false,appointmentDraftListFailed=false/);
- assert.match(page,/appointmentDraftListFailed\?'🔄':'📂'/);
- assert.match(page,/กดปุ่ม 🔄 มุมขวาบนเพื่อลองใหม่/);
+ assert.match(page,/title\.textContent='📂'/);
+ assert.doesNotMatch(page,/appointmentDraftListFailed\?'🔄':'📂'/);
  assert.match(page,/systemDraftOpen\.addEventListener\('click',async\(\)=>/);
- assert.match(page,/await loadAppointmentDrafts\(\)/);
+ assert.match(page,/draftLibraryDialog\.showModal\(\)/);
+ assert.match(page,/dataset\.retryDrafts='1'/);
+ assert.match(page,/function renderAppointmentDraftListState/);
  assert.match(page,/function loadAppointmentDraftThumbnails/);
  assert.match(page,/notice-/);
- assert.match(page,/phms-draft-card-info/);
- assert.match(page,/phms-draft-card-tools/);
+ assert.match(page,/phms-draft-card-type-row/);
+ assert.match(page,/actions\.append\(open,del\)/);
+ assert.doesNotMatch(page,/draftLibraryNew|draftLibraryActions|draftPromptLibrary/);
  assert.doesNotMatch(page,/item\.detail==='full'\?'แบบละเอียด'/);
 });

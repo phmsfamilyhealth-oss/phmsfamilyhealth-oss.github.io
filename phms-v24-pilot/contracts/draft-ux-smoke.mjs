@@ -29,7 +29,7 @@ try{
  const errors=[];
  page.on('pageerror',e=>errors.push(e.stack||e.message));
  page.on('console',m=>{if(m.text().startsWith('phms_draft_restore_failed'))console.log('DRAFT_STACK',m.text())});
- let stored=null,storedId=null,draftListFailures=1;
+ let stored=null,storedId=null,draftListFailures=2;
  const calls=[];
  await page.route('https://static.line-scdn.net/liff/edge/2/sdk.js',route=>route.fulfill({
   status:200,contentType:'text/javascript',
@@ -69,22 +69,12 @@ try{
  await page.route('**/functions/v1/phms-v24-journey-guide',route=>route.fulfill({
   status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify({ok:true,template:null,canSaveTemplate:false})
  }));
- await page.goto(base+'?view=appointment&v=2.4.90.154&member='+member,{waitUntil:'load'});
+ await page.goto(base+'?view=appointment&v=2.4.90.155&member='+member,{waitUntil:'load'});
  await page.waitForFunction(()=>document.getElementById('personSelect')?.value==='11111111-1111-4111-8111-111111111111');
- try{
-  await page.waitForFunction(()=>{
-   const area=document.getElementById('draftOpenArea'),button=document.getElementById('systemDraftOpen');
-   const editor=document.getElementById('editor');
-   return area&&!area.hidden&&area.parentElement?.classList.contains('phms-header-actions')&&button&&!button.disabled&&editor&&editor.getBoundingClientRect().height>0&&button.getAttribute('aria-label')?.includes('ไม่สำเร็จ')&&button.textContent.includes('🔄');
-  },{timeout:8000});
- }catch(error){
-  const diagnostic=await page.evaluate(()=>{
-   const area=document.getElementById('draftOpenArea'),button=document.getElementById('systemDraftOpen'),editor=document.getElementById('editor'),select=document.getElementById('personSelect');
-   return {areaHidden:area?.hidden,buttonDisabled:button?.disabled,buttonParent:area?.parentElement?.className,buttonRect:button?.getBoundingClientRect().toJSON(),editorHidden:editor?.hidden,editorRect:editor?.getBoundingClientRect().toJSON(),editorDisplay:editor?getComputedStyle(editor).display:null,gate:document.documentElement.dataset.phmsAccess,person:select?.value,token:window.liff?.getIDToken?.(),connection:document.getElementById('connectionStatus')?.textContent,personStatus:document.getElementById('personStatus')?.textContent};
-  });
-  console.log('DRAFT_READY_DIAGNOSTIC',JSON.stringify(diagnostic));
-  throw error;
- }
+ await page.waitForFunction(()=>{
+  const area=document.getElementById('draftOpenArea'),button=document.getElementById('systemDraftOpen'),editor=document.getElementById('editor');
+  return area&&!area.hidden&&area.parentElement?.classList.contains('phms-header-actions')&&button&&!button.disabled&&editor&&editor.getBoundingClientRect().height>0&&button.dataset.listState==='error';
+ },{timeout:8000});
  const layout=await page.evaluate(()=>{
   const open=document.getElementById('draftOpenArea'),save=document.getElementById('systemDraftBar');
   const review=document.getElementById('review');
@@ -108,16 +98,19 @@ try{
  assert.match(layout.saveText,/บันทึกไว้กรอกต่อ/);
  assert.match(layout.openLabel,/คลังร่างนัดหมาย/);
 
- // A transient failure stays on the same header button; tapping it retries the list request.
+ // The folder icon stays stable; loading and retry feedback live inside the library.
  assert.equal(stored,null);
  assert.equal(await page.locator('#draftOpenArea').evaluate(el=>el.hidden),false);
- assert.match(await page.locator('#systemDraftOpen').getAttribute('aria-label'),/ไม่สำเร็จ/);
- assert.equal(await page.locator('#systemDraftOpen .phms-draft-count').evaluate(el=>el.textContent),'!');
- assert.equal(await page.locator('#systemDraftOpen').isDisabled(),false);
+ assert.ok((await page.locator('#systemDraftOpen').textContent()).includes('📂'));
+ assert.equal(await page.locator('#systemDraftOpen .phms-draft-count').evaluate(el=>el.hidden),true);
  await page.locator('#systemDraftOpen').click();
  await page.waitForFunction(()=>document.getElementById('draftLibraryDialog').open);
- assert.ok(calls.filter(x=>x==='draft_list').length>=2,'Clicking the warning folder retries the draft-list request');
- assert.match(await page.locator('#draftChoiceList').textContent(),/ยังไม่มีร่างนัดหมาย/);
+ await page.waitForFunction(()=>document.querySelector('#draftChoiceList [data-retry-drafts]'));
+ assert.match(await page.locator('#draftChoiceList').textContent(),/ยังโหลดคลังร่างไม่สำเร็จ/);
+ assert.ok((await page.locator('#systemDraftOpen').textContent()).includes('📂'));
+ await page.locator('#draftChoiceList [data-retry-drafts]').click();
+ await page.waitForFunction(()=>document.querySelector('#draftChoiceList').textContent.includes('ยังไม่มีร่างนัดหมาย'));
+ assert.ok(calls.filter(x=>x==='draft_list').length>=3,'The retry action inside the library repeats the authorized request');
  assert.equal(await page.locator('#systemDraftOpen .phms-draft-count').evaluate(el=>el.hidden),true);
  const fontBeforeEmptyOpen=await page.locator('#phmsFontToggle').getAttribute('aria-pressed');
  const scrollBeforeEmptyOpen=await page.evaluate(()=>window.scrollY);
@@ -135,6 +128,16 @@ try{
  assert.equal(stored.fields.additionalNote,'หมายเหตุทดสอบ');
  assert.equal(await page.locator('#draftManagement').evaluate(el=>el.hidden),false);
 
+ // Re-entry shows the latest saved draft, not a generic folder prompt.
+ await page.reload();
+ await page.waitForFunction(()=>document.getElementById('draftPromptDialog')?.open);
+ assert.match(await page.locator('#draftPromptText').textContent(),/1 รายการ/);
+ assert.match(await page.locator('#draftPromptLatestSummary').textContent(),/ตรวจเข่าครั้งแรก/);
+ assert.equal(await page.locator('#draftPromptDialog button').count(),2);
+ assert.equal(await page.locator('#draftPromptDialog button').filter({hasText:'ดูคลังร่าง'}).count(),0);
+ await page.locator('#draftPromptDialog button').last().click();
+ await page.waitForFunction(()=>!document.getElementById('draftPromptDialog').open);
+
  // A new unsaved value must not be silently replaced: show a clear confirmation.
  await page.locator('#purpose').evaluate(el=>{el.value='ข้อความที่ยังไม่ได้เก็บ';el.dispatchEvent(new Event('input',{bubbles:true}));});
  await page.locator('#systemDraftOpen').click();
@@ -144,14 +147,17 @@ try{
  const draftCard=page.locator('#draftChoiceList .phms-draft-card').first();
  assert.doesNotMatch(await draftCard.textContent(),/2027-01-22|แบบละเอียด/,'Date and mode are omitted from the compact card');
  assert.match(await draftCard.locator('.phms-draft-card-time').textContent(),/แก้ไขล่าสุด/,'Last-edited time replaces date/mode metadata');
- assert.equal((await draftCard.locator('.phms-draft-card-badge').textContent()).trim(),'นัดตามใบนัด','Appointment type badge stays beside the title');
- assert.equal(await draftCard.locator('.phms-draft-card-meta').count(),0,'No redundant date/mode line');
- assert.equal(await draftCard.locator('.phms-draft-card-tools .phms-draft-card-detail').count(),1,'Details is boxed in the right-side tools row');
- assert.equal(await draftCard.locator('.phms-draft-card-tools .phms-draft-card-delete').count(),1,'Delete is at the right-side corner');
- assert.equal(await draftCard.locator('.phms-draft-card-actions .phms-draft-card-open').count(),1,'Resume remains the full-width primary action');
+ assert.equal((await draftCard.locator('.phms-draft-card-type-row .phms-draft-card-badge').textContent()).trim(),'นัดตามใบนัด','Appointment type sits under the title, left aligned');
+ assert.equal(await draftCard.locator('.phms-draft-card-type-row .phms-draft-card-detail').count(),1,'Details sits immediately beside the appointment type');
+ assert.equal(await draftCard.locator('.phms-draft-card-tools').count(),0,'Details and delete no longer occupy a separate tools row');
+ assert.equal(await draftCard.locator('.phms-draft-card-actions .phms-draft-card-open').count(),1,'Resume remains the primary action');
+ assert.equal(await draftCard.locator('.phms-draft-card-actions .phms-draft-card-delete').count(),1,'Resume and trash share one action row');
  assert.match(await page.locator('#draftChoiceList .phms-draft-card-open').first().textContent(),/กรอกต่อ/,'Resume is the primary action');
  assert.ok(await page.locator('#draftChoiceList .phms-draft-card-delete').first().getAttribute('aria-label'),'Delete icon has an accessible label');
  assert.match(await page.locator('#draftLibraryScope').textContent(),/ร่างของ/,'Library is scoped to the selected person');
+ assert.equal(await page.locator('#draftLibraryDialog .phms-draft-library-actions').count(),0,'The library is only for saved drafts, not starting a new appointment');
+ assert.equal(await page.locator('#draftPromptDialog button').count(),2,'The prompt has only latest-draft resume and start-new actions');
+ assert.equal(await page.locator('#draftPromptDialog button').filter({hasText:'ดูคลังร่าง'}).count(),0,'The prompt does not duplicate the folder action');
  await page.locator('#draftChoiceList .phms-draft-list-open').first().click();
  await page.waitForFunction(()=>document.getElementById('draftOverwriteDialog').open);
  assert.equal(await page.locator('#purpose').inputValue(),'ข้อความที่ยังไม่ได้เก็บ');
