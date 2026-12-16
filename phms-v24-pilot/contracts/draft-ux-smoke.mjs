@@ -133,6 +133,7 @@ try{
  const fontBeforeEmptyOpen=await page.locator('#phmsFontToggle').getAttribute('aria-pressed');
  const scrollBeforeEmptyOpen=await page.evaluate(()=>window.scrollY);
  await page.locator('#draftLibraryDialog .phms-draft-library-close').click();
+ await page.waitForFunction(()=>!document.getElementById('draftLibraryDialog').open);
  assert.equal(await page.evaluate(()=>window.scrollY),scrollBeforeEmptyOpen,'Closing Draft Center must preserve scroll position');
  assert.equal(await page.locator('#phmsFontToggle').getAttribute('aria-pressed'),fontBeforeEmptyOpen,'Closing Draft Center must preserve font preference');
  assert.equal(await page.locator('#draftPromptDialog').evaluate(el=>el.open),false);

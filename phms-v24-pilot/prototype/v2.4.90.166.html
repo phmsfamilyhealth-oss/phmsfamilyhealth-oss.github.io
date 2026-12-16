@@ -4089,7 +4089,7 @@ function handoffMedicationAfterLiff(){
  // Keep the selected family-person UUID and the authenticated LINE bridge.
  const target=new URL('../medication/v2.4.116.html',location.href),member=resolveAppointmentMemberDeepLink();
  if(member)target.searchParams.set('member',member);
- target.searchParams.set('v','2.4.115');target.searchParams.set('from','liff');
+ target.searchParams.set('v','2.4.116');target.searchParams.set('from','liff');
  location.replace(target.href);return true;
 }
 
@@ -9207,4 +9207,5 @@ html body #draftOpenArea #systemDraftOpen,html body #draftOpenArea #openDraft{bo
 }
 </style>
 
+<style id="phms-v2490166-dialog-closed-state">#draftLibraryDialog.phms-draft-dialog:not([open]){display:none!important}#draftLibraryDialog.phms-draft-dialog[open]{display:flex!important}</style>
 </body></html>
