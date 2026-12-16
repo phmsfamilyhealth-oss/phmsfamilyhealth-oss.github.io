@@ -2,5 +2,5 @@ PHMS Medication Form v2.4.109
 - Header version is plain text at the upper-right, without a badge or border.
 - Font-size and draft-library controls are the only two header actions; both are matching 44px rounded-square buttons.
 - Medication and appointment use the same shared header and draft-library geometry from draft-trigger.css v7.
-- Medication draft library retains the medication pink accent while sharing the same modal dimensions and base surface as appointment.
+- Medication draft library retains the medication pink accent while sharing the same 620px dialog height (bounded by 88dvh) and base surface as appointment.
 - Medication workflow, data schema, and write-permission behavior are unchanged.
