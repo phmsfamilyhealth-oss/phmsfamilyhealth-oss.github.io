@@ -10,12 +10,12 @@ const [layoutCss,choiceCss,medicationHtml,appointmentHtml,browserSmoke,medicatio
  readFile(resolve(base,'medication/index.html'),'utf8'),
  readFile(resolve(base,'prototype/index.html'),'utf8'),
  readFile(resolve(base,'contracts/browser-ux-smoke.mjs'),'utf8'),
- readFile(resolve(base,'medication/v2.4.100.html'),'utf8'),
- readFile(resolve(base,'prototype/v2.4.90.150.html'),'utf8')
+ readFile(resolve(base,'medication/v2.4.101.html'),'utf8'),
+ readFile(resolve(base,'prototype/v2.4.90.151.html'),'utf8')
 ]);
 assert.equal(medicationHtml,medicationVersioned,'Medication index must match the released versioned page');
 assert.equal(appointmentHtml,appointmentVersioned,'Appointment index must match the released versioned page');
-assert.match(medicationHtml,/class="version">v2\.4\.100<\/span>/);
+assert.match(medicationHtml,/class="version">v2\.4\.101<\/span>/);
 assert.match(appointmentHtml,/id="phmsUiVersion" class="phms-ui-version">v2\.4\.90\.\d+<\/span>/);
 assert.ok(medicationHtml.includes('choice-section.css?v=1'));
 assert.ok(appointmentHtml.includes('choice-section.css?v=1'));

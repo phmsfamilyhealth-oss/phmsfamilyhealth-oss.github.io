@@ -44,3 +44,15 @@ test('medication Draft Center is in the header beside the retained font-size con
  assert.match(page,/draftListOpen=true;syncDraftPanel\(\);showMedDialog\('medDraftDialog'\)/);
  assert.doesNotMatch(page,/if\(d\.person!==selected\|\|!drafts\.length\)return/);
 });
+
+test('medication Draft Center has a visible retry state and shared compact card hierarchy',()=>{
+ assert.match(page,/draftListLoading=false/);
+ assert.match(page,/draftListLoading\?'⏳':draftListFailed\?'🔄':'📂'/);
+ assert.match(page,/กดปุ่ม 🔄 มุมขวาบนเพื่อลองใหม่/);
+ assert.match(page,/async function loadRealDrafts\(\{prompt=false\}=\{\}\)/);
+ assert.match(page,/await loadRealDrafts\(\)/);
+ assert.match(page,/phms-draft-card-info/);
+ assert.match(page,/phms-draft-card-tools/);
+ assert.doesNotMatch(page,/const who=/);
+ assert.match(page,/function loadMedicationDraftThumbnails/);
+});

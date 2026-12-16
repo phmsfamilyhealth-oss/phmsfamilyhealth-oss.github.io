@@ -814,3 +814,16 @@ test('draft center is in the header and preserves the existing font-size control
  assert.match(script,/if\(loaded&&person===memberId&&person===\$\('personSelect'\)\.value/);
  assert.doesNotMatch(script,/personSection\.after\(draftOpenArea\)/);
 });
+
+test('appointment Draft Center supports retry from the persistent header control and compact photo-backed cards',()=>{
+ assert.match(page,/appointmentDraftListLoading=false,appointmentDraftListFailed=false/);
+ assert.match(page,/appointmentDraftListFailed\?'🔄':'📂'/);
+ assert.match(page,/กดปุ่ม 🔄 มุมขวาบนเพื่อลองใหม่/);
+ assert.match(page,/systemDraftOpen\.addEventListener\('click',async\(\)=>/);
+ assert.match(page,/await loadAppointmentDrafts\(\)/);
+ assert.match(page,/function loadAppointmentDraftThumbnails/);
+ assert.match(page,/notice-/);
+ assert.match(page,/phms-draft-card-info/);
+ assert.match(page,/phms-draft-card-tools/);
+ assert.doesNotMatch(page,/item\.detail==='full'\?'แบบละเอียด'/);
+});

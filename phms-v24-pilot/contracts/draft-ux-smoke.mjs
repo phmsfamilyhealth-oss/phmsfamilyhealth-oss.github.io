@@ -29,7 +29,7 @@ try{
  const errors=[];
  page.on('pageerror',e=>errors.push(e.stack||e.message));
  page.on('console',m=>{if(m.text().startsWith('phms_draft_restore_failed'))console.log('DRAFT_STACK',m.text())});
- let stored=null,storedId=null;
+ let stored=null,storedId=null,draftListFailures=1;
  const calls=[];
  await page.route('https://static.line-scdn.net/liff/edge/2/sdk.js',route=>route.fulfill({
   status:200,contentType:'text/javascript',
@@ -53,27 +53,29 @@ try{
   calls.push(request.action);
   let response;
   if(request.action==='capabilities')response={ok:true,canSave:true};
-  else if(request.action==='draft_list')response={ok:true,drafts:stored&&storedId?[{id:storedId,title:stored.fields?.purpose||'ร่างนัดหมาย',updatedAt:'2026-11-19T01:00:00Z'}]:[]};
+  else if(request.action==='draft_list'&&draftListFailures>0){draftListFailures--;response={ok:false,error:'temporary_unavailable'};}
+  else if(request.action==='draft_list')response={ok:true,drafts:stored&&storedId?[{id:storedId,title:stored.fields?.purpose||'ร่างนัดหมาย',scenario:'booked',date:'2027-01-22',detail:'full',photoCount:2,updatedAt:'2026-11-19T07:05:00Z'}]:[]};
   else if(request.action==='draft_get')response=stored&&storedId?{ok:true,draftId:storedId,draft:stored,updatedAt:'2026-11-19T01:00:00Z'}:{ok:false,error:'draft_not_found'};
-  else if(request.action==='draft_save'){storedId=request.draftId;stored={...request.payload,photos:[]};response={ok:true,draftId:storedId};}
+  else if(request.action==='draft_save'){storedId=request.draftId;stored={...request.payload,photos:[{slot:'notice-1',url:'https://mock-phms.invalid/notice-1.svg',name:'ใบใบนัดเดิม.svg',mimeType:'image/svg+xml',createdAt:'2026-11-18T07:00:00Z'},{slot:'notice-2',url:'https://mock-phms.invalid/notice-2.svg',name:'ใบใบนัดล่าสุด.svg',mimeType:'image/svg+xml',createdAt:'2026-11-19T07:00:00Z'}]};response={ok:true,draftId:storedId};}
   else if(request.action==='draft_delete'){stored=null;storedId=null;response={ok:true};}
   else response={ok:false,error:'unsupported_action'};
   await route.fulfill({status:response.ok?200:400,contentType:'application/json',
    headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify(response)});
  });
+ await page.route('https://mock-phms.invalid/**',route=>route.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="4" height="4"><rect width="4" height="4" fill="#65482e"/></svg>'}));
  await page.route('**/functions/v1/phms-v24-family-reschedule-contact',route=>route.fulfill({
   status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify({ok:true,contact:null,canWrite:false})
  }));
  await page.route('**/functions/v1/phms-v24-journey-guide',route=>route.fulfill({
   status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify({ok:true,template:null,canSaveTemplate:false})
  }));
- await page.goto(base+'?view=appointment&v=2.4.90.150&member='+member,{waitUntil:'load'});
+ await page.goto(base+'?view=appointment&v=2.4.90.151&member='+member,{waitUntil:'load'});
  await page.waitForFunction(()=>document.getElementById('personSelect')?.value==='11111111-1111-4111-8111-111111111111');
  try{
   await page.waitForFunction(()=>{
    const area=document.getElementById('draftOpenArea'),button=document.getElementById('systemDraftOpen');
    const editor=document.getElementById('editor');
-   return area&&!area.hidden&&area.parentElement?.classList.contains('phms-header-actions')&&button&&!button.disabled&&editor&&editor.getBoundingClientRect().height>0&&document.querySelector('#draftChoiceList .phms-draft-list-title')?.textContent.includes('ยังไม่มีร่างนัดหมาย');
+   return area&&!area.hidden&&area.parentElement?.classList.contains('phms-header-actions')&&button&&!button.disabled&&editor&&editor.getBoundingClientRect().height>0&&button.getAttribute('aria-label')?.includes('ไม่สำเร็จ')&&button.textContent.includes('🔄');
   },{timeout:8000});
  }catch(error){
   const diagnostic=await page.evaluate(()=>{
@@ -106,9 +108,16 @@ try{
  assert.match(layout.saveText,/บันทึกไว้กรอกต่อ/);
  assert.match(layout.openLabel,/คลังร่างนัดหมาย/);
 
- // A verified empty library is hidden and does not interrupt entry.
+ // A transient failure stays on the same header button; tapping it retries the list request.
  assert.equal(stored,null);
  assert.equal(await page.locator('#draftOpenArea').evaluate(el=>el.hidden),false);
+ assert.match(await page.locator('#systemDraftOpen').getAttribute('aria-label'),/ไม่สำเร็จ/);
+ assert.equal(await page.locator('#systemDraftOpen .phms-draft-count').evaluate(el=>el.textContent),'!');
+ assert.equal(await page.locator('#systemDraftOpen').isDisabled(),false);
+ await page.locator('#systemDraftOpen').click();
+ await page.waitForFunction(()=>document.getElementById('draftLibraryDialog').open);
+ assert.ok(calls.filter(x=>x==='draft_list').length>=2,'Clicking the warning folder retries the draft-list request');
+ assert.match(await page.locator('#draftChoiceList').textContent(),/ยังไม่มีร่างนัดหมาย/);
  assert.equal(await page.locator('#systemDraftOpen .phms-draft-count').evaluate(el=>el.hidden),true);
  const fontBeforeEmptyOpen=await page.locator('#phmsFontToggle').getAttribute('aria-pressed');
  const scrollBeforeEmptyOpen=await page.evaluate(()=>window.scrollY);
@@ -134,6 +143,15 @@ try{
  await page.locator('#systemDraftOpen').click();
  await page.waitForFunction(()=>document.getElementById('draftLibraryDialog').open&&document.querySelectorAll('#draftChoiceList .phms-draft-list-item').length===1);
  assert.equal(await page.locator('#draftChoiceList .phms-draft-card').count(),1,'Drafts render as consistent library cards');
+ await page.waitForFunction(()=>document.querySelector('#draftChoiceList .phms-draft-card-icon img')?.getAttribute('src')?.includes('notice-2.svg'));
+ const draftCard=page.locator('#draftChoiceList .phms-draft-card').first();
+ assert.doesNotMatch(await draftCard.textContent(),/2027-01-22|แบบละเอียด/,'Date and mode are omitted from the compact card');
+ assert.match(await draftCard.locator('.phms-draft-card-time').textContent(),/แก้ไขล่าสุด/,'Last-edited time replaces date/mode metadata');
+ assert.equal((await draftCard.locator('.phms-draft-card-badge').textContent()).trim(),'นัดตามใบนัด','Appointment type badge stays beside the title');
+ assert.equal(await draftCard.locator('.phms-draft-card-meta').count(),0,'No redundant date/mode line');
+ assert.equal(await draftCard.locator('.phms-draft-card-tools .phms-draft-card-detail').count(),1,'Details is boxed in the right-side tools row');
+ assert.equal(await draftCard.locator('.phms-draft-card-tools .phms-draft-card-delete').count(),1,'Delete is at the right-side corner');
+ assert.equal(await draftCard.locator('.phms-draft-card-actions .phms-draft-card-open').count(),1,'Resume remains the full-width primary action');
  assert.match(await page.locator('#draftChoiceList .phms-draft-card-open').first().textContent(),/กรอกต่อ/,'Resume is the primary action');
  assert.ok(await page.locator('#draftChoiceList .phms-draft-card-delete').first().getAttribute('aria-label'),'Delete icon has an accessible label');
  assert.match(await page.locator('#draftLibraryScope').textContent(),/ร่างของ/,'Library is scoped to the selected person');
