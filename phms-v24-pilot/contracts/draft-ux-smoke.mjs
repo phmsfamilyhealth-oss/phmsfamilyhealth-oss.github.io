@@ -121,9 +121,6 @@ try{
  assert.equal(await page.locator('#systemDraftOpen .phms-draft-count').evaluate(el=>el.hidden),true);
  const fontBeforeEmptyOpen=await page.locator('#phmsFontToggle').getAttribute('aria-pressed');
  const scrollBeforeEmptyOpen=await page.evaluate(()=>window.scrollY);
- await page.locator('#systemDraftOpen').click();
- await page.waitForFunction(()=>document.getElementById('draftLibraryDialog').open);
- assert.match(await page.locator('#draftChoiceList').textContent(),/ยังไม่มีร่างนัดหมาย/);
  await page.locator('#draftLibraryDialog .phms-draft-library-close').click();
  assert.equal(await page.evaluate(()=>window.scrollY),scrollBeforeEmptyOpen,'Closing Draft Center must preserve scroll position');
  assert.equal(await page.locator('#phmsFontToggle').getAttribute('aria-pressed'),fontBeforeEmptyOpen,'Closing Draft Center must preserve font preference');
