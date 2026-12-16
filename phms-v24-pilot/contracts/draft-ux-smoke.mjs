@@ -6,6 +6,8 @@ import { chromium } from 'playwright';
 
 // Synthetic, offline-integration check: no real LINE, Supabase patient data, or writes.
 const root=process.cwd();
+const medicationSource=await readFile(resolve(root,'phms-v24-pilot/medication/v2.4.116.html'),'utf8');
+for(const token of ['phmsHeaderModeToggle','phmsHeaderMoreToggle','draftVisibleCount+10','กำลังโหลดร่างที่เก่ากว่า','height:min(460px,64dvh)'])assert.ok(medicationSource.includes(token),'Medication form missing '+token);
 const server=createServer(async (req,res)=>{
  try{
   const pathname=decodeURIComponent(new URL(req.url,'http://127.0.0.1').pathname);
@@ -29,7 +31,7 @@ try{
  const errors=[];
  page.on('pageerror',e=>errors.push(e.stack||e.message));
  page.on('console',m=>{if(m.text().startsWith('phms_draft_restore_failed'))console.log('DRAFT_STACK',m.text())});
- let stored=null,storedId=null,draftListFailures=2,delayDraftGet=false;
+ let stored=null,storedId=null,draftListFailures=2,delayDraftGet=false,manyDrafts=false;
  const calls=[];
  await page.route('https://static.line-scdn.net/liff/edge/2/sdk.js',route=>route.fulfill({
   status:200,contentType:'text/javascript',
@@ -54,6 +56,7 @@ try{
   let response;
   if(request.action==='capabilities')response={ok:true,canSave:true};
   else if(request.action==='draft_list'&&draftListFailures>0){draftListFailures--;response={ok:false,error:'temporary_unavailable'};}
+  else if(request.action==='draft_list'&&manyDrafts)response={ok:true,drafts:Array.from({length:25},(_,i)=>({id:'00000000-0000-4000-8000-'+String(i+1).padStart(12,'0'),title:'ร่างนัดหมาย '+(i+1),scenario:'booked',date:'2027-01-22',detail:'simple',updatedAt:'2026-11-'+String(19-Math.floor(i/2)).padStart(2,'0')+'T07:05:00Z'}))};
   else if(request.action==='draft_list')response={ok:true,drafts:stored&&storedId?[{id:storedId,title:stored.fields?.purpose||'ร่างนัดหมาย',scenario:'booked',date:'2027-01-22',detail:'full',photoCount:2,updatedAt:'2026-11-19T07:05:00Z'}]:[]};
   else if(request.action==='draft_get'){if(delayDraftGet)await new Promise(resolve=>setTimeout(resolve,700));response=stored&&storedId?{ok:true,draftId:storedId,draft:stored,updatedAt:'2026-11-19T01:00:00Z'}:{ok:false,error:'draft_not_found'};}
   else if(request.action==='draft_save'){storedId=request.draftId;stored={...request.payload,photos:[{slot:'notice-1',url:'https://mock-phms.invalid/notice-1.svg',name:'ใบใบนัดเดิม.svg',mimeType:'image/svg+xml',createdAt:'2026-11-18T07:00:00Z'},{slot:'notice-2',url:'https://mock-phms.invalid/notice-2.svg',name:'ใบใบนัดล่าสุด.svg',mimeType:'image/svg+xml',createdAt:'2026-11-19T07:00:00Z'}]};response={ok:true,draftId:storedId};}
@@ -69,12 +72,13 @@ try{
  await page.route('**/functions/v1/phms-v24-journey-guide',route=>route.fulfill({
   status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify({ok:true,template:null,canSaveTemplate:false})
  }));
- await page.goto(base+'?view=appointment&v=2.4.90.165&member='+member,{waitUntil:'load'});
+ await page.goto(base+'?view=appointment&v=2.4.90.166&member='+member,{waitUntil:'load'});
  await page.waitForFunction(()=>document.getElementById('personSelect')?.value==='11111111-1111-4111-8111-111111111111');
  await page.waitForFunction(()=>{
-  const area=document.getElementById('draftOpenArea'),button=document.getElementById('systemDraftOpen'),editor=document.getElementById('editor');
-  return area&&!area.hidden&&area.parentElement?.classList.contains('phms-header-action-buttons')&&button&&!button.disabled&&editor&&editor.getBoundingClientRect().height>0&&button.dataset.listState==='error';
+  const area=document.getElementById('draftOpenArea'),button=document.getElementById('systemDraftOpen'),editor=document.getElementById('editor'),menu=document.getElementById('phmsHeaderMoreMenu');
+  return area&&!area.hidden&&menu?.contains(area)&&button&&!button.disabled&&editor&&editor.getBoundingClientRect().height>0&&button.dataset.listState==='error';
  },{timeout:8000});
+ const openDraftLibrary=async()=>{await page.locator('#phmsHeaderMoreToggle').click();await page.locator('#systemDraftOpen').click();};
  const layout=await page.evaluate(()=>{
   const open=document.getElementById('draftOpenArea'),save=document.getElementById('systemDraftBar');
   const review=document.getElementById('review');
@@ -97,13 +101,27 @@ try{
  assert.equal(layout.oldControlAbsent,true,'Do not show redundant draft person selector');
  assert.match(layout.saveText,/บันทึกไว้กรอกต่อ/);
  assert.match(layout.openLabel,/คลังร่างนัดหมาย/);
+ const headerButtonSizes=await page.evaluate(()=>['systemDraftSave','phmsHeaderModeToggle','phmsHeaderMoreToggle'].map(id=>{const r=document.getElementById(id).getBoundingClientRect();return [Math.round(r.width),Math.round(r.height)];}));
+ assert.deepEqual(headerButtonSizes,[[44,44],[44,44],[44,44]],'The three header actions use equal square targets');
+ const originalMode=await page.locator('#detail').inputValue();
+ await page.locator('#phmsHeaderModeToggle').click();
+ assert.notEqual(await page.locator('#detail').inputValue(),originalMode,'The center button toggles Simple/Detail mode');
+ await page.locator('#phmsHeaderModeToggle').click();
+ assert.equal(await page.locator('#detail').inputValue(),originalMode);
+ await page.locator('#phmsHeaderMoreToggle').click();
+ assert.equal(await page.locator('#phmsHeaderMoreMenu #phmsFontToggle').count(),1);
+ assert.equal(await page.locator('#phmsHeaderMoreMenu #draftOpenArea').count(),1);
+ assert.equal(await page.locator('#phmsHeaderMoreMenu #resetAppointmentDraft').count(),1);
+ await page.locator('#resetAppointmentDraft').click();
+ await page.waitForFunction(()=>document.getElementById('resetAppointmentDialog').open);
+ await page.locator('#cancelAppointmentReset').click();
 
  // The folder icon stays stable; loading and retry feedback live inside the library.
  assert.equal(stored,null);
  assert.equal(await page.locator('#draftOpenArea').evaluate(el=>el.hidden),false);
  assert.ok((await page.locator('#systemDraftOpen').textContent()).includes('📂'));
  assert.equal(await page.locator('#systemDraftOpen .phms-draft-count').evaluate(el=>el.hidden),true);
- await page.locator('#systemDraftOpen').click();
+ await openDraftLibrary();
  await page.waitForFunction(()=>document.getElementById('draftLibraryDialog').open);
  await page.waitForFunction(()=>document.querySelector('#draftChoiceList [data-retry-drafts]'));
  assert.match(await page.locator('#draftChoiceList').textContent(),/ยังโหลดคลังร่างไม่สำเร็จ/);
@@ -140,7 +158,7 @@ try{
 
  // A new unsaved value must not be silently replaced: show a clear confirmation.
  await page.locator('#purpose').evaluate(el=>{el.value='ข้อความที่ยังไม่ได้เก็บ';el.dispatchEvent(new Event('input',{bubbles:true}));});
- await page.locator('#systemDraftOpen').click();
+ await openDraftLibrary();
  await page.waitForFunction(()=>document.getElementById('draftLibraryDialog').open&&document.querySelectorAll('#draftChoiceList .phms-draft-list-item').length===1);
  assert.equal(await page.locator('#draftChoiceList .phms-draft-card').count(),1,'Drafts render as consistent library cards');
  await page.waitForFunction(()=>document.querySelector('#draftChoiceList .phms-draft-card-icon img')?.getAttribute('src')?.includes('notice-2.svg'));
@@ -177,7 +195,7 @@ try{
  assert.equal(await page.locator('#personSelect').inputValue(),member);
  assert.equal(await page.locator('#draftManagement').evaluate(el=>el.hidden),false);
 
- await page.locator('#systemDraftOpen').click();
+ await openDraftLibrary();
  await page.waitForFunction(()=>document.getElementById('draftLibraryDialog').open);
  await page.locator('#systemDraftDelete').click();
  await page.waitForFunction(()=>document.getElementById('draftDeleteDialog').open);
@@ -189,6 +207,17 @@ try{
  assert.equal(await page.locator('#systemDraftOpen .phms-draft-count').evaluate(el=>el.hidden),true);
  assert.equal(await page.locator('#draftManagement').evaluate(el=>el.hidden),true);
  assert.equal(await page.locator('#purpose').inputValue(),'ตรวจเข่าครั้งแรก','Deleting stored draft must not clear current form');
+ manyDrafts=true;
+ await openDraftLibrary();
+ await page.waitForFunction(()=>document.querySelectorAll('#draftChoiceList .phms-draft-list-item').length===12);
+ const draftScroll=page.locator('#draftChoiceList');
+ await draftScroll.evaluate(el=>{el.scrollTop=el.scrollHeight;el.dispatchEvent(new Event('scroll',{bubbles:true}));});
+ await page.waitForFunction(()=>!!document.querySelector('#draftChoiceList .phms-draft-more-state'));
+ await page.waitForFunction(()=>document.querySelectorAll('#draftChoiceList .phms-draft-list-item').length===22);
+ await draftScroll.evaluate(el=>{el.scrollTop=el.scrollHeight;el.dispatchEvent(new Event('scroll',{bubbles:true}));});
+ await page.waitForFunction(()=>document.querySelectorAll('#draftChoiceList .phms-draft-list-item').length===25);
+ assert.equal(await page.locator('#draftChoiceList .phms-draft-more-state').count(),0,'The loading indicator disappears after older drafts render');
+ await page.locator('#draftLibraryDialog .phms-draft-library-close').click();
  assert.ok(calls.includes('draft_list')&&calls.includes('draft_get')&&calls.includes('draft_save')&&calls.includes('draft_delete'));
  console.log('PHMS_DRAFT_UI_OK',JSON.stringify({layout,calls,scriptErrors:errors}));
  await context.close();

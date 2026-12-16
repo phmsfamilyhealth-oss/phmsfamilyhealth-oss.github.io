@@ -1,0 +1,7 @@
+PHMS Medication Form v2.4.116
+
+- Compact the draft-library dialog and reduce the medication form header size.
+- Replace the separate header controls with three equal 44px actions: save draft, Simple/Detail toggle, and More.
+- Move font size, draft library, and reset into the More menu.
+- Render the first 12 drafts and reveal 10 older entries per scroll, with a bottom loading indicator.
+- The current medication draft endpoint returns up to 50 drafts per request; this release progressively displays the returned list.
