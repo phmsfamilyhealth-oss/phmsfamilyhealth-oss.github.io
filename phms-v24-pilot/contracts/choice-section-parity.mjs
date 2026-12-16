@@ -15,8 +15,8 @@ const [layoutCss,choiceCss,medicationHtml,appointmentHtml,browserSmoke,medicatio
 ]);
 assert.equal(medicationHtml,medicationVersioned,'Medication index must match the released versioned page');
 assert.equal(appointmentHtml,appointmentVersioned,'Appointment index must match the released versioned page');
-assert.match(medicationHtml,/class="version">v2\.4\.105<\/span>/);
-assert.match(appointmentHtml,/id="phmsUiVersion" class="phms-ui-version">v2\.4\.90\.155<\/span>/);
+assert.match(medicationHtml,/class="version">v2\.4\.106<\/span>/);
+assert.match(appointmentHtml,/id="phmsUiVersion" class="phms-ui-version">v2\.4\.90\.156<\/span>/);
 assert.ok(medicationHtml.includes('choice-section.css?v=1'));
 assert.ok(appointmentHtml.includes('choice-section.css?v=1'));
 assert.ok(medicationHtml.includes('form-method-section'),'Medication method selector must be its own section');
