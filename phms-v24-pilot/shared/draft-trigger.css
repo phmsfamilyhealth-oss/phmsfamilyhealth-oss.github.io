@@ -1,4 +1,4 @@
-/* PHMS shared header controls and Draft Center geometry v11. */
+/* PHMS shared header controls and Draft Center geometry v12. */
 html body #edit#edit .header-top,html body #editor#editor .phms-appointment-header .phms-appointment-header-top{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:start!important;gap:8px!important}
 html body :is(#edit,#editor) .phms-header-actions{display:flex!important;flex-direction:column!important;align-items:flex-end!important;justify-content:flex-start!important;gap:5px!important;width:auto!important;min-width:0!important;max-width:none!important;flex:0 0 auto!important}
 html body :is(#edit,#editor) .phms-header-actions>.version,html body :is(#edit,#editor) .phms-header-actions>.phms-ui-version{display:block!important;box-sizing:border-box!important;flex:none!important;width:auto!important;min-width:0!important;max-width:none!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:var(--phms-version-ink)!important;font:600 11px/1.2 system-ui,"Noto Sans Thai",sans-serif!important;font-variant-numeric:tabular-nums!important;white-space:nowrap!important;text-align:right!important}
@@ -78,3 +78,16 @@ html body #draftLibraryDialog .phms-draft-retry,html body #medDraftDialog .phms-
  #draftLibraryDialog .phms-draft-card-detail,#medDraftDialog .phms-draft-card-detail{min-width:78px!important;height:36px!important;min-height:36px!important;padding:4px 6px!important;font-size:.77rem!important}
  #draftLibraryDialog .phms-draft-card-delete,#medDraftDialog .phms-draft-card-delete{flex-basis:36px!important;width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important}
 }
+
+/* PHMS shared header + Draft Center parity v12. */
+html body .phms-header-action-buttons #phmsFontToggle[aria-pressed="true"]{border-color:var(--phms-action-border)!important;background:var(--phms-action-bg)!important;color:var(--phms-action-ink)!important}
+html body .phms-header-action-buttons #phmsFontToggle .font-symbol{font-size:20px!important;font-weight:400!important;line-height:1!important}
+html body #draftLibraryDialog.phms-draft-library,html body #medDraftDialog.phms-draft-library{width:min(94vw,620px)!important;max-width:620px!important;height:min(620px,88dvh)!important;min-height:min(620px,88dvh)!important;max-height:88dvh!important;border:1px solid #d8b0ba!important;border-radius:20px!important;background:#fff9fa!important;color:#38272d!important;box-shadow:0 22px 70px #32151d35!important}
+html body #draftLibraryDialog.phms-draft-library{--phms-draft-accent:#963f50;--phms-draft-accent-soft:#f8e9ed;--phms-draft-accent-border:#d8b0ba;--phms-draft-accent-text:#74434f}
+html body #draftLibraryDialog .phms-draft-library-header,html body #medDraftDialog .phms-draft-library-header{border-bottom:1px solid #ead6dc!important}
+html body #draftLibraryDialog .phms-draft-library-heading h3,html body #medDraftDialog .phms-draft-library-heading h3{color:#522e38!important}
+html body #draftLibraryDialog .phms-draft-library-heading p,html body #medDraftDialog .phms-draft-library-heading p{color:#78646a!important}
+html body #draftLibraryDialog .phms-draft-library-close,html body #medDraftDialog .phms-draft-library-close{border-color:#e5cbd2!important;color:#74434f!important}
+html body #draftLibraryDialog .phms-draft-empty strong,html body #medDraftDialog .phms-draft-empty strong{color:#522e38!important}
+html body #draftLibraryDialog .phms-draft-empty,html body #medDraftDialog .phms-draft-empty,html body #draftLibraryDialog .phms-draft-state,html body #medDraftDialog .phms-draft-state{color:#78646a!important}
+html body #draftLibraryDialog .phms-draft-library-actions,html body #medDraftDialog .phms-draft-library-actions{border-top-color:#ead6dc!important;background:#fff9fa!important}

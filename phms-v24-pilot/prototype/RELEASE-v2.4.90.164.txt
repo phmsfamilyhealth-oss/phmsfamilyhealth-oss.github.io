@@ -1,0 +1,9 @@
+PHMS Appointment Form v2.4.90.164
+
+- Header version is plain unboxed text.
+- Exactly two square header actions remain: font-size (🔠) and draft library (📂), equal 44px targets.
+- Font-size active state no longer fills the square; it keeps the same light square treatment as the folder action.
+- Draft Library dialog now uses the same 620px / 94vw width, 620px / 88dvh height, border, radius, spacing, and pink medication dialog palette.
+- Appointment dialog retains appointment workflow behavior; only shared visual geometry and dialog palette are normalized.
+- Shared header and Draft Center CSS cache updated to v12.
+- No database schema, authorization, or save-flow changes.

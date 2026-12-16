@@ -1,0 +1,7 @@
+PHMS Medication Form v2.4.114
+
+- Header version is plain unboxed text.
+- Exactly two square header actions remain: font-size (🔠) and draft library (📂), equal 44px targets.
+- Font-size active state no longer fills the square; it keeps the same light square treatment as the folder action.
+- Shared header and Draft Center CSS cache updated to v12.
+- No medication workflow, database schema, authorization, or save-flow changes.
