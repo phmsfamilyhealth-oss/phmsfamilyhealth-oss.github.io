@@ -810,7 +810,7 @@ test('draft center is in the header and preserves the existing font-size control
  assert.ok(page.includes('<div class="phms-header-actions"><div class="phms-font-tools">'));
  assert.ok(page.includes('id="phmsFontToggle"'));
  assert.match(script,/document\.querySelector\('\.phms-header-actions'\)\.append\(draftOpenArea\)/);
- assert.match(script,/count\.hidden=!failed&&appointmentDraftRows\.length===0/);
+ assert.match(script,/count\.hidden=!loading&&!appointmentDraftListFailed&&appointmentDraftRows\.length===0/);
  assert.match(script,/if\(loaded&&person===memberId&&person===\$\('personSelect'\)\.value/);
  assert.doesNotMatch(script,/personSection\.after\(draftOpenArea\)/);
 });

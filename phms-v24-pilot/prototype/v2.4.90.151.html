@@ -4067,7 +4067,7 @@ function restartLineAuthentication(manual=false){
   const view=resolveLiffEntryParam('view')||(document.documentElement.dataset.phmsEntry==='medication'?'medication':'appointment');
   target.searchParams.set('view',view);
   const member=resolveAppointmentMemberDeepLink();if(member)target.searchParams.set('member',member);
-  const version=resolveLiffEntryParam('version')||(view==='medication'?'2.4.100':'2.4.90.151');
+  const version=resolveLiffEntryParam('version')||(view==='medication'?'2.4.101':'2.4.90.151');
   target.searchParams.set('v',version);
   location.replace(target.href);return true;
  }
