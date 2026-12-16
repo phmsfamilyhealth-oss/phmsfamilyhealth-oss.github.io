@@ -7904,7 +7904,7 @@ draftLibraryDialog.append(draftLibraryHeader,draftLibraryScope,draftLibraryCount
 const draftPromptDialog=document.createElement('dialog');draftPromptDialog.id='draftPromptDialog';draftPromptDialog.className='phms-draft-dialog';
 const draftPromptTitle=document.createElement('h3');draftPromptTitle.textContent='พบร่างนัดหมายของบุคคลนี้';
 const draftPromptText=document.createElement('p');draftPromptText.id='draftPromptText';
-const draftPromptLatestSummary=document.createElement('p');draftPromptLatestSummary.className='help';
+const draftPromptLatestSummary=document.createElement('p');draftPromptLatestSummary.id='draftPromptLatestSummary';draftPromptLatestSummary.className='help';
 const draftPromptLatest=draftButton('✏️ กรอกต่อจากร่างล่าสุด');draftPromptLatest.classList.add('phms-draft-accept');
 const draftPromptNew=draftButton('＋ เริ่มกรอกนัดใหม่');
 const draftPromptActions=document.createElement('div');draftPromptActions.className='phms-draft-dialog-actions';draftPromptActions.append(draftPromptLatest,draftPromptNew);
