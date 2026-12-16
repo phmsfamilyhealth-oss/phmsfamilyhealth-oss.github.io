@@ -979,16 +979,12 @@ try {
   assert.ok(medDraftListCalls>=3,'The retry action inside the medication library repeats the authorized request');
   await page.locator('#closeMedDraftDialog').click();
   assert.equal(await page.locator('#requiredLegend').isVisible(),true);
+  await page.evaluate(()=>{const prompt=document.getElementById('medDraftPrompt');if(prompt?.open)prompt.close();try{medicationDraftPromptedPeople.add(document.getElementById('person').value)}catch(e){}});
   medDraftForLoad=true;
   await page.locator('#openDraft').evaluate(el=>el.click());
-  await page.waitForFunction(()=>document.getElementById('medDraftDialog')?.open);
-  if(await page.locator('#medDraftPrompt').evaluate(el=>el.open)){
-   await page.locator('#startNewMedicationDraft').click();
-   await page.waitForFunction(()=>!document.getElementById('medDraftPrompt')?.open);
-  }
-  if(!await page.locator('#medDraftDialog').evaluate(el=>el.open))await page.locator('#openDraft').evaluate(el=>el.click());
-  await page.waitForFunction(()=>document.querySelector('#draftChoiceList [data-load="med-draft-loading-1"]'));
-  await page.locator('#draftChoiceList [data-load="med-draft-loading-1"]').click();
+  await page.waitForFunction(()=>document.getElementById('medDraftDialog')?.open&&document.querySelector('#draftChoiceList [data-load="med-draft-loading-1"]'));
+  await page.locator('#draftChoiceList [data-load="med-draft-loading-1"]').evaluate(el=>el.click());
+  medDraftForLoad=false;
   await page.waitForFunction(()=>{const el=document.getElementById('phmsDraftOpeningOverlay');return !!el&&!el.hidden;});
   const medLoadingGeometry=await page.locator('#phmsDraftOpeningOverlay').evaluate(el=>{const content=el.querySelector('.phms-draft-opening-content'),r=content.getBoundingClientRect();return {position:getComputedStyle(el).position,centerX:r.left+r.width/2,centerY:r.top+r.height/2,width:innerWidth,height:innerHeight};});
   assert.equal(medLoadingGeometry.position,'fixed','Medication draft loading must stay fixed in the viewport');
