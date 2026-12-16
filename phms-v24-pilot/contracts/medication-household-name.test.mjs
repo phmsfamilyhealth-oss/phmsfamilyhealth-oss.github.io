@@ -52,7 +52,8 @@ test('medication Draft Center has a visible retry state and shared compact card 
  assert.doesNotMatch(page,/draftListLoading\?'⏳':draftListFailed\?'🔄':'📂'/);
  assert.match(page,/medicationDraftListState\('loading'\)/);
  assert.match(page,/medicationDraftListState\('error'\)/);
- assert.match(page,/กดปุ่ม 🔄 มุมขวาบนเพื่อลองใหม่/);
+ assert.match(page,/ยังโหลดคลังร่างไม่สำเร็จ/);
+ assert.match(page,/ลองโหลดอีกครั้ง/);
  assert.match(page,/async function loadRealDrafts\(\{prompt=false\}=\{\}\)/);
  assert.match(page,/await loadRealDrafts\(\)/);
  assert.match(page,/phms-draft-card-info/);
