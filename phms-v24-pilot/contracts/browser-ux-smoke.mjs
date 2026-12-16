@@ -939,6 +939,13 @@ try {
   assert.equal(await page.locator('#lineHint').isVisible(),false,'Successful medication connection banner must disappear');
   medDraftListFailures=1;
   await page.locator('#openDraft').click();
+  await page.waitForTimeout(500);
+  console.log('BROWSER_MEDICATION_DRAFT_RETRY_DIAGNOSTIC',JSON.stringify({
+   calls:medDraftListCalls,
+   header:await page.locator('#headerPerson').textContent(),
+   button:await page.locator('#openDraft').evaluate(el=>({disabled:el.disabled,label:el.getAttribute('aria-label'),text:el.textContent,busy:el.getAttribute('aria-busy')})),
+   lineHint:await page.locator('#lineHint').textContent()
+  }));
   await page.waitForFunction(()=>document.getElementById('openDraft')?.getAttribute('aria-label')?.includes('ไม่สำเร็จ')&&document.getElementById('openDraft')?.textContent.includes('🔄'),null,{timeout:8000});
   assert.equal(await page.locator('#openDraft').isDisabled(),false,'Failed draft list leaves the header retry button enabled');
   await page.locator('#openDraft').click();
