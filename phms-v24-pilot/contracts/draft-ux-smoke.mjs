@@ -208,6 +208,8 @@ try{
  assert.equal(await page.locator('#systemDraftOpen .phms-draft-count').evaluate(el=>el.hidden),true);
  assert.equal(await page.locator('#draftManagement').evaluate(el=>el.hidden),true);
  assert.equal(await page.locator('#purpose').inputValue(),'ตรวจเข่าครั้งแรก','Deleting stored draft must not clear current form');
+ await page.locator('#draftLibraryDialog .phms-draft-library-close').click();
+ await page.waitForFunction(()=>!document.getElementById('draftLibraryDialog').open);
  manyDrafts=true;
  await openDraftLibrary();
  await page.waitForFunction(()=>document.querySelectorAll('#draftChoiceList .phms-draft-list-item').length===12);
