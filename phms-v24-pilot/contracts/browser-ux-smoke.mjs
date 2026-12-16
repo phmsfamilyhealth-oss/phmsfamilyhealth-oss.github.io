@@ -222,7 +222,7 @@ try {
    for(const width of [360,390,680]){
     await page.setViewportSize({width,height:844});await layoutPage.setViewportSize({width,height:844});
     for(const size of ['normal','large']){
-     for(const p of [page,layoutPage])if(await p.locator('html').getAttribute('data-phms-type')!==size)await p.locator('#phmsFontToggle').click();
+     for(const p of [page,layoutPage])if(await p.locator('html').getAttribute('data-phms-type')!==size)await clickHeaderFont(p);
      const actual=await layoutMetrics(page,false),other=await layoutMetrics(layoutPage,true);
      console.log('SHARED_FORM_METRICS',width,size,JSON.stringify({appointment:actual,medication:other}));
      assert.deepEqual(actual,other,'Shared form geometry must match at '+width+'px '+size);
