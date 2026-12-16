@@ -316,7 +316,7 @@ try {
     const current=await fontSnapshot();
     assert.equal(current.menuOpen,true);
     assert.equal(current.height,44,'Font menu item keeps a 44px touch target');
-    assert.ok(current.width>current.folderWidth,'Font control is a full-width menu row, not a fourth header button');
+    assert.ok(current.width>=180&&current.width>current.folderWidth,'Font control is a full-width menu row, not a fourth header button');
     assert.equal(current.border,'1px');assert.equal(current.radius,'10px');
     assert.equal(current.versionTag,'SPAN');
     assert.equal(current.versionBg,'rgba(0, 0, 0, 0)');assert.equal(current.versionBorder,'0px');
