@@ -288,10 +288,14 @@ try {
   const fontToggle=page.locator('#phmsFontToggle');
   const fontSnapshot=()=>fontToggle.evaluate(el=>{
    const style=getComputedStyle(el),pill=getComputedStyle(el,'::before'),rect=el.getBoundingClientRect();
-   return {pressed:el.getAttribute('aria-pressed'),height:rect.height,width:rect.width,
+   const version=document.getElementById('phmsUiVersion').getBoundingClientRect();
+   const folder=document.getElementById('draftOpenArea').getBoundingClientRect();
+   return {pressed:el.getAttribute('aria-pressed'),height:rect.height,width:rect.width,left:rect.left,right:rect.right,centerY:rect.top+rect.height/2,
     bg:style.backgroundColor,border:style.borderTopWidth,pillBg:pill.backgroundColor,
     top:parseFloat(pill.top),bottom:parseFloat(pill.bottom),
-    versionWidth:document.getElementById('phmsUiVersion').getBoundingClientRect().width};
+    versionLeft:version.left,versionRight:version.right,versionCenterY:version.top+version.height/2,versionWidth:version.width,
+    folderLeft:folder.left,folderRight:folder.right,folderCenterY:folder.top+folder.height/2,folderWidth:folder.width,
+    versionTag:document.getElementById('phmsUiVersion').tagName};
   });
   const initialFont=await fontSnapshot();
   for(let i=0;i<2;i++){
@@ -299,8 +303,11 @@ try {
    assert.equal(current.bg,'rgba(0, 0, 0, 0)','Font toggle must not have an outer painted background');
    assert.equal(current.border,'0px','Font toggle must not have a second outer border');
    assert.ok(current.height>=44,'Font toggle must retain its touch target');
-   assert.ok(Math.abs(current.width-current.versionWidth)<1,'Font pill and version must align');
-   assert.ok(current.top>0&&current.bottom>0,'Visible pill must be smaller than touch target');
+   assert.equal(current.versionTag,'SPAN','Version must remain a passive label, not an action button');
+   assert.ok(current.versionLeft<current.left&&current.versionRight<=current.left+2,'Version label must appear before the font control');
+   assert.ok(Math.abs(current.centerY-current.versionCenterY)<1,'Version and font controls must align vertically in one horizontal row');
+   assert.ok(current.right<=current.folderLeft+2&&current.folderWidth===44,'Draft folder must be the third aligned 44px control');
+   assert.ok(current.top>0&&current.bottom>0,'Visible font pill must be smaller than its 44px touch target');
    assert.equal(current.pillBg,current.pressed==='true'?'rgb(118, 83, 47)':'rgb(255, 250, 243)');
    await fontToggle.click();
   }

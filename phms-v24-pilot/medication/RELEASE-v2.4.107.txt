@@ -1,0 +1,6 @@
+PHMS Medication Form v2.4.107
+- Header controls are aligned horizontally in the shared order: version label, font-size control, and draft library.
+- Version remains a subdued, non-action label; font and draft controls retain 44px touch targets.
+- The visible font pill is smaller than its touch target and aligns vertically with the version label.
+- Uses shared draft-trigger.css v5 so medication and appointment headers follow one consistent layout.
+- No medication workflow, data schema, or write-permission changes.

@@ -30,7 +30,7 @@ html body .phms-header-actions .phms-font-tools #phmsFontToggle{
  margin:0!important;padding:0 9px!important;gap:5px!important;border-radius:999px!important;white-space:nowrap!important;
 }
 html body .phms-header-actions .phms-font-tools #phmsFontToggle::before{
- content:"";position:absolute;z-index:-1;left:0!important;right:0!important;top:0!important;bottom:0!important;
+ content:"";position:absolute;z-index:-1;left:0!important;right:0!important;top:8px!important;bottom:8px!important;
  border-radius:999px!important;pointer-events:none;
 }
 html body :is(#edit,#editor) .phms-header-actions #draftOpenArea#draftOpenArea{

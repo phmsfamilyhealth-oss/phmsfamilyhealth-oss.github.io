@@ -24,12 +24,12 @@ jobs:
           npx playwright install --with-deps --only-shell chromium
       - name: Verify current versioned form aliases
         run: |
-          grep -q 'v2.4.90.156' phms-v24-pilot/prototype/index.html
-          cmp phms-v24-pilot/prototype/index.html phms-v24-pilot/prototype/v2.4.90.156.html
-          grep -q 'v2.4.106' phms-v24-pilot/medication/index.html
-          cmp phms-v24-pilot/medication/index.html phms-v24-pilot/medication/v2.4.106.html
-          grep -q 'draft-trigger.css?v=4' phms-v24-pilot/prototype/index.html
-          grep -q 'draft-trigger.css?v=4' phms-v24-pilot/medication/index.html
+          grep -q 'v2.4.90.157' phms-v24-pilot/prototype/index.html
+          cmp phms-v24-pilot/prototype/index.html phms-v24-pilot/prototype/v2.4.90.157.html
+          grep -q 'v2.4.107' phms-v24-pilot/medication/index.html
+          cmp phms-v24-pilot/medication/index.html phms-v24-pilot/medication/v2.4.107.html
+          grep -q 'draft-trigger.css?v=5' phms-v24-pilot/prototype/index.html
+          grep -q 'draft-trigger.css?v=5' phms-v24-pilot/medication/index.html
       - name: Verify shared repeat-choice policy
         run: node phms-v24-pilot/contracts/choice-policy.test.mjs
       - name: Verify medication and appointment choice-section geometry parity
