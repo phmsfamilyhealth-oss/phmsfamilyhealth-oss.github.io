@@ -601,12 +601,12 @@ function reconnectMedicationLine(){
  const url=new URL('https://liff.line.me/2011619364-D0xazyre');url.searchParams.set('view','medication');
  const requested=medicationEntryParams.get('member');
  if(requested&&/^[0-9a-f-]{36}$/i.test(requested))url.searchParams.set('member',requested);
- url.searchParams.set('v','2.4.104');location.assign(url.href);
+ url.searchParams.set('v','2.4.105');location.assign(url.href);
 }
 const medicationConnection=window.phmsConnection.controller($('lineHint'));
 function showMedicationConnectionFailure(message){window.phmsConnection.gate('blocked');medicationConnection.fail(message+' · ยังไม่เปิดให้บันทึกจริง');
  $('connectLine').textContent='🔗 เปิดฟอร์มผ่าน LINE / เชื่อมใหม่';
- if(!document.getElementById('safeMedicationPreview')){const link=document.createElement('a');link.id='safeMedicationPreview';link.textContent='เปิดโหมดทดสอบ (ไม่บันทึกข้อมูลจริง)';link.href=location.pathname+'?preview=1&v=2.4.104';link.style.display='block';link.style.margin='12px 0';$('connectLine').after(link);}$('connectLine').hidden=false;$('connectLine').onclick=reconnectMedicationLine;
+ if(!document.getElementById('safeMedicationPreview')){const link=document.createElement('a');link.id='safeMedicationPreview';link.textContent='เปิดโหมดทดสอบ (ไม่บันทึกข้อมูลจริง)';link.href=location.pathname+'?preview=1&v=2.4.105';link.style.display='block';link.style.margin='12px 0';$('connectLine').after(link);}$('connectLine').hidden=false;$('connectLine').onclick=reconnectMedicationLine;
  if(productionEntry){$('personArea').hidden=true;$('fields').hidden=true;$('saveDraft').disabled=true;$('reviewBtn').disabled=true;$('confirm').disabled=true;}
 }
 const LINE_BRIDGE_KEY='phms.medication.lineBridge.v1',LINE_BRIDGE_MAX_AGE=10*60*1000;

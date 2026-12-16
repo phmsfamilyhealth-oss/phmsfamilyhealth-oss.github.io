@@ -39,15 +39,19 @@ test('medication Draft Center is in the header beside the retained font-size con
  assert.ok(page.includes('id="phmsFontToggle"'));
  assert.ok(page.includes('id="draftOpenArea" class="phms-draft-trigger"'));
  assert.ok(page.includes('id="draftFeedback"'));
- assert.match(page,/count\.hidden=!draftListLoading&&!draftListFailed&&drafts\.length===0/);
- assert.match(page,/trigger\.disabled=!personReady\(\)\|\|realDraftBusy\|\|draftListLoading/);
+ assert.match(page,/count\.hidden=drafts\.length===0/);
+ assert.match(page,/trigger\.disabled=!personReady\(\)\|\|realDraftBusy/);
  assert.match(page,/draftListOpen=true;syncDraftPanel\(\);showMedDialog\('medDraftDialog'\)/);
+ assert.match(page,/triggerTitle\.textContent='📂'/);
+ assert.match(page,/dataset\.retryDrafts/);
  assert.doesNotMatch(page,/if\(d\.person!==selected\|\|!drafts\.length\)return/);
 });
 
 test('medication Draft Center has a visible retry state and shared compact card hierarchy',()=>{
  assert.match(page,/draftListLoading=false/);
- assert.match(page,/draftListLoading\?'⏳':draftListFailed\?'🔄':'📂'/);
+ assert.doesNotMatch(page,/draftListLoading\?'⏳':draftListFailed\?'🔄':'📂'/);
+ assert.match(page,/medicationDraftListState\('loading'\)/);
+ assert.match(page,/medicationDraftListState\('error'\)/);
  assert.match(page,/กดปุ่ม 🔄 มุมขวาบนเพื่อลองใหม่/);
  assert.match(page,/async function loadRealDrafts\(\{prompt=false\}=\{\}\)/);
  assert.match(page,/await loadRealDrafts\(\)/);
