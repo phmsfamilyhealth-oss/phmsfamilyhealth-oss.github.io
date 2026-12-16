@@ -703,7 +703,7 @@ test('medication catalog suggestions require explicit label confirmation and pre
 });
 test('appointment medication handoff opens the current released medication version',()=>{
  assert.ok(page.includes("medication/v2.4.109.html"));
- assert.ok(page.includes("target.searchParams.set('v','2.4.108')"));
+ assert.ok(page.includes("target.searchParams.set('v','2.4.109')"));
 });
 
 test('change controls use one bidirectional symbol and medication strength is decimal-only',()=>{
@@ -815,7 +815,7 @@ test('medication schedule, readable units, and existing-appointment linkage are 
 test('draft center is in the header and preserves the existing font-size control',()=>{
  assert.ok(page.includes('<div class="phms-header-actions"><span id="phmsUiVersion" class="phms-ui-version">v2.4.90.159</span><div class="phms-header-action-buttons">'));
  assert.ok(page.includes('class="phms-header-action-buttons"'));
- assert.ok(page.includes('class="phms-draft-dialog phms-draft-library"'));
+ assert.ok(page.includes("draftLibraryDialog.className='phms-draft-dialog phms-draft-library'"));
  assert.ok(page.includes('id="phmsFontToggle"'));
  assert.match(script,/document\.querySelector\('\.phms-header-action-buttons'\)\.append\(draftOpenArea\)/);
  assert.match(script,/count\.hidden=appointmentDraftRows\.length===0/);
