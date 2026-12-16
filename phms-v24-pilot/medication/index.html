@@ -477,7 +477,7 @@ html body #edit #fields .form-type-options>button strong{font-size:var(--phms-ty
 html body #edit #fields .form-type-options>button small{display:block;font-size:var(--phms-type-help);font-weight:500;line-height:1.3;color:#71545d}
 #edit#edit#edit #fields .form-type-options>button.form-custom-option{border-style:dashed!important}
 html body #edit #fields .form-type-options>button[aria-pressed="true"] small{color:#fff}
-/* v2.4.115: readable appointment references and clear treatment metadata. */
+/* v2.4.116: readable appointment references and clear treatment metadata. */
 .appointment-source-list{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;margin:11px 0}
 .appointment-source-option{appearance:none;-webkit-appearance:none;display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:flex-start!important;gap:5px!important;width:100%!important;min-height:0!important;margin:0!important;padding:13px 14px!important;border:1.5px solid var(--med-outline,#b98a96)!important;border-radius:13px!important;background:#fffafb!important;color:#392b30!important;text-align:left!important;font:inherit!important;line-height:1.45!important;white-space:normal!important;overflow-wrap:anywhere!important;box-shadow:none!important}
 .appointment-source-option strong{font-size:1rem;font-weight:750;line-height:1.4;color:#673b48}
@@ -503,7 +503,7 @@ html body #edit #fields .form-type-options>button[aria-pressed="true"] small{col
 #edit #fields .treatment-appointment-reference h4{margin:0 0 7px;font-size:var(--phms-type-label,20px);font-weight:750;line-height:1.4;color:#713746}
 #edit #fields .treatment-appointment-reference>.muted{margin-top:4px}
 </style><link rel="stylesheet" href="../shared/form-required-legend.css?v=1"><link rel="stylesheet" href="../shared/person-picker.css?v=8"><script src="../shared/person-picker.mjs?v=10"></script><script src="../shared/choice-policy.js?v=2"></script><link rel="stylesheet" href="../shared/connection-status.css?v=6"><script src="../shared/connection-status.mjs?v=2"></script><link rel="stylesheet" href="../shared/form-layout.css?v=14"><style id="phms-draft-library-v2">
-/* v2.4.115 — person-scoped card library, resume-first actions, compact delete control. */
+/* v2.4.116 — person-scoped card library, resume-first actions, compact delete control. */
 #medDraftDialog.phms-draft-dialog{width:min(94vw,620px);max-width:620px;height:min(620px,88dvh);min-height:min(620px,88dvh);max-height:88dvh;overflow:hidden;padding:0;border:1px solid #d8b0ba;border-radius:20px;background:#fff9fa;color:#38272d;box-shadow:0 22px 70px #32151d35}
 #medDraftDialog[open]{display:flex;flex-direction:column}
 #medDraftDialog .phms-draft-library-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:18px 18px 12px;border-bottom:1px solid #ead6dc}
@@ -537,7 +537,7 @@ html body #edit #fields .form-type-options>button[aria-pressed="true"] small{col
 
 .med-household-help{margin:6px 0 0!important;font-size:.84rem!important;line-height:1.45!important;color:#806c72!important}
 
-/* v2.4.115 — visible loading and retry states inside the draft library. */
+/* v2.4.116 — visible loading and retry states inside the draft library. */
 #medDraftDialog .phms-draft-state{min-height:210px;justify-content:center;padding:28px 14px;text-align:center}
 #medDraftDialog .phms-draft-state p{margin:0;color:#78646a;font-size:.92rem;line-height:1.5}
 #medDraftDialog .phms-draft-spinner{display:inline-block;width:30px;height:30px;border:3px solid #ead6dc;border-top-color:#963f50;border-radius:50%;animation:phmsDraftSpin .8s linear infinite}
@@ -545,7 +545,7 @@ html body #edit #fields .form-type-options>button[aria-pressed="true"] small{col
 @keyframes phmsDraftSpin{to{transform:rotate(360deg)}}
 </style><link rel="stylesheet" href="../shared/choice-section.css?v=1"><link rel="stylesheet" href="../shared/draft-trigger.css?v=12"></head><body><main><p class="notice phms-connection-status" id="lineHint" role="status" aria-live="polite" data-state="loading" data-theme="medication">⏳ กำลังเปิด LINE… (ขั้นที่ 1/3)</p><button id="connectLine" class="secondary line-connect" type="button" hidden>เชื่อมข้อมูลจาก LINE</button>
 <div class="panel top" id="edit">
-<header class="phms-medication-header"><div class="header-top"><div class="phms-header-identity"><h1>💊 เพิ่มข้อมูลยา</h1><p id="headerPerson" data-phms-person-state="pending">กำลังเตรียมข้อมูล…</p></div><div class="phms-header-actions phms-medication-actions"><span class="version phms-ui-version">v2.4.115</span><div class="phms-header-action-buttons"><div class="phms-font-tools"><button id="phmsFontToggle" type="button" aria-label="ปรับขนาดตัวอักษร" aria-pressed="true"><span class="font-symbol" aria-hidden="true">🔠</span><span data-font-label aria-hidden="true">ตัวใหญ่</span></button></div><div id="draftOpenArea" class="phms-draft-trigger"><button class="secondary full phms-draft-trigger-button" id="openDraft" type="button" aria-label="เปิดคลังร่างข้อมูลยา" title="คลังร่างข้อมูลยา"><span aria-hidden="true">📂</span><span class="phms-draft-count" hidden></span></button></div></div></div></div><div class="seg" id="mode"><button type="button" data-mode="simple" aria-pressed="true">✨ แบบง่าย</button><button type="button" data-mode="detail" aria-pressed="false">🛠️ แบบละเอียด</button></div></header><script>(function(){const root=document.documentElement;const normal=root.dataset.phmsType==='normal';const category=root.dataset.phmsEntry;const button=document.getElementById(category==='medication'&&document.getElementById('startupFontToggle')?'startupFontToggle':'phmsFontToggle');if(button){button.setAttribute('aria-pressed',String(!normal));button.querySelector('[data-font-label]').textContent=normal?'ปกติ':'ตัวใหญ่'}})();</script>
+<header class="phms-medication-header"><div class="header-top"><div class="phms-header-identity"><h1>💊 เพิ่มข้อมูลยา</h1><p id="headerPerson" data-phms-person-state="pending">กำลังเตรียมข้อมูล…</p></div><div class="phms-header-actions phms-medication-actions"><span class="version phms-ui-version">v2.4.116</span><div class="phms-header-action-buttons"><div class="phms-font-tools"><button id="phmsFontToggle" type="button" aria-label="ปรับขนาดตัวอักษร" aria-pressed="true"><span class="font-symbol" aria-hidden="true">🔠</span><span data-font-label aria-hidden="true">ตัวใหญ่</span></button></div><div id="draftOpenArea" class="phms-draft-trigger"><button class="secondary full phms-draft-trigger-button" id="openDraft" type="button" aria-label="เปิดคลังร่างข้อมูลยา" title="คลังร่างข้อมูลยา"><span aria-hidden="true">📂</span><span class="phms-draft-count" hidden></span></button></div></div></div></div><div class="seg" id="mode"><button type="button" data-mode="simple" aria-pressed="true">✨ แบบง่าย</button><button type="button" data-mode="detail" aria-pressed="false">🛠️ แบบละเอียด</button></div></header><script>(function(){const root=document.documentElement;const normal=root.dataset.phmsType==='normal';const category=root.dataset.phmsEntry;const button=document.getElementById(category==='medication'&&document.getElementById('startupFontToggle')?'startupFontToggle':'phmsFontToggle');if(button){button.setAttribute('aria-pressed',String(!normal));button.querySelector('[data-font-label]').textContent=normal?'ปกติ':'ตัวใหญ่'}})();</script>
 <p id="requiredLegend" class="phms-required-legend"><span class="phms-required-mark" aria-hidden="true">*</span> <span>จำเป็นต้องกรอก</span></p>
 <div id="personArea"></div><p id="draftFeedback" role="status" aria-live="polite" hidden></p>
 <dialog id="medDraftDialog" class="med-draft-dialog phms-draft-library"><div class="phms-draft-library-header"><div class="phms-draft-library-heading"><h3>📂 คลังร่างข้อมูลยา</h3><p>เลือกร่างที่บันทึกไว้เพื่อกรอกต่อ หรือเริ่มบันทึกยาใหม่</p></div><button type="button" class="phms-draft-library-close" id="closeMedDraftDialog" aria-label="ปิดคลังร่าง">×</button></div><div class="phms-draft-library-scope" id="medDraftScope">👤 ร่างของบุคคลที่เลือก</div><div class="phms-draft-library-count" id="medDraftCount"></div><div id="draftChoiceList" class="phms-draft-library-list"></div><div class="med-draft-actions phms-draft-library-actions"><button type="button" id="newMedicationFromDraft">＋ เริ่มบันทึกยาใหม่</button></div></dialog>
@@ -601,12 +601,12 @@ function reconnectMedicationLine(){
  const url=new URL('https://liff.line.me/2011619364-D0xazyre');url.searchParams.set('view','medication');
  const requested=medicationEntryParams.get('member');
  if(requested&&/^[0-9a-f-]{36}$/i.test(requested))url.searchParams.set('member',requested);
- url.searchParams.set('v','2.4.115');location.assign(url.href);
+ url.searchParams.set('v','2.4.116');location.assign(url.href);
 }
 const medicationConnection=window.phmsConnection.controller($('lineHint'));
 function showMedicationConnectionFailure(message){window.phmsConnection.gate('blocked');medicationConnection.fail(message+' · ยังไม่เปิดให้บันทึกจริง');
  $('connectLine').textContent='🔗 เปิดฟอร์มผ่าน LINE / เชื่อมใหม่';
- if(!document.getElementById('safeMedicationPreview')){const link=document.createElement('a');link.id='safeMedicationPreview';link.textContent='เปิดโหมดทดสอบ (ไม่บันทึกข้อมูลจริง)';link.href=location.pathname+'?preview=1&v=2.4.115';link.style.display='block';link.style.margin='12px 0';$('connectLine').after(link);}$('connectLine').hidden=false;$('connectLine').onclick=reconnectMedicationLine;
+ if(!document.getElementById('safeMedicationPreview')){const link=document.createElement('a');link.id='safeMedicationPreview';link.textContent='เปิดโหมดทดสอบ (ไม่บันทึกข้อมูลจริง)';link.href=location.pathname+'?preview=1&v=2.4.116';link.style.display='block';link.style.margin='12px 0';$('connectLine').after(link);}$('connectLine').hidden=false;$('connectLine').onclick=reconnectMedicationLine;
  if(productionEntry){$('personArea').hidden=true;$('fields').hidden=true;$('saveDraft').disabled=true;$('reviewBtn').disabled=true;$('confirm').disabled=true;}
 }
 const LINE_BRIDGE_KEY='phms.medication.lineBridge.v1',LINE_BRIDGE_MAX_AGE=10*60*1000;
@@ -617,7 +617,7 @@ function bridgedLineToken(){
 function medicationLineToken(){const token=window.liff?.getIDToken?.()||bridgedLineToken();return medicationLineTokenIsFresh(token)?token:''}
 
 const realSession=()=>lineSessionReady&&isRealPerson(d);
-let draftListEpoch=0;
+let draftListEpoch=0,draftVisibleCount=12,draftMoreLoading=false;
 function setRealDraftBusy(value){realDraftBusy=value;for(const id of ['personArea','fields','mode']){const el=$(id);if(el)el.inert=value}for(const id of ['saveDraft','reviewBtn','back','newMed','openDraft','switchDraft']){const el=$(id);if(el)el.disabled=value}syncDraftPanel();if(!value)syncProgress()}
 function serverDraftPayload(x){const out=clone(x);out.photos=[];out.uiMode=mode;const timed=['ทุกวัน','เฉพาะบางวัน','ตามเงื่อนไข'].includes(out.regimen);if(timed){out.frequency=String(out.times.length);const rows=out.times.map(t=>({dose:String(t.dose||''),unit:resolvedUnit(t,'doseUnit')}));const common=rows.length&&rows.every(t=>t.dose===rows[0].dose&&t.unit===rows[0].unit);if(common){out.dose=rows[0].dose;out.doseUnit=out.times[0].doseUnit||rows[0].unit;out.doseUnitOther=out.times[0].doseUnitOther||''}else{out.dose='';out.doseUnit='';out.doseUnitOther=''}}return out}
 async function medApi(action,extra={}){
@@ -700,7 +700,26 @@ function scheduleMedicationCatalogSearch(value){
  medicationCatalogTimer=setTimeout(async()=>{try{const result=await medApi('medication_search',{query});if(seq!==medicationCatalogSearchSeq||d.person!==personCode||d.name.trim()!==query)return;renderMedicationCatalogResults(Array.isArray(result.items)?result.items:[],query)}catch{if(seq===medicationCatalogSearchSeq&&d.person===personCode)setMedicationCatalogMessage('ค้นหาฐานข้อมูลไม่ได้ชั่วคราว · สามารถกรอกชื่อยาตามฉลากเองได้')}},350);
 }
 function hydrateServerDraft(payload){const base=empty(),x={...base,...payload};for(const k of ['sources','times','days','rules','steps','lots','photos'])x[k]=Array.isArray(payload?.[k])?payload[k]:base[k];x.photos=x.photos.map(p=>({...p,persisted:true}));x.times=x.times.map(t=>({time:'',dose:'',doseUnit:'',doseUnitOther:'',meal:'',...t,dose:String(t.dose||x.dose||''),doseUnit:String(t.doseUnit||x.doseUnit||''),doseUnitOther:String(t.doseUnitOther||x.doseUnitOther||'')}));if(x.form&&!x.route)x.route=routeForForm(x.form);if(!x.times.length)x.times.push({time:'',dose:'',doseUnit:'',doseUnitOther:'',meal:''});return x}
-async function loadRealDrafts({prompt=false}={}){const epoch=++draftListEpoch,owner=d,personCode=d.person;if(!realSession()){drafts=[];draftListFailed=false;draftListLoading=false;syncDraftPanel();return false}draftListLoading=true;syncDraftPanel();try{const data=await medApi('draft_list');if(epoch!==draftListEpoch||d!==owner||d.person!==personCode)return false;if(!Array.isArray(data.drafts))throw Error('invalid_draft_list');draftListFailed=false;drafts=data.drafts.map(x=>({id:x.id,data:{...empty(),person:personCode,name:x.medicationName||x.title||'',householdName:x.householdName||'',kind:x.kind||''},mode:'simple',savedAt:x.updatedAt,photoCount:x.photoCount||0,server:true}));syncDraftPanel();if(prompt)offerMedicationDrafts();return true}catch{if(epoch===draftListEpoch&&d===owner&&d.person===personCode){draftListFailed=true;syncDraftPanel();if(!draftListOpen)clearDraftFeedback();}return false}finally{if(epoch===draftListEpoch&&d===owner&&d.person===personCode){draftListLoading=false;syncDraftPanel();}}}
+async function loadRealDrafts({prompt=false}={}){
+ const epoch=++draftListEpoch,owner=d,personCode=d.person;
+ if(!realSession()){drafts=[];draftVisibleCount=12;draftMoreLoading=false;draftListFailed=false;draftListLoading=false;syncDraftPanel();return false;}
+ draftListLoading=true;draftMoreLoading=false;syncDraftPanel();
+ try{
+  const data=await medApi('draft_list');
+  if(epoch!==draftListEpoch||d!==owner||d.person!==personCode)return false;
+  if(!Array.isArray(data.drafts))throw Error('invalid_draft_list');
+  draftListFailed=false;
+  drafts=data.drafts.map(x=>({id:x.id,data:{...empty(),person:personCode,name:x.medicationName||x.title||'',householdName:x.householdName||'',kind:x.kind||''},mode:'simple',savedAt:x.updatedAt,photoCount:x.photoCount||0,server:true}));
+  draftVisibleCount=12;draftMoreLoading=false;
+  syncDraftPanel();if(prompt)offerMedicationDrafts();return true;
+ }catch{
+  if(epoch===draftListEpoch&&d===owner&&d.person===personCode){draftListFailed=true;syncDraftPanel();if(!draftListOpen)clearDraftFeedback();}
+  return false;
+ }finally{
+  if(epoch===draftListEpoch&&d===owner&&d.person===personCode){draftListLoading=false;syncDraftPanel();}
+ }
+}
+
 function imagePayload(photo){const m=/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/]+={0,2})$/i.exec(String(photo?.data||''));return m?{mimeType:m[1].toLowerCase(),base64:m[2]}:null}
 async function persistRealDraft(){if(!realSession())throw Error('line_session_required');if(photoPending)throw Error('photo_pending');const saved=await medApi('draft_save',{draftId:activeDraftId||undefined,payload:serverDraftPayload(d)});if(!saved.draftId)throw Error('draft_id_missing');activeDraftId=saved.draftId;for(const photo of d.photos){if(photo.persisted)continue;const file=imagePayload(photo);if(!file)throw Error('photo_format_not_supported');const uploaded=await medApi('draft_photo_put',{draftId:activeDraftId,category:photoCategory(photo),scopeHint:photo.scopeHint||'',fileName:photo.name||'รูปยา',...file});const keep=photo.data;Object.assign(photo,uploaded.photo,{data:keep,persisted:true})}await loadRealDrafts();return saved}
 const isRealPerson=x=>linePeople.some(p=>p.id===x.person);
@@ -1095,7 +1114,7 @@ $('personArea').addEventListener('change',async e=>{
  const cached=nextPerson?medicationPersonStateCache.get(nextPerson):null;
  if(cached){d=cloneMedicationPersonState(cached.data);mode=cached.mode||mode;activeDraftId=cached.activeDraftId||''}
  else{d=empty();d.times.push({...arrDefaults.times});d.person=nextPerson;activeDraftId=''}
- d.person=nextPerson;editing=-1;draftListOpen=false;clearDraftFeedback();expandedChoices.clear();expandedFormGroup='';showMethodChoices=false;showFormChoices=false;medicationCatalogNotice='';medicationCatalogSearchSeq++;clearTimeout(medicationCatalogTimer);draftListEpoch++;draftListLoading=false;drafts=[];draftListFailed=false;appointmentSources=[];appointmentSourcesError='';appointmentSourcesLoading=Boolean(realSession());appointmentSourcesPerson=nextPerson;appointmentSourcesSeq++;
+ d.person=nextPerson;editing=-1;draftListOpen=false;clearDraftFeedback();expandedChoices.clear();expandedFormGroup='';showMethodChoices=false;showFormChoices=false;medicationCatalogNotice='';medicationCatalogSearchSeq++;clearTimeout(medicationCatalogTimer);draftListEpoch++;draftListLoading=false;draftVisibleCount=12;draftMoreLoading=false;drafts=[];draftListFailed=false;appointmentSources=[];appointmentSourcesError='';appointmentSourcesLoading=Boolean(realSession());appointmentSourcesPerson=nextPerson;appointmentSourcesSeq++;
  if(nextPerson&&lineSessionReady&&isRealPerson(d))window.phmsRememberPerson?.(nextPerson);
  render();
  if(realSession()){await loadAppointmentSources({silent:true});render();await loadRealDrafts({prompt:!cached});}
@@ -1186,6 +1205,14 @@ function medicationDraftListState(kind){
  }
  return state;
 }
+function medicationDraftMoreState(){
+ const state=document.createElement('div');state.className='phms-draft-state phms-draft-more-state';
+ const spinner=document.createElement('span');spinner.className='phms-draft-spinner';spinner.setAttribute('aria-hidden','true');
+ const copy=document.createElement('div');copy.className='phms-draft-more-copy';
+ const title=document.createElement('strong');title.textContent='กำลังโหลดร่างที่เก่ากว่า…';
+ const note=document.createElement('p');note.textContent='กำลังแสดงรายการที่บันทึกไว้ก่อนหน้า';
+ copy.append(title,note);state.append(spinner,copy);return state;
+}
 function syncDraftPanel(){
  const trigger=$('openDraft');
  const triggerTitle=document.createElement('span');triggerTitle.textContent='📂';triggerTitle.setAttribute('aria-hidden','true');
@@ -1195,16 +1222,17 @@ function syncDraftPanel(){
  trigger.removeAttribute('aria-busy');
  trigger.dataset.listState=draftListLoading?'loading':draftListFailed?'error':'ready';
  trigger.setAttribute('aria-label','เปิดคลังร่างข้อมูลยา'+(drafts.length?' มี '+drafts.length+' ร่าง':''));
- trigger.title='คลังร่างข้อมูลยา';
- trigger.replaceChildren(triggerTitle,count);
+ trigger.title='คลังร่างข้อมูลยา';trigger.replaceChildren(triggerTitle,count);
  const scope=$('medDraftScope');if(scope)scope.textContent='👤 ร่างของ '+(person(d)||'บุคคลที่เลือก');
  const libraryCount=$('medDraftCount');if(libraryCount)libraryCount.textContent=draftListLoading?'กำลังโหลดรายการร่าง…':drafts.length?'พบ '+drafts.length+' ร่าง':draftListFailed?'โหลดรายการไม่สำเร็จ':'ยังไม่มีร่าง';
  const list=$('draftChoiceList');if(!draftListOpen){list.replaceChildren();return;}
- list.replaceChildren();
- if(draftListLoading){list.append(medicationDraftListState('loading'));return;}
- if(draftListFailed){list.append(medicationDraftListState('error'));return;}
- if(!drafts.length){const empty=document.createElement('div');empty.className='phms-draft-empty';empty.innerHTML='<span aria-hidden="true">📂</span><strong>ยังไม่มีร่างข้อมูลยา</strong><p>เมื่อบันทึกร่างแล้ว รายการจะปรากฏที่นี่</p>';list.append(empty);return;}
- for(const x of drafts.slice().sort((a,b)=>new Date(b.savedAt||0)-new Date(a.savedAt||0))){
+ const previousScrollTop=list.scrollTop;list.replaceChildren();
+ if(draftListLoading){list.append(medicationDraftListState('loading'));list.scrollTop=0;return;}
+ if(draftListFailed){list.append(medicationDraftListState('error'));list.scrollTop=0;return;}
+ if(!drafts.length){const empty=document.createElement('div');empty.className='phms-draft-empty';empty.innerHTML='<span aria-hidden="true">📂</span><strong>ยังไม่มีร่างข้อมูลยา</strong><p>เมื่อบันทึกร่างแล้ว รายการจะปรากฏที่นี่</p>';list.append(empty);list.scrollTop=0;return;}
+ const sorted=drafts.slice().sort((a,b)=>new Date(b.savedAt||0)-new Date(a.savedAt||0));
+ const visible=sorted.slice(0,draftVisibleCount);
+ for(const x of visible){
   const row=document.createElement('article');row.className='entry draft-item phms-draft-card phms-draft-card--medication';row.dataset.draftId=x.id;
   const icon=document.createElement('span');icon.className='phms-draft-card-icon';icon.dataset.draftId=x.id;icon.setAttribute('aria-label','รูปยา');icon.textContent='💊';
   const body=document.createElement('div');body.className='phms-draft-card-body';
@@ -1223,8 +1251,11 @@ function syncDraftPanel(){
   const open=document.createElement('button');open.type='button';open.className='draft-item-main phms-draft-card-open';open.dataset.load=x.id;open.textContent='✏️ กรอกต่อ';
   actions.append(open);body.append(top,info,actions,summary);row.append(icon,body);list.append(row);
  }
- void loadMedicationDraftThumbnails(drafts,d,d.person);
+ if(draftMoreLoading)list.append(medicationDraftMoreState());
+ list.scrollTop=previousScrollTop;
+ void loadMedicationDraftThumbnails(visible,d,d.person);
 }
+
 async function loadMedicationDraftThumbnails(items,owner,personCode){
  let cursor=0;
  const workers=Array.from({length:Math.min(3,items.length)},async()=>{
@@ -1258,7 +1289,7 @@ function offerMedicationDrafts(){
  $('medDraftLatestSummary').textContent='ร่างล่าสุด: '+(rows[0].data.householdName||rows[0].data.name||'ยังไม่ระบุชื่อยา')+(rows[0].data.householdName&&rows[0].data.name?' · ชื่อยาตามฉลาก: '+rows[0].data.name:'')+' · แก้ไขล่าสุด '+draftTime(rows[0].savedAt);
  showMedDialog('medDraftPrompt');
 }
-$('openDraft').onclick=async()=>{if(!personReady()||realDraftBusy)return;clearDraftFeedback();draftListOpen=true;syncDraftPanel();showMedDialog('medDraftDialog');if(realSession()&&!draftListLoading){const selected=d.person;await loadRealDrafts();if(d.person!==selected)return;}};
+$('openDraft').onclick=async()=>{if(!personReady()||realDraftBusy)return;clearDraftFeedback();draftVisibleCount=12;draftMoreLoading=false;draftListOpen=true;syncDraftPanel();showMedDialog('medDraftDialog');if(realSession()&&!draftListLoading){const selected=d.person;await loadRealDrafts();if(d.person!==selected)return;}};
 $('closeMedDraftDialog').onclick=()=>$('medDraftDialog').close();
 async function startFreshMedicationDraft(dialog){if(realDraftBusy||photoPending)return;if((kindReady()||d.name.trim()||d.householdName.trim()||d.photos.length)&&!await askMedicationDraftReplace())return;const p=d.person,o=d.personOther;d=empty();d.person=p;d.personOther=o;d.times.push({...arrDefaults.times});activeDraftId='';editing=-1;expandedChoices.clear();expandedFormGroup='';showMethodChoices=false;showFormChoices=false;medicationCatalogNotice='';medicationCatalogSearchSeq++;clearTimeout(medicationCatalogTimer);draftListOpen=false;clearDraftFeedback();if($(dialog).open)$(dialog).close();render();}
 $('newMedicationFromDraft').onclick=()=>void startFreshMedicationDraft('medDraftDialog');
@@ -1393,6 +1424,121 @@ html body #draftOpenArea #systemDraftOpen,html body #draftOpenArea #openDraft{bo
    overlay.hidden=true;
   }
  };
+})();
+</script>
+
+<style id="phms-v24116-header-drafts">
+/* v2.4.116 — compact three-action header and progressive draft list */
+#edit#edit{overflow:visible!important}
+.phms-medication-header,.phms-medication-header .header-top{overflow:visible!important;position:relative!important;z-index:20!important}
+#edit#edit .phms-medication-header .phms-header-identity h1{font-size:clamp(1.22rem,4.3vw,1.5rem)!important;line-height:1.25!important}
+.phms-header-identity{min-width:0;flex:1 1 auto}
+.phms-header-identity p{font-size:.9rem!important;line-height:1.35!important}
+#edit#edit .phms-medication-actions{display:flex!important;flex-direction:column!important;align-items:flex-end!important;gap:4px!important;flex:0 0 auto}
+.phms-medication-actions .phms-ui-version{font-size:.72rem!important;line-height:1!important}
+.phms-header-action-buttons{display:flex!important;align-items:center!important;gap:7px!important;overflow:visible!important}
+#saveDraft.phms-header-icon-button,#phmsHeaderModeToggle,.phms-header-more-wrap>.phms-header-icon-button{
+ box-sizing:border-box!important;width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important;
+ margin:0!important;padding:0!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ border:1px solid #8f3e56!important;border-radius:12px!important;background:#963f58!important;color:#fff!important;
+ font-size:21px!important;font-weight:700!important;line-height:1!important;box-shadow:none!important;cursor:pointer!important
+}
+#saveDraft.phms-header-icon-button:disabled{opacity:.45!important;cursor:not-allowed!important}
+#phmsHeaderModeToggle{background:#f7e8ed!important;color:#80394f!important}
+.phms-header-more-wrap{position:relative!important;display:inline-flex!important;align-items:center!important}
+#phmsHeaderMoreMenu{
+ position:absolute!important;right:0!important;top:calc(100% + 8px)!important;z-index:10050!important;
+ width:min(238px,82vw)!important;padding:9px!important;display:flex;flex-direction:column;gap:7px!important;
+ border:1px solid #e4cbd3!important;border-radius:14px!important;background:#fffafd!important;
+ box-shadow:0 10px 28px #3c1b2630!important
+}
+#phmsHeaderMoreMenu[hidden]{display:none!important}
+#phmsHeaderMoreMenu .phms-font-tools{display:block!important;width:100%!important;margin:0!important;padding:0!important}
+html body #edit#edit #phmsHeaderMoreMenu .phms-font-tools #phmsFontToggle{
+ box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;
+ width:100%!important;min-width:0!important;height:42px!important;min-height:42px!important;max-height:42px!important;
+ margin:0!important;padding:9px 12px!important;border:1px solid #ead6dc!important;border-radius:10px!important;
+ background:#fff5f8!important;color:#673247!important;font-family:inherit!important;font-size:14px!important;font-weight:600!important
+}
+html body #edit#edit #phmsHeaderMoreMenu .phms-font-tools #phmsFontToggle::before{display:none!important;content:none!important}
+#phmsHeaderMoreMenu #draftOpenArea{display:flex!important;align-items:center!important;gap:10px!important;width:100%!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important}
+#phmsHeaderMoreMenu #draftOpenArea>button{flex:0 0 44px!important;width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important;padding:0!important}
+#phmsHeaderMoreMenu .phms-header-menu-label{font-size:14px!important;font-weight:650!important;color:#673247!important;cursor:pointer!important}
+#phmsHeaderMoreMenu #phmsHeaderReset{
+ box-sizing:border-box!important;width:100%!important;min-height:42px!important;height:auto!important;margin:0!important;padding:9px 12px!important;
+ display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:9px!important;
+ border:1px solid #ead6dc!important;border-radius:10px!important;background:#fff5f8!important;color:#673247!important;
+ font-family:inherit!important;font-size:14px!important;font-weight:600!important;line-height:1.35!important;text-align:left!important
+}
+#mode{display:none!important}
+#medDraftDialog.phms-draft-library{
+ box-sizing:border-box!important;width:min(90vw,480px)!important;max-width:480px!important;
+ height:min(460px,64dvh)!important;min-height:min(320px,50dvh)!important;max-height:64dvh!important;
+ padding:12px!important;display:flex!important;flex-direction:column!important;gap:7px!important;overflow:hidden!important
+}
+#medDraftDialog .phms-draft-library-header{flex:0 0 auto!important;padding:0 0 8px!important;gap:8px!important}
+#medDraftDialog .phms-draft-library-heading h3{font-size:1rem!important;line-height:1.3!important;margin:0!important}
+#medDraftDialog .phms-draft-library-heading p{font-size:.78rem!important;line-height:1.35!important;margin:3px 0 0!important}
+#medDraftDialog .phms-draft-library-close{width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;font-size:20px!important}
+#medDraftDialog .phms-draft-library-scope{font-size:.82rem!important;padding:6px 9px!important;margin:0!important}
+#medDraftDialog .phms-draft-library-count{font-size:.82rem!important;margin:0!important;padding:5px 0 0!important}
+#medDraftDialog #draftChoiceList{flex:1 1 auto!important;min-height:0!important;max-height:none!important;overflow-y:auto!important;overscroll-behavior:contain!important;margin:0!important;padding:0 1px 4px!important}
+#medDraftDialog .phms-draft-card{padding:9px!important;gap:8px!important}
+#medDraftDialog .phms-draft-card-title{font-size:.91rem!important}
+#medDraftDialog .phms-draft-card-time{font-size:.76rem!important}
+#medDraftDialog .phms-draft-card-actions button,#medDraftDialog .phms-draft-card-tools button{min-height:34px!important;padding:6px 9px!important;font-size:.8rem!important}
+#medDraftDialog .phms-draft-library-actions{flex:0 0 auto!important;padding:7px 0 0!important;margin:0!important}
+#medDraftDialog .phms-draft-library-actions button{min-height:40px!important;font-size:.9rem!important}
+#medDraftDialog .phms-draft-more-state{min-height:54px!important;padding:8px!important;flex-direction:row!important;text-align:left!important}
+.phms-draft-more-state{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:10px!important;min-height:54px!important;padding:8px!important;margin:5px 0!important}
+.phms-draft-more-copy{display:flex;flex-direction:column;gap:2px!important}
+.phms-draft-more-copy strong{font-size:.85rem!important}
+.phms-draft-more-copy p{font-size:.74rem!important;margin:0!important}
+.phms-sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+@media(max-width:480px){
+ #medDraftDialog.phms-draft-library{width:calc(100vw - 28px)!important;height:min(460px,68dvh)!important;min-height:min(300px,54dvh)!important;max-height:68dvh!important}
+}
+</style>
+<script id="phms-v24116-header-drafts-script">
+(function(){
+ const $=id=>document.getElementById(id);
+ const header=document.querySelector('.phms-medication-header')||document.querySelector('header');
+ const actionArea=header?.querySelector('.phms-medication-actions');
+ const buttons=actionArea?.querySelector('.phms-header-action-buttons');
+ const fontTools=buttons?.querySelector('.phms-font-tools');
+ const draftArea=buttons?.querySelector('#draftOpenArea');
+ const save=$('saveDraft'),legacyMode=$('mode');
+ if(!header||!actionArea||!buttons||!fontTools||!draftArea||!save||!legacyMode)return;
+ const modeButton=document.createElement('button');modeButton.type='button';modeButton.id='phmsHeaderModeToggle';modeButton.className='phms-header-icon-button';modeButton.setAttribute('aria-label','สลับโหมดการกรอก');
+ const moreWrap=document.createElement('div');moreWrap.className='phms-header-more-wrap';
+ const moreButton=document.createElement('button');moreButton.type='button';moreButton.id='phmsHeaderMoreToggle';moreButton.className='phms-header-icon-button';moreButton.textContent='⋯';moreButton.setAttribute('aria-label','เมนูเพิ่มเติม');moreButton.setAttribute('aria-expanded','false');
+ const menu=document.createElement('div');menu.id='phmsHeaderMoreMenu';menu.hidden=true;menu.setAttribute('aria-label','เมนูเพิ่มเติม');
+ const reset=document.createElement('button');reset.type='button';reset.id='phmsHeaderReset';reset.className='phms-header-menu-item';reset.textContent='↻ รีเซต';
+ const draftLabel=document.createElement('span');draftLabel.className='phms-header-menu-label';draftLabel.textContent='คลังร่างข้อมูลยา';draftLabel.addEventListener('click',()=>$('openDraft').click());draftArea.append(draftLabel);
+ menu.append(fontTools,draftArea,reset);moreWrap.append(moreButton,menu);
+ save.type='button';save.innerHTML='<span aria-hidden="true">💾</span><span class="phms-sr-only">บันทึกไว้กรอกต่อ</span>';save.setAttribute('aria-label','บันทึกไว้กรอกต่อ');save.title='บันทึกไว้กรอกต่อ';save.classList.remove('full');save.classList.add('phms-header-icon-button');
+ buttons.replaceChildren(save,modeButton,moreWrap);
+ legacyMode.hidden=true;legacyMode.setAttribute('aria-hidden','true');
+ function syncMode(){const detailed=mode==='detail';modeButton.textContent=detailed?'🛠️':'✨';modeButton.title=detailed?'แบบละเอียด · กดเพื่อเปลี่ยนเป็นแบบง่าย':'แบบง่าย · กดเพื่อเปลี่ยนเป็นแบบละเอียด';modeButton.setAttribute('aria-label',modeButton.title);}
+ const originalRender=render;
+ render=function(){const result=originalRender.apply(this,arguments);save.hidden=false;syncMode();return result;};
+ modeButton.addEventListener('click',()=>{if(realDraftBusy)return;mode=mode==='simple'?'detail':'simple';render();});
+ moreButton.addEventListener('click',event=>{event.stopPropagation();menu.hidden=!menu.hidden;moreButton.setAttribute('aria-expanded',String(!menu.hidden));});
+ menu.addEventListener('click',event=>{if(event.target.closest('button')){menu.hidden=true;moreButton.setAttribute('aria-expanded','false');}});
+ document.addEventListener('click',event=>{if(!menu.contains(event.target)&&!moreButton.contains(event.target)){menu.hidden=true;moreButton.setAttribute('aria-expanded','false');}});
+ document.addEventListener('keydown',event=>{if(event.key==='Escape'){menu.hidden=true;moreButton.setAttribute('aria-expanded','false');}});
+ reset.addEventListener('click',()=>{menu.hidden=true;moreButton.setAttribute('aria-expanded','false');void startFreshMedicationDraft('medDraftDialog');});
+ syncMode();save.hidden=false;
+ const list=$('draftChoiceList');
+ if(list&&!list.dataset.olderDraftScrollBound){
+  list.dataset.olderDraftScrollBound='1';
+  list.addEventListener('scroll',()=>{
+   if(!draftListOpen||draftListLoading||draftListFailed||draftMoreLoading||draftVisibleCount>=drafts.length)return;
+   if(list.scrollTop+list.clientHeight<list.scrollHeight-70)return;
+   draftMoreLoading=true;syncDraftPanel();
+   setTimeout(()=>{if(!draftListOpen){draftMoreLoading=false;return;}draftVisibleCount=Math.min(drafts.length,draftVisibleCount+10);draftMoreLoading=false;syncDraftPanel();},320);
+  },{passive:true});
+ }
 })();
 </script>
 </body></html>
