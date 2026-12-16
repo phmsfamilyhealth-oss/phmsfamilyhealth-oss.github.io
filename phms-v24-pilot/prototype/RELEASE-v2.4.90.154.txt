@@ -1,0 +1,9 @@
+PHMS Appointment Form v2.4.90.154
+- Draft Center stays visible beside the existing font-size control; zero count is hidden.
+- Failed list requests show a retry icon in the folder button; tapping it retries the authorized request.
+- Appointment cards show title and boxed type badge; last-edited time replaces the ISO date and simple/detail line.
+- Boxed detail and trash controls sit at the right of the last-edited row; resume remains the full-width primary action.
+- Latest attached appointment-notice photo is used as thumbnail; calendar icon is the fallback.
+- Restores the folder control after save and resume so it does not remain disabled.
+- Preserves person-scoped authorization and existing draft behavior. No database schema or write-permission changes.
+- Launch through the configured LIFF URL with view=appointment.

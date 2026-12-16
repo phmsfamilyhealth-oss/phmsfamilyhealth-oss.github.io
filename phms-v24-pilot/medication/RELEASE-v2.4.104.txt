@@ -1,0 +1,7 @@
+PHMS Medication Form v2.4.104
+- Draft Center stays visible beside the existing font-size control; zero count is hidden.
+- Failed list requests visibly change the folder button to a retry icon and failure badge; tapping it retries the authorized request.
+- Uses the same compact card hierarchy as appointments: medication title and boxed type badge, last-edited time, right-side detail and trash controls, and full-width resume action.
+- Latest authorized medication attachment is used as thumbnail; pill icon is the fallback.
+- Fixes the folder icon not reflecting retry state and verifies the failed-load/retry sequence in browser tests.
+- Preserves person-scoped authorization and existing draft operations. No database schema or write-permission changes.
