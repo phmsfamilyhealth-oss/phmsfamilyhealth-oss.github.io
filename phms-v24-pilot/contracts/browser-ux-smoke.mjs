@@ -980,6 +980,7 @@ try {
   await page.locator('#closeMedDraftDialog').click();
   assert.equal(await page.locator('#requiredLegend').isVisible(),true);
   medDraftForLoad=true;
+  if(await page.locator('#medDraftPrompt').isVisible())await page.locator('#startNewMedicationDraft').click();
   await page.locator('#openDraft').click();
   await page.waitForFunction(()=>document.getElementById('medDraftDialog')?.open&&document.querySelector('#draftChoiceList [data-load="med-draft-loading-1"]'));
   await page.locator('#draftChoiceList [data-load="med-draft-loading-1"]').click();
