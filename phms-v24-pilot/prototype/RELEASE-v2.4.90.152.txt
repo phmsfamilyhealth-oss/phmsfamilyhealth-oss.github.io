@@ -1,0 +1,8 @@
+PHMS Appointment Form v2.4.90.152
+- Keeps the Draft Center shortcut visible in the upper-right header beside the retained font-size control.
+- When draft-list loading fails, the folder changes to a retry icon; tapping that same button retries the authorized request.
+- Compact card: appointment title with boxed appointment-type badge; last-edited timestamp replaces the old ISO date and simple/detail line.
+- The right side of the last-edited row contains boxed “ดูรายละเอียด” and a trash control; “✏️ กรอกต่อ” remains the full-width primary action.
+- The left thumbnail uses the newest attached appointment-notice image; the calendar icon is the fallback when no notice image is attached or the private thumbnail cannot load.
+- Keeps person-scoped authorization and existing draft save/open/delete behavior. Fixes the save-success message being cleared by the subsequent list refresh.
+- No database schema or write-permission changes. LINE launch uses the configured LIFF URL with view=appointment, not a direct versioned GitHub Pages URL.

@@ -1,0 +1,7 @@
+PHMS Medication Form v2.4.102
+- Keeps the Draft Center shortcut visible in the upper-right header beside the retained font-size control.
+- When draft-list loading fails, the folder changes to a retry icon; tapping that same button retries the authorized request.
+- Uses the same compact card hierarchy as appointments: medication label with boxed type badge, last-edited timestamp, right-side boxed detail and delete controls, and a full-width “✏️ กรอกต่อ” action.
+- The newest authorized medication attachment is used as the thumbnail; the pill icon remains the fallback.
+- Keeps person-scoped authorization and existing draft save/open/delete behavior. No database schema or write-permission changes.
+- Medication is handed off from the configured prototype LIFF entry using the existing same-origin session bridge.

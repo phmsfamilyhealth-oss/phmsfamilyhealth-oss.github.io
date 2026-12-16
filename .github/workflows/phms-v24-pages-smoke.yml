@@ -53,11 +53,11 @@ jobs:
               # The Pages smoke and Pages deployment run concurrently; retry the
               # release marker until the updated HTML becomes visible on HTTPS.
               for attempt in $(seq 1 36); do
-                if grep -q 'v2.4.90.151' /tmp/phms-check && grep -q 'id="rescheduleContactEditor"' /tmp/phms-check && grep -q 'id="procedureCommonCards"' /tmp/phms-check; then break; fi
+                if grep -q 'v2.4.90.152' /tmp/phms-check && grep -q 'id="rescheduleContactEditor"' /tmp/phms-check && grep -q 'id="procedureCommonCards"' /tmp/phms-check; then break; fi
                 sleep 5
                 curl --fail --location --silent --show-error --max-time 15 -o /tmp/phms-check "$base/$path?release=${GITHUB_SHA}"
               done
-              grep -q 'v2.4.90.151' /tmp/phms-check
+              grep -q 'v2.4.90.152' /tmp/phms-check
               grep -q 'id="rescheduleContactEditor"' /tmp/phms-check
               grep -q 'id="rescheduleDays"' /tmp/phms-check
               grep -q 'id="procedureCommonCards"' /tmp/phms-check
@@ -75,20 +75,20 @@ jobs:
               grep -Eq 'export |import ' /tmp/phms-check
             fi
           done
-          for path in medication/index.html medication/v2.4.101.html shared/choice-section.css; do
+          for path in medication/index.html medication/v2.4.102.html shared/choice-section.css; do
             echo "Checking $base/$path"
             curl --fail --location --silent --show-error --retry 8 --retry-delay 5 --retry-all-errors --max-time 15 -o /tmp/phms-choice-check "$base/$path?release=${GITHUB_SHA}"
             test -s /tmp/phms-choice-check
           done
-          curl --fail --location --silent --show-error --retry 8 --retry-delay 5 --retry-all-errors --max-time 15 -o /tmp/phms-appointment-versioned "$base/prototype/v2.4.90.151.html?release=${GITHUB_SHA}"
-          grep -q 'v2.4.90.151' /tmp/phms-appointment-versioned
-          grep -q 'medication/v2.4.101.html' /tmp/phms-appointment-versioned
+          curl --fail --location --silent --show-error --retry 8 --retry-delay 5 --retry-all-errors --max-time 15 -o /tmp/phms-appointment-versioned "$base/prototype/v2.4.90.152.html?release=${GITHUB_SHA}"
+          grep -q 'v2.4.90.152' /tmp/phms-appointment-versioned
+          grep -q 'medication/v2.4.102.html' /tmp/phms-appointment-versioned
           grep -q 'person-picker.mjs?v=10' /tmp/phms-appointment-versioned
           grep -q '🔎 ค้นหาโรงพยาบาล' /tmp/phms-appointment-versioned
           if grep -q 'ดูโรงพยาบาลทั้งหมด' /tmp/phms-appointment-versioned; then echo 'ERROR: long all-hospitals option remains'; exit 1; fi
           grep -q 'ใช้บันทึกร่างเท่านั้น' /tmp/phms-appointment-versioned
           curl --fail --location --silent --show-error --retry 8 --retry-delay 5 --retry-all-errors --max-time 15 -o /tmp/phms-med-page "$base/medication/index.html?release=${GITHUB_SHA}"
-          grep -q 'v2.4.101' /tmp/phms-med-page
+          grep -q 'v2.4.102' /tmp/phms-med-page
           grep -q 'person-picker.mjs?v=10' /tmp/phms-med-page
           grep -q 'data-numeric-only="decimal"' /tmp/phms-med-page
           grep -q 'choice-section.css?v=1' /tmp/phms-med-page
