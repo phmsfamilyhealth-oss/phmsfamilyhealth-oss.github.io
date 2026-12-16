@@ -284,35 +284,38 @@ try {
    console.log('BROWSER_SHARED_FORM_LAYOUT_PARITY_PASS');
 
   }
-  // The font toggle is a compact visual pill inside a 44px hit target, not a choice card.
+  // Font and draft actions are equal 44px rounded-square controls; version is plain text above them.
   const fontToggle=page.locator('#phmsFontToggle');
   const fontSnapshot=()=>fontToggle.evaluate(el=>{
    const style=getComputedStyle(el),pill=getComputedStyle(el,'::before'),rect=el.getBoundingClientRect();
    const version=document.getElementById('phmsUiVersion').getBoundingClientRect();
    const folder=document.getElementById('draftOpenArea').getBoundingClientRect();
    return {pressed:el.getAttribute('aria-pressed'),height:rect.height,width:rect.width,left:rect.left,right:rect.right,centerY:rect.top+rect.height/2,
-    bg:style.backgroundColor,border:style.borderTopWidth,pillBg:pill.backgroundColor,
-    top:parseFloat(pill.top),bottom:parseFloat(pill.bottom),
-    versionLeft:version.left,versionRight:version.right,versionCenterY:version.top+version.height/2,versionWidth:version.width,
-    folderLeft:folder.left,folderRight:folder.right,folderCenterY:folder.top+folder.height/2,folderWidth:folder.width,
+    bg:style.backgroundColor,border:style.borderTopWidth,radius:style.borderTopLeftRadius,pillBg:pill.backgroundColor,
+    versionLeft:version.left,versionRight:version.right,versionTop:version.top,versionBottom:version.bottom,versionWidth:version.width,versionBg:getComputedStyle(document.getElementById('phmsUiVersion')).backgroundColor,versionBorder:getComputedStyle(document.getElementById('phmsUiVersion')).borderTopWidth,
+    folderLeft:folder.left,folderRight:folder.right,folderTop:folder.top,folderBottom:folder.bottom,folderCenterY:folder.top+folder.height/2,folderWidth:folder.width,folderHeight:folder.height,folderRadius:getComputedStyle(document.getElementById('systemDraftOpen')||document.getElementById('openDraft')).borderTopLeftRadius,
     versionTag:document.getElementById('phmsUiVersion').tagName};
   });
   const initialFont=await fontSnapshot();
   for(let i=0;i<2;i++){
    const current=await fontSnapshot();
-   assert.equal(current.bg,'rgba(0, 0, 0, 0)','Font toggle must not have an outer painted background');
-   assert.equal(current.border,'0px','Font toggle must not have a second outer border');
-   assert.ok(current.height>=44,'Font toggle must retain its touch target');
+   assert.equal(current.height,44,'Font control must be a 44px square');
+   assert.equal(current.width,44,'Font control must match the folder width');
+   assert.equal(current.border,'1px','Font control must have one visible square frame');
+   assert.equal(current.radius,'10px','Font control must use the same rounded-square geometry as the folder');
    assert.equal(current.versionTag,'SPAN','Version must remain a passive label, not an action button');
-   assert.ok(current.versionLeft<current.left&&current.versionRight<=current.left+2,'Version label must appear before the font control');
-   assert.ok(Math.abs(current.centerY-current.versionCenterY)<1,'Version and font controls must align vertically in one horizontal row');
-   assert.ok(current.right<=current.folderLeft+2&&current.folderWidth===44,'Draft folder must be the third aligned 44px control');
-   assert.ok(current.top>0&&current.bottom>0,'Visible font pill must be smaller than its 44px touch target');
-   assert.equal(current.pillBg,current.pressed==='true'?'rgb(118, 83, 47)':'rgb(255, 250, 243)');
+   assert.equal(current.versionBg,'rgba(0, 0, 0, 0)','Version must have no background badge');
+   assert.equal(current.versionBorder,'0px','Version must have no frame');
+   assert.ok(current.versionBottom<=current.folderTop,'Version must sit above the two controls');
+   assert.ok(Math.abs(current.versionRight-current.folderRight)<1,'Version must align to the right edge of the folder button');
+   assert.equal(current.folderWidth,44);assert.equal(current.folderHeight,44);
+   assert.equal(current.folderRadius,'10px');
+   assert.ok(Math.abs(current.centerY-(current.folderTop+current.folderBottom)/2)<1,'Font and folder buttons must share a row');
+   assert.equal(current.bg,current.pressed==='true'?'rgb(101, 72, 46)':'rgb(255, 250, 243)');
    await fontToggle.click();
   }
   assert.equal((await fontSnapshot()).pressed,initialFont.pressed,'Restore initial font size');
-  console.log('BROWSER_APPOINTMENT_FONT_PILL_PASS');
+  console.log('BROWSER_APPOINTMENT_HEADER_ACTIONS_PASS');
   // Compare actual header metrics against the canonical medication form.
   if(scenario==='line-selected'){
    const medPage=await context.newPage();
@@ -330,7 +333,8 @@ try {
      top:props(top,['gap','alignItems']),title:props(title,['fontSize','fontWeight','fontFamily','lineHeight']),
      person:props(person,['fontSize','fontWeight','fontFamily','lineHeight']),
      mode:props(button,['height','fontSize','fontWeight','fontFamily','lineHeight']),
-     metadata:props(h.querySelector('.phms-font-tools'),['width','gridTemplateRows']),
+     metadata:props(h.querySelector('.phms-header-actions'),['width','flexDirection','alignItems']),
+     actionButtons:props(h.querySelector('.phms-header-action-buttons'),['width','gap','flexDirection']),
      modeGap:Math.round(mode.getBoundingClientRect().top-top.getBoundingClientRect().bottom)};
    },med);
    for(const width of [390,360,680]){
@@ -351,6 +355,21 @@ try {
 
     }
    }
+   await page.setViewportSize({width:390,height:844});await medPage.setViewportSize({width:390,height:844});
+   const readDraftModal=async(p,id)=>p.evaluate(id=>{
+    const dialog=document.getElementById(id);if(!dialog.open)dialog.showModal();
+    const rect=dialog.getBoundingClientRect(),style=getComputedStyle(dialog);
+    return {width:Math.round(rect.width*100)/100,height:Math.round(rect.height*100)/100,minHeight:style.minHeight,maxHeight:style.maxHeight,radius:style.borderTopLeftRadius,padding:style.padding,background:style.backgroundColor,border:style.borderTopColor,color:style.color};
+   },id);
+   const appointmentDraftModal=await readDraftModal(page,'draftLibraryDialog');
+   const medicationDraftModal=await readDraftModal(medPage,'medDraftDialog');
+   assert.equal(appointmentDraftModal.width,medicationDraftModal.width,'Draft libraries must have the same rendered width');
+   assert.equal(appointmentDraftModal.height,medicationDraftModal.height,'Draft libraries must have the same rendered height');
+   for(const key of ['minHeight','maxHeight','radius','padding','background','border','color'])assert.equal(appointmentDraftModal[key],medicationDraftModal[key],'Draft library '+key+' must match');
+   assert.equal(appointmentDraftModal.background,'rgb(255, 249, 250)','Both draft libraries use the medication base surface');
+   await page.evaluate(()=>document.getElementById('draftLibraryDialog').close());
+   await medPage.evaluate(()=>document.getElementById('medDraftDialog').close());
+   console.log('BROWSER_DRAFT_LIBRARY_GEOMETRY_PARITY_PASS');
    await page.setViewportSize({width:390,height:844});
    if(await page.locator('html').getAttribute('data-phms-type')!=='large')await page.locator('#phmsFontToggle').click();
    // Isolate form settings and account settings without production credentials.
@@ -884,7 +903,7 @@ try {
    assert.equal(await page.locator('#medicationStartup').isVisible(),true);
    assert.equal(await page.locator('#medicationStartup h1').textContent(),'💊 เพิ่มข้อมูลยา');
    assert.equal(await page.locator('#medicationStartup .startup-person').textContent(),'กำลังเตรียมข้อมูล…');
-   assert.equal(await page.locator('#medicationStartup .startup-version').textContent(),'v2.4.108');
+   assert.equal(await page.locator('#medicationStartup .startup-version').textContent(),'v2.4.109');
    assert.equal(await page.locator('#medicationStartup .startup-version').evaluate(el=>getComputedStyle(el).fontSize),'11px');
    assert.equal(await page.locator('#startupFontToggle').evaluate(el=>getComputedStyle(el).height),'44px');
    assert.equal(await page.locator('#editor').isVisible(),false,'Appointment editor must never paint during medication startup');
@@ -906,7 +925,7 @@ try {
   await page.waitForFunction(()=>typeof window.__finishLiffInit==='function');
   // LIFF may normalize the URL after init: original route and member must survive.
   await page.evaluate(()=>{history.replaceState(null,'',location.pathname);window.__finishLiffInit()});
-  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.108\.html/,{timeout:8000});
+  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.109\.html/,{timeout:8000});
   assert.equal(new URL(page.url()).searchParams.get('v'),'2.4.108','Medication handoff version query must match the released page');
   await page.waitForFunction(()=>document.getElementById('lineHint')?.textContent.includes('ขั้นที่ 3/3'),null,{timeout:8000});
   assert.equal(await page.locator('.phms-medication-header h1').textContent(),'💊 เพิ่มข้อมูลยา');
@@ -933,7 +952,7 @@ try {
    font:document.documentElement.style.fontFamily||getComputedStyle(document.documentElement).fontFamily
   }));
   assert.equal(errors.length,0,'Medication LIFF gateway must boot without browser errors');
-  assert.equal(med.version,'v2.4.108','Medication UI must load released version');
+  assert.equal(med.version,'v2.4.109','Medication UI must load released version');
   assert.equal(med.personBanner,'👤 เพิ่มยาให้: ยายปุ','LINE-selected patient must appear only in header');
   assert.equal(await page.locator('#headerPerson').textContent(),'👤 เพิ่มยาให้: ยายปุ','Medication header must follow shared selected-person wording');
   const medCorner=await page.locator('#edit').evaluate(el=>({radius:getComputedStyle(el).borderTopLeftRadius,otherRadius:getComputedStyle(el).borderTopRightRadius,stripe:getComputedStyle(el).borderTopWidth,pseudo:getComputedStyle(el,'::before').content}));
@@ -990,7 +1009,7 @@ try {
    body:JSON.stringify({ok:true,people:many,activePersonId:member})
   }));
   await page.goto(base+'?view=medication',{waitUntil:'load'});
-  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.108\.html/,{timeout:8000});
+  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.109\.html/,{timeout:8000});
   await page.locator('#medPersonCards .phms-person-more').waitFor({state:'visible'});
   assert.equal(await page.locator('#person').inputValue(),'');
   assert.equal(await page.locator('#headerPerson').textContent(),'กรุณาเลือกบุคคล');
@@ -1110,7 +1129,7 @@ try {
    body:JSON.stringify({ok:false,error:'unauthenticated'})
   }));
   await page.goto(base+'?view=medication&member='+member,{waitUntil:'load'});
-  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.108\.html/,{timeout:8000});
+  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.109\.html/,{timeout:8000});
   await page.waitForFunction(()=>document.getElementById('connectLine')?.hidden===false,{timeout:8000});
   assert.equal(await page.locator('#person').count(),0,'Production failure cannot show sample patient picker');
   assert.equal(await page.locator('#saveDraft').isDisabled(),true,'Production failure must disable draft save');

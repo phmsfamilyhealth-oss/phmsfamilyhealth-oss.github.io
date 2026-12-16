@@ -10,8 +10,8 @@ const [layoutCss,choiceCss,medicationHtml,appointmentHtml,browserSmoke,medicatio
  readFile(resolve(base,'medication/index.html'),'utf8'),
  readFile(resolve(base,'prototype/index.html'),'utf8'),
  readFile(resolve(base,'contracts/browser-ux-smoke.mjs'),'utf8'),
- readFile(resolve(base,'medication/v2.4.108.html'),'utf8'),
- readFile(resolve(base,'prototype/v2.4.90.158.html'),'utf8')
+ readFile(resolve(base,'medication/v2.4.109.html'),'utf8'),
+ readFile(resolve(base,'prototype/v2.4.90.159.html'),'utf8')
 ]);
 assert.equal(medicationHtml,medicationVersioned,'Medication index must match the released versioned page');
 assert.equal(appointmentHtml,appointmentVersioned,'Appointment index must match the released versioned page');

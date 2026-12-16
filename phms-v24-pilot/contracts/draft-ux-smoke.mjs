@@ -69,11 +69,11 @@ try{
  await page.route('**/functions/v1/phms-v24-journey-guide',route=>route.fulfill({
   status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify({ok:true,template:null,canSaveTemplate:false})
  }));
- await page.goto(base+'?view=appointment&v=2.4.90.158&member='+member,{waitUntil:'load'});
+ await page.goto(base+'?view=appointment&v=2.4.90.159&member='+member,{waitUntil:'load'});
  await page.waitForFunction(()=>document.getElementById('personSelect')?.value==='11111111-1111-4111-8111-111111111111');
  await page.waitForFunction(()=>{
   const area=document.getElementById('draftOpenArea'),button=document.getElementById('systemDraftOpen'),editor=document.getElementById('editor');
-  return area&&!area.hidden&&area.parentElement?.classList.contains('phms-header-actions')&&button&&!button.disabled&&editor&&editor.getBoundingClientRect().height>0&&button.dataset.listState==='error';
+  return area&&!area.hidden&&area.parentElement?.classList.contains('phms-header-action-buttons')&&button&&!button.disabled&&editor&&editor.getBoundingClientRect().height>0&&button.dataset.listState==='error';
  },{timeout:8000});
  const layout=await page.evaluate(()=>{
   const open=document.getElementById('draftOpenArea'),save=document.getElementById('systemDraftBar');

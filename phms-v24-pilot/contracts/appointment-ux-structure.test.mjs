@@ -496,9 +496,9 @@ test('private person photo metadata bypasses no permissions and uses only the au
 test('category canvases remain independent of the access gate',()=>{
  const layout=readFileSync(new URL('../shared/form-layout.css',import.meta.url),'utf8');
  const med=readFileSync(new URL('../medication/index.html',import.meta.url),'utf8');
- const versioned=readFileSync(new URL('../medication/v2.4.108.html',import.meta.url),'utf8');
+ const versioned=readFileSync(new URL('../medication/v2.4.109.html',import.meta.url),'utf8');
  assert.equal(med,versioned);
- assert.ok(med.includes('>v2.4.108</span>'));assert.match(page,/id="phmsUiVersion" class="phms-ui-version">v2\.4\.90\.\d+<\/span>/);
+ assert.ok(med.includes('>v2.4.109</span>'));assert.match(page,/id="phmsUiVersion" class="phms-ui-version">v2\.4\.90\.\d+<\/span>/);
  assert.ok(med.includes('data-phms-entry="medication" data-phms-access="pending"'));
  assert.ok(med.includes('medicationPersonStateCache'));
  assert.ok(page.includes('appointmentPersonStateCache'));
@@ -541,13 +541,14 @@ test('medication and appointment headers share a horizontal version, font and fo
   'grid-template-columns:minmax(0,1fr) auto!important',
   'flex-direction:row!important;align-items:center!important;justify-content:flex-end!important',
   'width:auto!important;min-width:0!important;max-width:none!important',
-  'height:24px!important;min-height:24px!important',
-  'min-width:82px!important;max-width:none!important;height:44px!important',
-  'flex:0 0 44px!important;width:44px!important',
+  'width:44px!important;min-width:44px!important;max-width:44px!important',
+  'height:44px!important;min-height:44px!important;max-height:44px!important',
+  'border-radius:10px!important',
+  'min-height:min(420px,88dvh)!important',
   '@media(max-width:480px)'
  ])assert.ok(layout.includes(token),'Missing horizontal header geometry: '+token);
- assert.ok(med.includes('../shared/draft-trigger.css?v=6'));
- assert.ok(page.includes('../shared/draft-trigger.css?v=6'));
+ assert.ok(med.includes('../shared/draft-trigger.css?v=7'));
+ assert.ok(page.includes('../shared/draft-trigger.css?v=7'));
 });
 
 
@@ -701,7 +702,7 @@ test('medication catalog suggestions require explicit label confirmation and pre
  assert.ok(med.includes("field('releaseType'"));
 });
 test('appointment medication handoff opens the current released medication version',()=>{
- assert.ok(page.includes("medication/v2.4.108.html"));
+ assert.ok(page.includes("medication/v2.4.109.html"));
  assert.ok(page.includes("target.searchParams.set('v','2.4.108')"));
 });
 
@@ -812,9 +813,11 @@ test('medication schedule, readable units, and existing-appointment linkage are 
 });
 
 test('draft center is in the header and preserves the existing font-size control',()=>{
- assert.ok(page.includes('<div class="phms-header-actions"><div class="phms-font-tools">'));
+ assert.ok(page.includes('<div class="phms-header-actions"><span id="phmsUiVersion" class="phms-ui-version">v2.4.90.159</span><div class="phms-header-action-buttons">'));
+ assert.ok(page.includes('class="phms-header-action-buttons"'));
+ assert.ok(page.includes('class="phms-draft-dialog phms-draft-library"'));
  assert.ok(page.includes('id="phmsFontToggle"'));
- assert.match(script,/document\.querySelector\('\.phms-header-actions'\)\.append\(draftOpenArea\)/);
+ assert.match(script,/document\.querySelector\('\.phms-header-action-buttons'\)\.append\(draftOpenArea\)/);
  assert.match(script,/count\.hidden=appointmentDraftRows\.length===0/);
  assert.match(script,/systemDraftOpen\.dataset\.listState=appointmentDraftListLoading\?'loading':appointmentDraftListFailed\?'error':'ready'/);
  assert.match(script,/draftLibraryDialog\.showModal\(\)/);

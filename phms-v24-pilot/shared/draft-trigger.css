@@ -1,71 +1,57 @@
-/* PHMS shared Draft Center trigger — horizontal version / font / folder controls. */
-html body #edit#edit .header-top,
-html body #editor#editor .phms-appointment-header .phms-appointment-header-top{
- display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center!important;gap:8px!important;
-}
-html body :is(#edit,#editor) .phms-header-actions{
- display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-end!important;gap:6px!important;
- width:auto!important;min-width:0!important;max-width:none!important;flex:0 0 auto!important;
-}
-html body :is(#edit,#editor) .phms-header-actions .phms-font-tools{
- display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-end!important;gap:6px!important;
- width:auto!important;min-width:0!important;max-width:none!important;flex:0 0 auto!important;align-self:center!important;flex-wrap:nowrap!important;
- grid-template-columns:none!important;grid-template-rows:none!important;
-}
-html body #edit#edit .phms-header-actions .phms-font-tools .version,
-html body #editor#editor .phms-header-actions .phms-font-tools .phms-ui-version,
-html body .phms-header-actions .phms-font-tools .version,
-html body .phms-header-actions .phms-font-tools .phms-ui-version{
- display:inline-flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;
- flex:0 0 80px!important;width:80px!important;min-width:80px!important;max-width:80px!important;
- height:24px!important;min-height:24px!important;margin:0!important;padding:0 7px!important;
- border-radius:999px!important;font-size:11px!important;font-weight:650!important;line-height:1.2!important;
- font-variant-numeric:tabular-nums!important;white-space:nowrap!important;
-}
-html body #edit#edit .phms-header-actions .phms-font-tools #phmsFontToggle,
-html body #editor#editor .phms-header-actions .phms-font-tools #phmsFontToggle,
-html body .phms-header-actions .phms-font-tools #phmsFontToggle{
- position:relative!important;isolation:isolate!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;
- flex:0 0 auto!important;width:auto!important;min-width:82px!important;max-width:none!important;height:44px!important;min-height:44px!important;
- margin:0!important;padding:0 9px!important;gap:5px!important;border-radius:999px!important;white-space:nowrap!important;
-}
-html body .phms-header-actions .phms-font-tools #phmsFontToggle::before{
- content:"";position:absolute;z-index:-1;left:0!important;right:0!important;top:8px!important;bottom:8px!important;
- border-radius:999px!important;pointer-events:none;
-}
-html body :is(#edit,#editor) .phms-header-actions #draftOpenArea#draftOpenArea{
- box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;
- flex:0 0 44px!important;width:44px!important;min-width:44px!important;max-width:44px!important;height:44px!important;min-height:44px!important;
- margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;
-}
-html body #edit#edit .phms-header-actions #draftOpenArea > button.phms-draft-trigger-button,
-html body #editor#editor .phms-header-actions #draftOpenArea > button.phms-draft-trigger-button{
- position:relative!important;box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;
- flex:0 0 44px!important;width:44px!important;min-width:44px!important;max-width:44px!important;height:44px!important;min-height:44px!important;
- margin:0!important;padding:0!important;border:1px solid var(--phms-draft-border)!important;border-radius:50%!important;
- background:var(--phms-draft-bg)!important;color:var(--phms-draft-ink)!important;font-family:inherit!important;
- font-size:20px!important;font-weight:700!important;line-height:1!important;box-shadow:none!important;overflow:visible!important;
-}
-html body #edit#edit{--phms-draft-border:#c58a98;--phms-draft-bg:#fff9fa;--phms-draft-ink:#963f50;--phms-draft-badge:#963f50}
-html body #editor#editor{--phms-draft-border:#d9c0a1;--phms-draft-bg:#fffaf3;--phms-draft-ink:#76532f;--phms-draft-badge:#76532f}
-html body :is(#edit,#editor) #draftOpenArea .phms-draft-trigger-button > span:first-child{
- display:block!important;margin:0!important;padding:0!important;font:inherit!important;line-height:1!important;color:inherit!important;
-}
-html body :is(#edit,#editor) #draftOpenArea .phms-draft-count{
- position:absolute!important;top:-5px!important;right:-6px!important;z-index:2!important;
- display:flex!important;align-items:center!important;justify-content:center!important;
- min-width:18px!important;height:18px!important;padding:0 4px!important;border:1px solid #fff!important;border-radius:999px!important;
- background:var(--phms-draft-badge)!important;color:#fff!important;font:700 11px/1 system-ui,sans-serif!important;
- font-variant-numeric:tabular-nums!important;white-space:nowrap!important;
-}
+/* PHMS shared header controls and Draft Center geometry v7. */
+html body #edit#edit .header-top,html body #editor#editor .phms-appointment-header .phms-appointment-header-top{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:start!important;gap:8px!important}
+html body :is(#edit,#editor) .phms-header-actions{display:flex!important;flex-direction:column!important;align-items:flex-end!important;justify-content:flex-start!important;gap:5px!important;width:auto!important;min-width:0!important;max-width:none!important;flex:0 0 auto!important}
+html body :is(#edit,#editor) .phms-header-actions>.version,html body :is(#edit,#editor) .phms-header-actions>.phms-ui-version{display:block!important;box-sizing:border-box!important;flex:none!important;width:auto!important;min-width:0!important;max-width:none!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:var(--phms-version-ink)!important;font:600 11px/1.2 system-ui,"Noto Sans Thai",sans-serif!important;font-variant-numeric:tabular-nums!important;white-space:nowrap!important;text-align:right!important}
+html body :is(#edit,#editor) .phms-header-action-buttons{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-end!important;gap:8px!important;width:auto!important;min-width:0!important;max-width:none!important;flex:none!important}
+html body :is(#edit,#editor) .phms-header-action-buttons .phms-font-tools{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:0!important;flex:0 0 44px!important;width:44px!important;min-width:44px!important;max-width:44px!important;height:44px!important;min-height:44px!important;max-height:44px!important;margin:0!important;padding:0!important}
+html body #edit#edit .phms-header-action-buttons #phmsFontToggle,html body #editor#editor .phms-header-action-buttons #phmsFontToggle,html body .phms-header-action-buttons #phmsFontToggle{position:relative!important;isolation:isolate!important;display:flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;flex:0 0 44px!important;width:44px!important;min-width:44px!important;max-width:44px!important;height:44px!important;min-height:44px!important;max-height:44px!important;margin:0!important;padding:0!important;border:1px solid var(--phms-action-border)!important;border-radius:10px!important;background:var(--phms-action-bg)!important;color:var(--phms-action-ink)!important;font:700 17px/1 system-ui,"Noto Sans Thai",sans-serif!important;box-shadow:none!important;white-space:nowrap!important}
+html body .phms-header-action-buttons #phmsFontToggle::before{content:none!important;display:none!important}
+html body .phms-header-action-buttons #phmsFontToggle[aria-pressed="true"]{border-color:var(--phms-action-ink)!important;background:var(--phms-action-ink)!important;color:#fff!important}
+html body .phms-header-action-buttons #phmsFontToggle .font-symbol{display:block!important;font-size:17px!important;font-weight:750!important;line-height:1!important}
+html body .phms-header-action-buttons #phmsFontToggle [data-font-label]{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+html body :is(#edit,#editor) .phms-header-action-buttons #draftOpenArea{box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;flex:0 0 44px!important;width:44px!important;min-width:44px!important;max-width:44px!important;height:44px!important;min-height:44px!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important}
+html body #edit#edit .phms-header-action-buttons #draftOpenArea>button.phms-draft-trigger-button,html body #editor#editor .phms-header-action-buttons #draftOpenArea>button.phms-draft-trigger-button,html body .phms-header-action-buttons #draftOpenArea>button.phms-draft-trigger-button{position:relative!important;box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;flex:0 0 44px!important;width:44px!important;min-width:44px!important;max-width:44px!important;height:44px!important;min-height:44px!important;max-height:44px!important;margin:0!important;padding:0!important;border:1px solid var(--phms-action-border)!important;border-radius:10px!important;background:var(--phms-action-bg)!important;color:var(--phms-action-ink)!important;font:700 20px/1 system-ui,"Noto Sans Thai",sans-serif!important;box-shadow:none!important;overflow:visible!important}
+html body #edit#edit{--phms-action-bg:#fffafb;--phms-action-border:#c9a9b1;--phms-action-ink:#963f50;--phms-version-ink:#815765}
+html body #editor#editor{--phms-action-bg:#fffaf3;--phms-action-border:#d9c0a1;--phms-action-ink:#65482e;--phms-version-ink:#76532f}
+html body :is(#edit,#editor) #draftOpenArea .phms-draft-trigger-button>span:first-child{display:block!important;margin:0!important;padding:0!important;font:inherit!important;line-height:1!important;color:inherit!important}
+html body :is(#edit,#editor) #draftOpenArea .phms-draft-count{position:absolute!important;top:-5px!important;right:-6px!important;z-index:2!important;display:flex!important;align-items:center!important;justify-content:center!important;min-width:18px!important;height:18px!important;padding:0 4px!important;border:1px solid #fff!important;border-radius:999px!important;background:var(--phms-action-ink)!important;color:#fff!important;font:700 11px/1 system-ui,sans-serif!important;font-variant-numeric:tabular-nums!important;white-space:nowrap!important}
 html body :is(#edit,#editor) #draftOpenArea .phms-draft-count[hidden]{display:none!important}
 html body :is(#edit,#editor) #draftOpenArea .phms-draft-trigger-button:disabled{opacity:.45!important;cursor:not-allowed!important}
-html body :is(#edit,#editor) #draftOpenArea .phms-draft-trigger-button:focus-visible{outline:3px solid var(--phms-draft-border)!important;outline-offset:3px!important}
-@media(max-width:480px){
- html body #edit#edit .header-top,html body #editor#editor .phms-appointment-header .phms-appointment-header-top{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto!important;row-gap:8px!important}
- html body :is(#edit,#editor) .phms-header-actions{grid-column:1!important;justify-self:end!important;width:auto!important;min-width:0!important;max-width:100%!important}
-}
-
+html body :is(#edit,#editor) #draftOpenArea .phms-draft-trigger-button:focus-visible,html body :is(#edit,#editor) #phmsFontToggle:focus-visible{outline:3px solid var(--phms-action-border)!important;outline-offset:3px!important}
+.startup-tools{display:flex!important;flex-direction:column!important;align-items:flex-end!important;gap:5px!important}
+.startup-version{display:block!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;color:#815765!important;font-size:11px!important;line-height:1.2!important}
+.startup-action-buttons{display:flex!important;align-items:center!important;gap:8px!important}
+.startup-font,.startup-folder{box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;padding:0!important;border:1px solid #c9a9b1!important;border-radius:10px!important;background:#fffafb!important;color:#963f50!important;font-size:17px!important}
+.startup-font[aria-pressed="true"]{background:#963f50!important;border-color:#963f50!important;color:#fff!important}
+.startup-font [data-font-label]{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important}
+@media(max-width:480px){html body #edit#edit .header-top,html body #editor#editor .phms-appointment-header .phms-appointment-header-top{grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:auto!important;row-gap:6px!important}html body :is(#edit,#editor) .phms-header-actions{grid-column:2!important;grid-row:1!important;justify-self:end!important}}
+/* One shared Draft Library frame: equal width, minimum height, padding and base palette. */
+html body #draftLibraryDialog.phms-draft-library,html body #medDraftDialog.phms-draft-library{box-sizing:border-box!important;width:min(94vw,620px)!important;max-width:620px!important;min-width:0!important;min-height:min(420px,88dvh)!important;max-height:88dvh!important;overflow:hidden!important;padding:0!important;border:1px solid #d8b0ba!important;border-radius:20px!important;background:#fff9fa!important;color:#38272d!important;box-shadow:0 22px 70px #32151d35!important}
+html body #draftLibraryDialog.phms-draft-library{--phms-draft-accent:#65482e;--phms-draft-accent-soft:#f4eadb;--phms-draft-accent-border:#d9c0a1;--phms-draft-accent-text:#76532f}
+html body #medDraftDialog.phms-draft-library{--phms-draft-accent:#963f50;--phms-draft-accent-soft:#f8e9ed;--phms-draft-accent-border:#d8b0ba;--phms-draft-accent-text:#74434f}
+html body #draftLibraryDialog.phms-draft-library[open],html body #medDraftDialog.phms-draft-library[open]{display:flex!important;flex-direction:column!important}
+html body #draftLibraryDialog .phms-draft-library-header,html body #medDraftDialog .phms-draft-library-header{display:flex!important;align-items:flex-start!important;justify-content:space-between!important;gap:12px!important;flex:none!important;padding:18px 18px 12px!important;border-bottom:1px solid #ead6dc!important}
+html body #draftLibraryDialog .phms-draft-library-heading,html body #medDraftDialog .phms-draft-library-heading{min-width:0!important}
+html body #draftLibraryDialog .phms-draft-library-heading h3,html body #medDraftDialog .phms-draft-library-heading h3{margin:0 0 4px!important;font-size:1.2rem!important;line-height:1.45!important;color:#522e38!important}
+html body #draftLibraryDialog .phms-draft-library-heading p,html body #medDraftDialog .phms-draft-library-heading p{margin:0!important;color:#78646a!important;font-size:.92rem!important;line-height:1.5!important}
+html body #draftLibraryDialog .phms-draft-library-close,html body #medDraftDialog .phms-draft-library-close{box-sizing:border-box!important;flex:0 0 42px!important;width:42px!important;height:42px!important;min-height:42px!important;margin:0!important;padding:0!important;border:1px solid #e5cbd2!important;border-radius:50%!important;background:#fff!important;color:#74434f!important;font-size:1.55rem!important;line-height:1!important}
+html body #draftLibraryDialog .phms-draft-library-scope,html body #medDraftDialog .phms-draft-library-scope{display:inline-flex!important;align-self:flex-start!important;flex:none!important;margin:12px 18px 0!important;padding:6px 11px!important;border:1px solid var(--phms-draft-accent-border)!important;border-radius:999px!important;background:var(--phms-draft-accent-soft)!important;color:var(--phms-draft-accent-text)!important;font-size:.88rem!important;font-weight:650!important}
+html body #draftLibraryDialog .phms-draft-library-count,html body #medDraftDialog .phms-draft-library-count{flex:none!important;padding:10px 18px 0!important;color:#78646a!important;font-size:.9rem!important;font-weight:650!important}
+html body #draftLibraryDialog #draftChoiceList,html body #medDraftDialog #draftChoiceList.phms-draft-library-list{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;gap:11px!important;min-height:80px!important;max-height:calc(88dvh - 220px)!important;overflow-y:auto!important;overscroll-behavior:contain!important;margin:0!important;padding:12px 18px 16px!important;border:0!important}
+html body #draftLibraryDialog .phms-draft-empty,html body #medDraftDialog .phms-draft-empty{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:7px!important;min-height:210px!important;padding:28px 14px!important;text-align:center!important;color:#78646a!important}
+html body #draftLibraryDialog .phms-draft-empty>span,html body #medDraftDialog .phms-draft-empty>span{font-size:2rem!important}
+html body #draftLibraryDialog .phms-draft-empty strong,html body #medDraftDialog .phms-draft-empty strong{color:#522e38!important;font-size:1rem!important}
+html body #draftLibraryDialog .phms-draft-empty p,html body #medDraftDialog .phms-draft-empty p{margin:0!important;color:#78646a!important;font-size:.9rem!important}
+html body #draftLibraryDialog .phms-draft-library-actions,html body #medDraftDialog .phms-draft-library-actions{flex:none!important;margin:0!important;padding:12px 18px 18px!important;border-top:1px solid #ead6dc!important;background:#fff9fa!important}
+html body #draftLibraryDialog .phms-draft-library-actions{display:none!important}
+html body #medDraftDialog .phms-draft-library-actions{display:block!important}
+html body #draftLibraryDialog .phms-draft-library-actions button,html body #medDraftDialog .phms-draft-library-actions button{display:block!important;width:100%!important;min-height:48px!important;margin:0!important;border-radius:11px!important;background:var(--phms-draft-accent)!important;color:#fff!important;font-weight:700!important}
+html body #draftLibraryDialog .phms-draft-state,html body #medDraftDialog .phms-draft-state{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;min-height:210px!important;padding:28px 14px!important;text-align:center!important}
+html body #draftLibraryDialog .phms-draft-state p,html body #medDraftDialog .phms-draft-state p{margin:0!important;color:#78646a!important;font-size:.92rem!important;line-height:1.5!important}
+html body #draftLibraryDialog .phms-draft-spinner,html body #medDraftDialog .phms-draft-spinner{display:inline-block!important;width:30px!important;height:30px!important;border:3px solid #ead6dc!important;border-top-color:var(--phms-draft-accent)!important;border-radius:50%!important;animation:phmsDraftSpin .8s linear infinite!important}
+html body #draftLibraryDialog .phms-draft-retry,html body #medDraftDialog .phms-draft-retry{min-height:44px!important;padding:9px 16px!important;border:1px solid var(--phms-draft-accent-border)!important;border-radius:10px!important;background:#fff9fa!important;color:var(--phms-draft-accent-text)!important;font-weight:700!important}
+@media(max-width:420px){html body #draftLibraryDialog .phms-draft-library-header,html body #medDraftDialog .phms-draft-library-header{padding:15px 14px 10px!important}html body #draftLibraryDialog .phms-draft-library-scope,html body #medDraftDialog .phms-draft-library-scope{margin-left:14px!important;margin-right:14px!important}html body #draftLibraryDialog .phms-draft-library-count,html body #medDraftDialog .phms-draft-library-count{padding-left:14px!important;padding-right:14px!important}html body #draftLibraryDialog #draftChoiceList,html body #medDraftDialog #draftChoiceList.phms-draft-library-list{padding-left:14px!important;padding-right:14px!important}html body #draftLibraryDialog .phms-draft-library-actions,html body #medDraftDialog .phms-draft-library-actions{padding-left:14px!important;padding-right:14px!important}}
+/* Draft Center shared card hierarchy v3. */
 /* Draft Center shared card hierarchy v3. */
 #draftLibraryDialog .phms-draft-card,#medDraftDialog .phms-draft-card{display:grid!important;grid-template-columns:56px minmax(0,1fr)!important;gap:10px!important;align-items:start!important;padding:12px!important}
 #draftLibraryDialog .phms-draft-card-icon,#medDraftDialog .phms-draft-card-icon{box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;width:56px!important;height:56px!important;min-width:56px!important;min-height:56px!important;overflow:hidden!important;border-radius:12px!important;font-size:1.35rem!important}
