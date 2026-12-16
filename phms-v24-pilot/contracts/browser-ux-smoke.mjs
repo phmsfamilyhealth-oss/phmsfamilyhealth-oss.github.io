@@ -894,11 +894,11 @@ try {
    if(data.action==='draft_list'){
     medDraftListCalls++;
     if(medDraftListFailures>0){medDraftListFailures--;status=200;body={ok:false,error:'temporary_unavailable'};}
-    else body={ok:true,drafts:medDraftForLoad?[{id:'med-draft-loading-1',medicationName:'Losartan',householdName:'ยาความดันตอนเช้า',kind:'ยาประจำ',updatedAt:'2026-12-16T06:00:00Z'}]:[]};
+    else body={ok:true,drafts:medDraftForLoad?[{id:'med-draft-loading-1',medicationName:'Losartan',householdName:'ยาความดันตอนเช้า',kind:'บันทึกยาที่ใช้อยู่',updatedAt:'2026-12-16T06:00:00Z'}]:[]};
    }else if(data.action==='draft_get'){
     medDraftGetCalls++;
     await new Promise(resolve=>setTimeout(resolve,700));
-    body={ok:true,draft:{person:member,kind:'ยาประจำ',name:'Losartan',householdName:'ยาความดันตอนเช้า',form:'เม็ด',strength:'50',strengthUnit:'mg',route:'รับประทาน',regimen:'ทุกวัน',times:[{time:'08:00',dose:'1',doseUnit:'เม็ด'}]}};
+    body={ok:true,draft:{person:member,kind:'บันทึกยาที่ใช้อยู่',name:'Losartan',householdName:'ยาความดันตอนเช้า',form:'เม็ด',strength:'50',strengthUnit:'mg',route:'รับประทาน',regimen:'ทุกวัน',times:[{time:'08:00',dose:'1',doseUnit:'เม็ด'}]}};
    }
    await route.fulfill({status,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify(body)});
   });
