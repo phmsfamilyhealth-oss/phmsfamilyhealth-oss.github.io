@@ -866,7 +866,7 @@ try {
    let status=200,body={ok:true};
    if(data.action==='draft_list'){
     medDraftListCalls++;
-    if(medDraftListFailures>0){medDraftListFailures--;status=503;body={ok:false,error:'temporary_unavailable'};}
+    if(medDraftListFailures>0){medDraftListFailures--;status=200;body={ok:false,error:'temporary_unavailable'};}
     else body={ok:true,drafts:[]};
    }
    await route.fulfill({status,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify(body)});
