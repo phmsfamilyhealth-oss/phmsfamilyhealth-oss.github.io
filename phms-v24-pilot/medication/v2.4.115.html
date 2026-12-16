@@ -1366,7 +1366,7 @@ html body #draftOpenArea #systemDraftOpen,html body #draftOpenArea #openDraft{bo
  overlay.append(content);
  overlay.dataset.theme=document.documentElement.dataset.phmsEntry==='medication'?'medication':'appointment';
  const fontToggle=document.getElementById('phmsFontToggle');
- if(fontToggle)fontToggle.style.setProperty('border','1px solid '+(overlay.dataset.theme==='medication'?'#c9a9b1':'#d9c0a1'),'important');
+ if(fontToggle){fontToggle.style.setProperty('border','1px solid '+(overlay.dataset.theme==='medication'?'#c9a9b1':'#d9c0a1'),'important');fontToggle.style.setProperty('transform','translateY(-2px)','important');}
  const applyDraftTriggerRadius=()=>{const trigger=document.querySelector('.phms-draft-trigger-button');if(trigger&&trigger.style.borderRadius!=='10px')trigger.style.setProperty('border-radius','10px','important');};
  const draftTriggerObserver=new MutationObserver(applyDraftTriggerRadius);
  draftTriggerObserver.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['style']});
