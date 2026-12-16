@@ -1,0 +1,5 @@
+PHMS Medication Form v2.4.101
+- Draft Center remains visible with zero drafts. A failed list request changes the folder control to a clear retry state; tapping the same control retries and opens the library when successful.
+- Medication draft cards now share the appointment card hierarchy: title and type badge; last-edited time; boxed details and delete tools at the right; full-width resume action.
+- The latest authorized attached medication image is used as the card cover when the authorized draft response supplies it; the pill icon remains the fallback.
+- Updated the LIFF handoff to medication v2.4.101. No database schema, patient permission, or write-gate changes.

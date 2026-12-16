@@ -1,0 +1,6 @@
+PHMS Appointment Form v2.4.90.151
+- Draft Center remains visible with zero drafts. A failed list request changes the folder control to a clear retry state; tapping the same control retries and opens the library when successful.
+- Compact appointment draft cards: title and appointment-type badge; last-edited time; boxed details and delete tools at the right; full-width resume action.
+- Removed the redundant appointment date and simple/detail mode line. Latest private appointment-notice photo is used as the card cover; the calendar icon remains the fallback.
+- Appointment must be launched through the configured LIFF endpoint, not a versioned sibling HTML path.
+- No database schema, patient permission, or write-gate changes.

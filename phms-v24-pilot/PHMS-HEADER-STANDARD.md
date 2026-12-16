@@ -101,3 +101,14 @@ Photo preferences and metadata use the existing trusted SQL connection with expl
 - Keep the folder control visible when the draft count is zero; hide only the zero badge. Opening an empty library shows its empty state rather than silently doing nothing.
 - A medication form opens only the medication draft library; an appointment form opens only the appointment draft library. The library remains scoped to the currently selected, authorized person. Switching the selected person refreshes the count and list.
 - Preserve the existing continue-from-draft prompt after person selection, draft save/open/delete logic, current form data, font preference, and scroll position when closing the library. Do not mix medication and appointment drafts or change backend authorization.
+
+
+## Draft Center v2 — Retry, compact cards and attachment cover
+- Keep the folder shortcut visible at all times in both forms. A zero count hides only the count badge; it never hides the control.
+- The same folder control retries the authenticated draft-list request after a failure. Show a refresh icon and warning count when failed, an hourglass while loading, and the folder plus the real count after success. Never require page reload to retry.
+- Keep medication drafts and appointment drafts separate and scoped to the currently selected, authorized person. Do not change the existing API authorization or storage model.
+- Use one compact card hierarchy in both libraries: item title plus type badge; last-edited timestamp on the next row with boxed “ดูรายละเอียด” and delete at the right; full-width “กรอกต่อ” as the primary action.
+- Remove the redundant appointment date and simple/detail mode line from the card. The type badge remains “นัดตามใบนัด”, “ไปโรงพยาบาลเอง”, or “บันทึกย้อนหลัง”.
+- Appointment card cover: use the latest private notice image in slots notice-1/notice-2 when available; otherwise show the calendar icon. Never expose a public URL or persist a signed URL. Medication cards may show the latest attached private medication image when the authorized draft response supplies it; otherwise show the pill icon.
+- Keep thumbnail fetches asynchronous, person-scoped, and read-only. A thumbnail failure must not block opening the draft or replace the fallback icon.
+- The canonical LINE entry point is the configured LIFF endpoint. Do not link appointment users directly to a versioned sibling HTML path; use the LIFF URL with view=appointment and the current version query.

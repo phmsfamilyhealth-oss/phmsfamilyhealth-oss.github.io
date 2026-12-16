@@ -44,3 +44,28 @@ html body :is(#edit,#editor) #draftOpenArea .phms-draft-trigger-button:focus-vis
  html body #edit#edit .header-top,html body #editor#editor .phms-appointment-header .phms-appointment-header-top{grid-template-columns:minmax(0,1fr) 126px!important}
  html body :is(#edit,#editor) .phms-header-actions{width:126px!important;min-width:126px!important;max-width:126px!important;gap:2px!important}
 }
+
+/* Draft Center shared card hierarchy v3. */
+#draftLibraryDialog .phms-draft-card,#medDraftDialog .phms-draft-card{display:grid!important;grid-template-columns:56px minmax(0,1fr)!important;gap:10px!important;align-items:start!important;padding:12px!important}
+#draftLibraryDialog .phms-draft-card-icon,#medDraftDialog .phms-draft-card-icon{box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;width:56px!important;height:56px!important;min-width:56px!important;min-height:56px!important;overflow:hidden!important;border-radius:12px!important;font-size:1.35rem!important}
+#draftLibraryDialog .phms-draft-card-icon img,#medDraftDialog .phms-draft-card-icon img{display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;border:0!important;border-radius:inherit!important;background:#f5eee8!important}
+#draftLibraryDialog .phms-draft-card-body,#medDraftDialog .phms-draft-card-body{display:block!important;min-width:0!important}
+#draftLibraryDialog .phms-draft-card-top,#medDraftDialog .phms-draft-card-top{display:flex!important;align-items:flex-start!important;justify-content:space-between!important;gap:7px!important}
+#draftLibraryDialog .phms-draft-card-info,#medDraftDialog .phms-draft-card-info{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:7px!important;min-width:0!important;margin-top:7px!important}
+#draftLibraryDialog .phms-draft-card-time,#medDraftDialog .phms-draft-card-time{flex:1 1 auto!important;min-width:0!important;margin:0!important;font-size:.80rem!important;line-height:1.45!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+#draftLibraryDialog .phms-draft-card-tools,#medDraftDialog .phms-draft-card-tools{display:flex!important;flex:0 0 auto!important;align-items:center!important;justify-content:flex-end!important;gap:6px!important}
+#draftLibraryDialog .phms-draft-card-detail,#medDraftDialog .phms-draft-card-detail{display:inline-flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;width:auto!important;min-width:88px!important;height:38px!important;min-height:38px!important;margin:0!important;padding:5px 9px!important;border:1px solid #d5c1aa!important;border-radius:9px!important;background:#fffaf3!important;color:#694d30!important;font-size:.82rem!important;font-weight:650!important;line-height:1.2!important;text-decoration:none!important;white-space:nowrap!important}
+#medDraftDialog .phms-draft-card-detail{border-color:#dfc1ca!important;background:#fff8fa!important;color:#8a4050!important}
+#draftLibraryDialog .phms-draft-card-delete,#medDraftDialog .phms-draft-card-delete{display:inline-flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;flex:0 0 40px!important;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;margin:0!important;padding:0!important;border:1px solid #eadbd1!important;border-radius:10px!important;background:#fff8f6!important;color:#9b4b4b!important;font-size:1rem!important;text-decoration:none!important}
+#draftLibraryDialog .phms-draft-card-actions,#medDraftDialog .phms-draft-card-actions{display:block!important;width:100%!important;margin:8px 0 0!important;padding:0!important}
+#draftLibraryDialog .phms-draft-card-open,#medDraftDialog .phms-draft-card-open{display:flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;min-height:44px!important;margin:0!important;padding:8px 12px!important;border-radius:10px!important;flex:none!important;text-align:center!important}
+#draftLibraryDialog .phms-draft-card-summary,#medDraftDialog .phms-draft-card-summary{display:block!important;margin:8px 0 0!important;padding:9px 11px!important;border-radius:10px!important;font-size:.86rem!important;line-height:1.5!important;overflow-wrap:anywhere!important}
+#draftLibraryDialog .phms-draft-card-summary[hidden],#medDraftDialog .phms-draft-card-summary[hidden]{display:none!important}
+@media(max-width:380px){
+ #draftLibraryDialog .phms-draft-card,#medDraftDialog .phms-draft-card{grid-template-columns:48px minmax(0,1fr)!important;gap:8px!important;padding:10px!important}
+ #draftLibraryDialog .phms-draft-card-icon,#medDraftDialog .phms-draft-card-icon{width:48px!important;height:48px!important;min-width:48px!important;min-height:48px!important}
+ #draftLibraryDialog .phms-draft-card-time,#medDraftDialog .phms-draft-card-time{font-size:.73rem!important}
+ #draftLibraryDialog .phms-draft-card-tools,#medDraftDialog .phms-draft-card-tools{gap:4px!important}
+ #draftLibraryDialog .phms-draft-card-detail,#medDraftDialog .phms-draft-card-detail{min-width:78px!important;height:36px!important;min-height:36px!important;padding:4px 6px!important;font-size:.77rem!important}
+ #draftLibraryDialog .phms-draft-card-delete,#medDraftDialog .phms-draft-card-delete{flex-basis:36px!important;width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important}
+}
