@@ -35,7 +35,13 @@ test('real draft list returns both the household label and the package label',()
 });
 
 test('medication Draft Center is in the header beside the retained font-size control',()=>{
- assert.ok(page.includes('<div class="phms-header-actions phms-medication-actions"><span class="version phms-ui-version">v2.4.115</span><div class="phms-header-action-buttons">'));
+ assert.ok(page.includes('<div class="phms-header-actions phms-medication-actions"><span class="version phms-ui-version">v2.4.116</span><div class="phms-header-action-buttons">'));
+ assert.ok(page.includes('id="phmsHeaderModeToggle"')||page.includes("phmsHeaderModeToggle"));
+ assert.ok(page.includes('phmsHeaderMoreToggle'));
+ assert.ok(page.includes("menu.append(fontTools,draftArea,reset)"));
+ assert.ok(page.includes("draftVisibleCount+10"));
+ assert.ok(page.includes("กำลังโหลดร่างที่เก่ากว่า"));
+ assert.ok(page.includes("height:min(460px,64dvh)"));
  assert.ok(page.includes('id="phmsFontToggle"'));
  assert.ok(page.includes('id="draftOpenArea" class="phms-draft-trigger"'));
  assert.ok(page.includes('id="draftFeedback"'));
