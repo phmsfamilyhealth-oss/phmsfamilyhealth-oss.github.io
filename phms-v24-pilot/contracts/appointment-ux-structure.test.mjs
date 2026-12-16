@@ -546,8 +546,8 @@ test('medication and appointment headers share a horizontal version, font and fo
   'flex:0 0 44px!important;width:44px!important',
   '@media(max-width:480px)'
  ])assert.ok(layout.includes(token),'Missing horizontal header geometry: '+token);
- assert.ok(med.includes('../shared/draft-trigger.css?v=4'));
- assert.ok(page.includes('../shared/draft-trigger.css?v=4'));
+ assert.ok(med.includes('../shared/draft-trigger.css?v=5'));
+ assert.ok(page.includes('../shared/draft-trigger.css?v=5'));
 });
 
 
