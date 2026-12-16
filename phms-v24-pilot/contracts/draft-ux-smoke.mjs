@@ -6,7 +6,7 @@ import { chromium } from 'playwright';
 
 // Synthetic, offline-integration check: no real LINE, Supabase patient data, or writes.
 const root=process.cwd();
-const medicationSource=await readFile(resolve(root,'phms-v24-pilot/medication/v2.4.116.html'),'utf8');
+const medicationSource=await readFile(resolve(root,'phms-v24-pilot/medication/v2.4.117.html'),'utf8');
 for(const token of ['phmsHeaderModeToggle','phmsHeaderMoreToggle','draftVisibleCount+10','กำลังโหลดร่างที่เก่ากว่า','height:min(460px,64dvh)'])assert.ok(medicationSource.includes(token),'Medication form missing '+token);
 const server=createServer(async (req,res)=>{
  try{
@@ -72,7 +72,7 @@ try{
  await page.route('**/functions/v1/phms-v24-journey-guide',route=>route.fulfill({
   status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify({ok:true,template:null,canSaveTemplate:false})
  }));
- await page.goto(base+'?view=appointment&v=2.4.90.166&member='+member,{waitUntil:'load'});
+ await page.goto(base+'?view=appointment&v=2.4.90.167&member='+member,{waitUntil:'load'});
  await page.waitForFunction(()=>document.getElementById('personSelect')?.value==='11111111-1111-4111-8111-111111111111');
  await page.waitForFunction(()=>{
   const area=document.getElementById('draftOpenArea'),button=document.getElementById('systemDraftOpen'),editor=document.getElementById('editor'),menu=document.getElementById('phmsHeaderMoreMenu');
