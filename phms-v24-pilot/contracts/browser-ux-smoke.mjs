@@ -306,8 +306,10 @@ try {
      return {pressed:el.getAttribute('aria-pressed'),height:Math.round(rect.height),width:Math.round(rect.width),border:style.borderTopWidth,radius:style.borderTopLeftRadius,
       versionRight:version.right,versionBottom:version.bottom,versionTag:document.getElementById('phmsUiVersion').tagName,
       versionBg:getComputedStyle(document.getElementById('phmsUiVersion')).backgroundColor,versionBorder:getComputedStyle(document.getElementById('phmsUiVersion')).borderTopWidth,
-      moreRight:more.right,moreTop:more.top,folderWidth:Math.round(folder.width),folderHeight:Math.round(folder.height),folderRadius:getComputedStyle(document.getElementById('systemDraftOpen')).borderTopLeftRadius,
+      moreRight:more.right,moreTop:more.top,saveRight:save.right,folderWidth:Math.round(folder.width),folderHeight:Math.round(folder.height),folderRadius:getComputedStyle(document.getElementById('systemDraftOpen')).borderTopLeftRadius,
       saveSize:size(save),modeSize:size(mode),moreSize:size(more),menuOpen:!menu.hidden,
+      headerOrder:[...document.querySelector('.phms-header-action-buttons').children].map(node=>node.classList.contains('phms-header-more-wrap')?'more':node.id),
+      fontLabel:el.querySelector('.phms-header-menu-text')?.textContent,draftLabel:document.querySelector('#systemDraftOpen .phms-header-menu-text')?.textContent,resetLabel:document.querySelector('#resetAppointmentDraft .phms-header-menu-text')?.textContent,
       menuHasFont:menu.contains(el),menuHasDraft:menu.contains(document.getElementById('draftOpenArea')),menuHasReset:menu.contains(document.getElementById('resetAppointmentDraft'))};
     });
    };
@@ -316,14 +318,16 @@ try {
     const current=await fontSnapshot();
     assert.equal(current.menuOpen,true);
     assert.equal(current.height,44,'Font menu item keeps a 44px touch target');
-    assert.ok(current.width>=180&&current.width>current.folderWidth,'Font control is a full-width menu row, not a fourth header button');
+    assert.ok(current.width>=180&&Math.abs(current.width-current.folderWidth)<1,'Font and draft controls are full-width menu rows');
     assert.equal(current.border,'1px');assert.equal(current.radius,'10px');
     assert.equal(current.versionTag,'SPAN');
     assert.equal(current.versionBg,'rgba(0, 0, 0, 0)');assert.equal(current.versionBorder,'0px');
     assert.ok(current.versionBottom<=current.moreTop,'Version label sits above the header action row');
-    assert.ok(Math.abs(current.versionRight-current.moreRight)<1,'Version label aligns with the right edge of the three-button row');
+    assert.ok(Math.abs(current.versionRight-current.saveRight)<1,'Version label aligns with the right edge of the three-button row');
+    assert.deepEqual(current.headerOrder,['more','phmsHeaderModeToggle','systemDraftSave'],'Header order is More, mode, save');
+    assert.equal(current.fontLabel,'ฟอนต์');assert.equal(current.draftLabel,'คลังร่าง');assert.equal(current.resetLabel,'รีเซต');
     assert.deepEqual(current.saveSize,[44,44]);assert.deepEqual(current.modeSize,[44,44]);assert.deepEqual(current.moreSize,[44,44]);
-    assert.deepEqual([current.folderWidth,current.folderHeight],[44,44]);
+    assert.ok(current.folderWidth>=180);assert.equal(current.folderHeight,44);
     assert.equal(current.folderRadius,'10px');
     assert.equal(current.menuHasFont,true);assert.equal(current.menuHasDraft,true);assert.equal(current.menuHasReset,true);
     await fontToggle.click();
