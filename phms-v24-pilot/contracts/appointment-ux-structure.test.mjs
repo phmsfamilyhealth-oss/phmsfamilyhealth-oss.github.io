@@ -813,7 +813,7 @@ test('medication schedule, readable units, and existing-appointment linkage are 
 });
 
 test('draft center is in the header and preserves the existing font-size control',()=>{
- assert.ok(page.includes('<div class="phms-header-actions"><span id="phmsUiVersion" class="phms-ui-version">v2.4.90.165</span><div class="phms-header-action-buttons">'));
+ assert.ok(page.includes('<div class="phms-header-actions phms-appointment-actions"><span id="phmsUiVersion" class="phms-ui-version">v2.4.90.165</span><div class="phms-header-action-buttons">'));
  assert.ok(page.includes('class="phms-header-action-buttons"'));
  assert.ok(page.includes("draftLibraryDialog.className='phms-draft-dialog phms-draft-library'"));
  assert.ok(page.includes('id="phmsFontToggle"'));
