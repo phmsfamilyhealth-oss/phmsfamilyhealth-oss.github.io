@@ -984,6 +984,7 @@ try {
   await page.waitForFunction(()=>document.documentElement.dataset.phmsAccess==='ready');
   assert.equal(await page.locator('#lineHint').isVisible(),false,'Successful medication connection banner must disappear');
   medDraftListFailures=1;
+  await page.locator('#phmsHeaderMoreToggle').click();
   await page.locator('#openDraft').click();
   await page.waitForFunction(()=>document.getElementById('medDraftDialog')?.open);
   await page.waitForFunction(()=>document.querySelector('#draftChoiceList [data-retry-drafts]'));
