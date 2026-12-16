@@ -27,6 +27,11 @@ const base = 'http://127.0.0.1:'+port+'/phms-v24-pilot/prototype/index.html';
 let browser;
 const member='11111111-1111-4111-8111-111111111111';
 const avatarUrl='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+async function clickHeaderFont(page){
+ const more=page.locator('#phmsHeaderMoreToggle');
+ if(await more.count()&&await more.getAttribute('aria-expanded')!=='true')await more.click();
+ await page.locator('#phmsFontToggle').click();
+}
 async function assertLoadingSurface(page,category,changeState=false){
  const actual=await page.evaluate(({category,changeState})=>{
   const root=document.documentElement,previous=root.dataset.phmsAccess;
@@ -284,39 +289,48 @@ try {
    console.log('BROWSER_SHARED_FORM_LAYOUT_PARITY_PASS');
 
   }
-  // Font and draft actions are equal 44px rounded-square controls; version is plain text above them.
-  const fontToggle=page.locator('#phmsFontToggle');
-  const fontSnapshot=()=>fontToggle.evaluate(el=>{
-   const style=getComputedStyle(el),pill=getComputedStyle(el,'::before'),rect=el.getBoundingClientRect();
-   const version=document.getElementById('phmsUiVersion').getBoundingClientRect();
-   const folder=document.getElementById('draftOpenArea').getBoundingClientRect();
-   return {pressed:el.getAttribute('aria-pressed'),height:rect.height,width:rect.width,left:rect.left,right:rect.right,centerY:rect.top+rect.height/2,
-    bg:style.backgroundColor,border:style.borderTopWidth,borderStyle:style.borderTopStyle,borderFull:style.border,inlineStyle:el.getAttribute('style'),parent:el.parentElement?.outerHTML,actions:el.closest('.phms-header-actions')?.outerHTML,actionContainers:document.querySelectorAll('.phms-header-action-buttons').length,cssSheets:[...document.styleSheets].map(x=>x.href||x.ownerNode?.id),finalCssRules:(()=>{const sh=[...document.styleSheets].find(x=>x.ownerNode?.id==='phms-final-shared-controls');return sh?[...sh.cssRules].filter(r=>r.cssText.includes('phmsFontToggle')).map(r=>r.cssText):null})(),radius:style.borderTopLeftRadius,pillBg:pill.backgroundColor,
-    versionLeft:version.left,versionRight:version.right,versionTop:version.top,versionBottom:version.bottom,versionWidth:version.width,versionBg:getComputedStyle(document.getElementById('phmsUiVersion')).backgroundColor,versionBorder:getComputedStyle(document.getElementById('phmsUiVersion')).borderTopWidth,
-    folderLeft:folder.left,folderRight:folder.right,folderTop:folder.top,folderBottom:folder.bottom,folderCenterY:folder.top+folder.height/2,folderWidth:folder.width,folderHeight:folder.height,folderRadius:getComputedStyle(document.getElementById('systemDraftOpen')||document.getElementById('openDraft')).borderTopLeftRadius,
-    versionTag:document.getElementById('phmsUiVersion').tagName};
-  });
-  const initialFont=await fontSnapshot();
-  for(let i=0;i<2;i++){
-   const current=await fontSnapshot();
-   console.log('BROWSER_FONT_DEBUG',JSON.stringify(current));
-   assert.equal(current.height,44,'Font control must be a 44px square');
-   assert.equal(current.width,44,'Font control must match the folder width');
-   assert.equal(current.border,'1px','Font control must have one visible square frame');
-   assert.equal(current.radius,'10px','Font control must use the same rounded-square geometry as the folder');
-   assert.equal(current.versionTag,'SPAN','Version must remain a passive label, not an action button');
-   assert.equal(current.versionBg,'rgba(0, 0, 0, 0)','Version must have no background badge');
-   assert.equal(current.versionBorder,'0px','Version must have no frame');
-   assert.ok(current.versionBottom<=current.folderTop,'Version must sit above the two controls');
-   assert.ok(Math.abs(current.versionRight-current.folderRight)<1,'Version must align to the right edge of the folder button');
-   assert.equal(current.folderWidth,44);assert.equal(current.folderHeight,44);
-   assert.equal(current.folderRadius,'10px');
-   assert.ok(Math.abs(current.centerY-(current.folderTop+current.folderBottom)/2)<1,'Font and folder buttons must share a row');
-   assert.equal(current.bg,current.pressed==='true'?'rgb(101, 72, 46)':'rgb(255, 250, 243)');
-   await fontToggle.click();
-  }
-  assert.equal((await fontSnapshot()).pressed,initialFont.pressed,'Restore initial font size');
-  console.log('BROWSER_APPOINTMENT_HEADER_ACTIONS_PASS');
+  // Three equal header actions; font, draft library, and reset live inside More.
+   const fontToggle=page.locator('#phmsFontToggle');
+   const moreToggle=page.locator('#phmsHeaderMoreToggle');
+   const fontSnapshot=async()=>{
+    if(await moreToggle.getAttribute('aria-expanded')!=='true')await moreToggle.click();
+    return fontToggle.evaluate(el=>{
+     const style=getComputedStyle(el),rect=el.getBoundingClientRect();
+     const version=document.getElementById('phmsUiVersion').getBoundingClientRect();
+     const folder=document.getElementById('systemDraftOpen').getBoundingClientRect();
+     const save=document.getElementById('systemDraftSave').getBoundingClientRect();
+     const mode=document.getElementById('phmsHeaderModeToggle').getBoundingClientRect();
+     const more=document.getElementById('phmsHeaderMoreToggle').getBoundingClientRect();
+     const menu=document.getElementById('phmsHeaderMoreMenu');
+     const size=r=>[Math.round(r.width),Math.round(r.height)];
+     return {pressed:el.getAttribute('aria-pressed'),height:Math.round(rect.height),width:Math.round(rect.width),border:style.borderTopWidth,radius:style.borderTopLeftRadius,
+      versionRight:version.right,versionBottom:version.bottom,versionTag:document.getElementById('phmsUiVersion').tagName,
+      versionBg:getComputedStyle(document.getElementById('phmsUiVersion')).backgroundColor,versionBorder:getComputedStyle(document.getElementById('phmsUiVersion')).borderTopWidth,
+      moreRight:more.right,moreTop:more.top,folderWidth:Math.round(folder.width),folderHeight:Math.round(folder.height),folderRadius:getComputedStyle(document.getElementById('systemDraftOpen')).borderTopLeftRadius,
+      saveSize:size(save),modeSize:size(mode),moreSize:size(more),menuOpen:!menu.hidden,
+      menuHasFont:menu.contains(el),menuHasDraft:menu.contains(document.getElementById('draftOpenArea')),menuHasReset:menu.contains(document.getElementById('resetAppointmentDraft'))};
+    });
+   };
+   const initialFont=await fontSnapshot();
+   for(let i=0;i<2;i++){
+    const current=await fontSnapshot();
+    assert.equal(current.menuOpen,true);
+    assert.equal(current.height,42,'Font menu item uses a compact 42px row');
+    assert.ok(current.width>current.folderWidth,'Font control is a full-width menu row, not a fourth header button');
+    assert.equal(current.border,'1px');assert.equal(current.radius,'10px');
+    assert.equal(current.versionTag,'SPAN');
+    assert.equal(current.versionBg,'rgba(0, 0, 0, 0)');assert.equal(current.versionBorder,'0px');
+    assert.ok(current.versionBottom<=current.moreTop,'Version label sits above the header action row');
+    assert.ok(Math.abs(current.versionRight-current.moreRight)<1,'Version label aligns with the right edge of the three-button row');
+    assert.deepEqual(current.saveSize,[44,44]);assert.deepEqual(current.modeSize,[44,44]);assert.deepEqual(current.moreSize,[44,44]);
+    assert.deepEqual([current.folderWidth,current.folderHeight],[44,44]);
+    assert.equal(current.folderRadius,'10px');
+    assert.equal(current.menuHasFont,true);assert.equal(current.menuHasDraft,true);assert.equal(current.menuHasReset,true);
+    await fontToggle.click();
+   }
+   assert.equal((await fontSnapshot()).pressed,initialFont.pressed,'Restore initial font size');
+   await moreToggle.click();
+   console.log('BROWSER_APPOINTMENT_HEADER_ACTIONS_PASS');
   // Compare actual header metrics against the canonical medication form.
   if(scenario==='line-selected'){
    const medPage=await context.newPage();
@@ -372,7 +386,7 @@ try {
    await medPage.evaluate(()=>document.getElementById('medDraftDialog').close());
    console.log('BROWSER_DRAFT_LIBRARY_GEOMETRY_PARITY_PASS');
    await page.setViewportSize({width:390,height:844});
-   if(await page.locator('html').getAttribute('data-phms-type')!=='large')await page.locator('#phmsFontToggle').click();
+   if(await page.locator('html').getAttribute('data-phms-type')!=='large')await clickHeaderFont(page);
    // Isolate form settings and account settings without production credentials.
    const prefToken=(subject)=>'test.'+Buffer.from(JSON.stringify({aud:'2011619364',sub:subject})).toString('base64url')+'.test';
    const accountA=prefToken('U'+'a'.repeat(32)),accountB=prefToken('U'+'b'.repeat(32));
@@ -380,16 +394,16 @@ try {
    const font=async p=>p.locator('html').getAttribute('data-phms-type');
    await account(page,accountA);await account(medPage,accountA);
    assert.equal(await font(page),'large');assert.equal(await font(medPage),'large');
-   await medPage.locator('#phmsFontToggle').click();
+   await clickHeaderFont(medPage);
    assert.equal(await font(medPage),'normal');assert.equal(await font(page),'large','Medication must not alter appointment');
    await account(medPage,accountB);assert.equal(await font(medPage),'large','New account must default to large');
    await account(medPage,accountA);assert.equal(await font(medPage),'normal','Account A preference must persist');
-   await page.locator('#phmsFontToggle').click();
-   await medPage.locator('#phmsFontToggle').click();
+   await clickHeaderFont(page);
+   await clickHeaderFont(medPage);
    assert.equal(await font(page),'normal');assert.equal(await font(medPage),'large','Appointment must not follow medication');
    await account(page,accountB);assert.equal(await font(page),'large');
    await account(page,accountA);assert.equal(await font(page),'normal');
-   await page.locator('#phmsFontToggle').click();
+   await clickHeaderFont(page);
    await medPage.close();
    console.log('BROWSER_INDEPENDENT_UI_PREFERENCES_PASS');
    console.log('BROWSER_SHARED_HEADER_PARITY_PASS');
