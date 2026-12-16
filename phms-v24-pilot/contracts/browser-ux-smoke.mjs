@@ -259,7 +259,7 @@ try {
    for(const width of [360,390,680]){
     await page.setViewportSize({width,height:844});await layoutPage.setViewportSize({width,height:844});
     for(const size of ['normal','large']){
-     for(const p of [page,layoutPage])if(await p.locator('html').getAttribute('data-phms-type')!==size)await p.locator('#phmsFontToggle').click();
+     for(const p of [page,layoutPage])if(await p.locator('html').getAttribute('data-phms-type')!==size)await clickHeaderFont(p);
      const appt=await selectedBottom(page,false),med=await selectedBottom(layoutPage,true);
      console.log('SELECTED_CHOICE_BOTTOM_GAP',width,size,JSON.stringify({appt,med}));
      assert.equal(appt.related,true,'Existing appointment disclosure must stay visible');
@@ -355,7 +355,7 @@ try {
    for(const width of [390,360,680]){
     await page.setViewportSize({width,height:844});await medPage.setViewportSize({width,height:844});
     for(const size of ['large','normal']){
-     for(const p of [page,medPage]){if(await p.locator('html').getAttribute('data-phms-type')!==size)await p.locator('#phmsFontToggle').click();}
+     for(const p of [page,medPage]){if(await p.locator('html').getAttribute('data-phms-type')!==size)await clickHeaderFont(p);}
      assert.deepEqual(await headerMetrics(page,false),await headerMetrics(medPage,true),'Appointment header must match medication metrics at '+width+'px '+size);
      const legend=async p=>p.locator('#requiredLegend').evaluate(el=>{
       const c=getComputedStyle(el),star=getComputedStyle(el.firstElementChild),word=getComputedStyle(el.lastElementChild);
