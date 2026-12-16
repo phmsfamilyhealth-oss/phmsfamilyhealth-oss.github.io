@@ -1515,7 +1515,7 @@ html body #edit#edit #phmsHeaderMoreMenu .phms-font-tools #phmsFontToggle::befor
  const moreButton=document.createElement('button');moreButton.type='button';moreButton.id='phmsHeaderMoreToggle';moreButton.className='phms-header-icon-button';moreButton.textContent='⋯';moreButton.setAttribute('aria-label','เมนูเพิ่มเติม');moreButton.setAttribute('aria-expanded','false');
  const menu=document.createElement('div');menu.id='phmsHeaderMoreMenu';menu.hidden=true;menu.setAttribute('aria-label','เมนูเพิ่มเติม');
  const reset=document.createElement('button');reset.type='button';reset.id='phmsHeaderReset';reset.className='phms-header-menu-item';
- const resetIcon=document.createElement('span');resetIcon.className='phms-header-menu-icon';resetIcon.setAttribute('aria-hidden','true');resetIcon.textContent='↻';
+ const resetIcon=document.createElement('span');resetIcon.className='phms-header-menu-icon';resetIcon.setAttribute('aria-hidden','true');resetIcon.textContent='🔄';
  const resetText=document.createElement('span');resetText.className='phms-header-menu-text';resetText.textContent='รีเซต';reset.append(resetIcon,resetText);
  const fontState=fontTools.querySelector('#phmsFontToggle [data-font-label]');
  if(fontState)fontState.classList.add('phms-sr-only');
