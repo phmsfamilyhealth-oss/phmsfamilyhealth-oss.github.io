@@ -496,9 +496,9 @@ test('private person photo metadata bypasses no permissions and uses only the au
 test('category canvases remain independent of the access gate',()=>{
  const layout=readFileSync(new URL('../shared/form-layout.css',import.meta.url),'utf8');
  const med=readFileSync(new URL('../medication/index.html',import.meta.url),'utf8');
- const versioned=readFileSync(new URL('../medication/v2.4.105.html',import.meta.url),'utf8');
+ const versioned=readFileSync(new URL('../medication/v2.4.106.html',import.meta.url),'utf8');
  assert.equal(med,versioned);
- assert.ok(med.includes('>v2.4.105</span>'));assert.match(page,/id="phmsUiVersion" class="phms-ui-version">v2\.4\.90\.\d+<\/span>/);
+ assert.ok(med.includes('>v2.4.106</span>'));assert.match(page,/id="phmsUiVersion" class="phms-ui-version">v2\.4\.90\.\d+<\/span>/);
  assert.ok(med.includes('data-phms-entry="medication" data-phms-access="pending"'));
  assert.ok(med.includes('medicationPersonStateCache'));
  assert.ok(page.includes('appointmentPersonStateCache'));
@@ -534,21 +534,20 @@ test('person switch is immediate without confirmation',()=>{const picker=readFil
 test('person colors and preview theme are shared',()=>{const css=readFileSync(new URL('../shared/person-picker.css',import.meta.url),'utf8');assert.ok(css.includes('--phms-person-card-solid'));assert.ok(css.includes('--phms-person-card-soft'));assert.ok(page.includes("liveLink.className='phms-preview-connect'"));});
 
 
-test('medication and appointment header controls use one shared geometry contract',()=>{
- const layout=readFileSync(new URL('../shared/form-layout.css',import.meta.url),'utf8');
+test('medication and appointment headers share a horizontal version, font and folder control row',()=>{
+ const layout=readFileSync(new URL('../shared/draft-trigger.css',import.meta.url),'utf8');
  const med=readFileSync(new URL('../medication/index.html',import.meta.url),'utf8');
  for(const token of [
-  '--phms-header-tools-width:82px',
-  '--phms-header-version-height:23px',
-  '--phms-header-font-hit-height:44px',
-  '--phms-header-mode-height:48px',
-  'grid-template-columns:minmax(0,1fr) var(--phms-header-tools-width)!important',
-  'height:var(--phms-header-version-height)!important',
-  'height:var(--phms-header-font-hit-height)!important',
-  'height:var(--phms-header-mode-height)!important'
- ])assert.ok(layout.includes(token),'Missing shared header geometry: '+token);
- assert.ok(med.includes('../shared/form-layout.css?v=14'));
- assert.ok(page.includes('../shared/form-layout.css?v=14'));
+  'grid-template-columns:minmax(0,1fr) auto!important',
+  'flex-direction:row!important;align-items:center!important;justify-content:flex-end!important',
+  'width:auto!important;min-width:0!important;max-width:none!important',
+  'height:24px!important;min-height:24px!important',
+  'min-width:82px!important;max-width:none!important;height:44px!important',
+  'flex:0 0 44px!important;width:44px!important',
+  '@media(max-width:480px)'
+ ])assert.ok(layout.includes(token),'Missing horizontal header geometry: '+token);
+ assert.ok(med.includes('../shared/draft-trigger.css?v=4'));
+ assert.ok(page.includes('../shared/draft-trigger.css?v=4'));
 });
 
 
@@ -702,7 +701,7 @@ test('medication catalog suggestions require explicit label confirmation and pre
  assert.ok(med.includes("field('releaseType'"));
 });
 test('appointment medication handoff opens the current released medication version',()=>{
- assert.ok(page.includes("medication/v2.4.105.html"));
+ assert.ok(page.includes("medication/v2.4.106.html"));
  assert.ok(page.includes("target.searchParams.set('v','2.4.105')"));
 });
 
