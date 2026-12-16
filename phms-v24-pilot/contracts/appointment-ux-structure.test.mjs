@@ -817,6 +817,12 @@ test('draft center is in the header and preserves the existing font-size control
  assert.ok(page.includes('phmsHeaderModeToggle'));
  assert.ok(page.includes('phmsHeaderMoreToggle'));
  assert.ok(page.includes('menu.append(fontButton,draftArea,reset)'));
+ assert.ok(page.includes('buttons.replaceChildren(moreWrap,modeButton,save)'),'Header order must be More, mode, save');
+ assert.ok(page.includes("label.textContent='คลังร่าง'"),'Draft menu row keeps its visible text beside the icon');
+ assert.ok(page.includes("resetText.textContent='รีเซต'"),'Reset menu row has an icon and label');
+ assert.ok(page.includes("fontLabel.textContent='ฟอนต์'"),'Font menu row has a fixed action label');
+ assert.ok(page.includes('const appointmentPath=/\\/prototype\\/v?2\\.4\\.90(?:\\.\\d+)?\\.html$/i.test(path)'),'Appointment entry can be identified from its versioned path');
+ assert.ok(page.includes("target.searchParams.set('view',view);target.searchParams.set('entry',view);"),'LIFF login redirect keeps explicit appointment view metadata');
  assert.ok(page.includes('appointmentDraftVisibleCount+10'));
  assert.ok(page.includes('กำลังโหลดร่างที่เก่ากว่า'));
  assert.ok(page.includes('height:min(460px,64dvh)'));
