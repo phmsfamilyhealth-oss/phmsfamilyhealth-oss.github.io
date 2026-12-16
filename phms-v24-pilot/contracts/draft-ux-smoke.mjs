@@ -29,7 +29,7 @@ try{
  const errors=[];
  page.on('pageerror',e=>errors.push(e.stack||e.message));
  page.on('console',m=>{if(m.text().startsWith('phms_draft_restore_failed'))console.log('DRAFT_STACK',m.text())});
- let stored=null,storedId=null,draftListFailures=2;
+ let stored=null,storedId=null,draftListFailures=2,delayDraftGet=false;
  const calls=[];
  await page.route('https://static.line-scdn.net/liff/edge/2/sdk.js',route=>route.fulfill({
   status:200,contentType:'text/javascript',
@@ -55,7 +55,7 @@ try{
   if(request.action==='capabilities')response={ok:true,canSave:true};
   else if(request.action==='draft_list'&&draftListFailures>0){draftListFailures--;response={ok:false,error:'temporary_unavailable'};}
   else if(request.action==='draft_list')response={ok:true,drafts:stored&&storedId?[{id:storedId,title:stored.fields?.purpose||'ร่างนัดหมาย',scenario:'booked',date:'2027-01-22',detail:'full',photoCount:2,updatedAt:'2026-11-19T07:05:00Z'}]:[]};
-  else if(request.action==='draft_get')response=stored&&storedId?{ok:true,draftId:storedId,draft:stored,updatedAt:'2026-11-19T01:00:00Z'}:{ok:false,error:'draft_not_found'};
+  else if(request.action==='draft_get'){if(delayDraftGet)await new Promise(resolve=>setTimeout(resolve,700));response=stored&&storedId?{ok:true,draftId:storedId,draft:stored,updatedAt:'2026-11-19T01:00:00Z'}:{ok:false,error:'draft_not_found'};}
   else if(request.action==='draft_save'){storedId=request.draftId;stored={...request.payload,photos:[{slot:'notice-1',url:'https://mock-phms.invalid/notice-1.svg',name:'ใบใบนัดเดิม.svg',mimeType:'image/svg+xml',createdAt:'2026-11-18T07:00:00Z'},{slot:'notice-2',url:'https://mock-phms.invalid/notice-2.svg',name:'ใบใบนัดล่าสุด.svg',mimeType:'image/svg+xml',createdAt:'2026-11-19T07:00:00Z'}]};response={ok:true,draftId:storedId};}
   else if(request.action==='draft_delete'){stored=null;storedId=null;response={ok:true};}
   else response={ok:false,error:'unsupported_action'};
@@ -69,7 +69,7 @@ try{
  await page.route('**/functions/v1/phms-v24-journey-guide',route=>route.fulfill({
   status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify({ok:true,template:null,canSaveTemplate:false})
  }));
- await page.goto(base+'?view=appointment&v=2.4.90.164&member='+member,{waitUntil:'load'});
+ await page.goto(base+'?view=appointment&v=2.4.90.165&member='+member,{waitUntil:'load'});
  await page.waitForFunction(()=>document.getElementById('personSelect')?.value==='11111111-1111-4111-8111-111111111111');
  await page.waitForFunction(()=>{
   const area=document.getElementById('draftOpenArea'),button=document.getElementById('systemDraftOpen'),editor=document.getElementById('editor');
@@ -158,8 +158,14 @@ try{
  assert.equal(await page.locator('#draftLibraryDialog .phms-draft-library-actions').count(),0,'The library is only for saved drafts, not starting a new appointment');
  assert.equal(await page.locator('#draftPromptDialog button').count(),2,'The prompt has only latest-draft resume and start-new actions');
  assert.equal(await page.locator('#draftPromptDialog button').filter({hasText:'ดูคลังร่าง'}).count(),0,'The prompt does not duplicate the folder action');
+ delayDraftGet=true;
  await page.locator('#draftChoiceList .phms-draft-list-open').first().click();
+ await page.waitForFunction(()=>{const el=document.getElementById('phmsDraftOpeningOverlay');return !!el&&!el.hidden;});
+ const loadingGeometry=await page.locator('#phmsDraftOpeningOverlay').evaluate(el=>{const content=el.querySelector('.phms-draft-opening-content'),r=content.getBoundingClientRect();return {position:getComputedStyle(el).position,centerX:r.left+r.width/2,centerY:r.top+r.height/2,width:innerWidth,height:innerHeight};});
+ assert.equal(loadingGeometry.position,'fixed','Appointment draft loading must stay fixed in the viewport');
+ assert.ok(Math.abs(loadingGeometry.centerX-loadingGeometry.width/2)<=2&&Math.abs(loadingGeometry.centerY-loadingGeometry.height/2)<=2,'Appointment loading status must remain centered');
  await page.waitForFunction(()=>document.getElementById('draftOverwriteDialog').open);
+ assert.equal(await page.locator('#phmsDraftOpeningOverlay').evaluate(el=>el.hidden),true,'Hide loading overlay while asking before replacing current edits');
  assert.equal(await page.locator('#purpose').inputValue(),'ข้อความที่ยังไม่ได้เก็บ');
  await page.locator('#draftOverwriteDialog .phms-draft-accept').click();
  await page.waitForTimeout(1000);
