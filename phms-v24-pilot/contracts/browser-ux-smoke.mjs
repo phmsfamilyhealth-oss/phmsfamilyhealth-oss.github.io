@@ -887,14 +887,18 @@ try {
    status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},
    body:JSON.stringify({ok:true,people:[{id:member,name:'ยายปุ',cardColor:'#aabbcc',avatarUrl}],activePersonId:member})
   })});
-  let medDraftListCalls=0,medDraftListFailures=0;
+  let medDraftListCalls=0,medDraftListFailures=0,medDraftForLoad=false,medDraftGetCalls=0;
   await page.route('**/functions/v1/phms-v24-medication-write',async route=>{
    let data={};try{data=JSON.parse(route.request().postData()||'{}')}catch{}
    let status=200,body={ok:true};
    if(data.action==='draft_list'){
     medDraftListCalls++;
     if(medDraftListFailures>0){medDraftListFailures--;status=200;body={ok:false,error:'temporary_unavailable'};}
-    else body={ok:true,drafts:[]};
+    else body={ok:true,drafts:medDraftForLoad?[{id:'med-draft-loading-1',medicationName:'Losartan',householdName:'ยาความดันตอนเช้า',kind:'ยาประจำ',updatedAt:'2026-12-16T06:00:00Z'}]:[]};
+   }else if(data.action==='draft_get'){
+    medDraftGetCalls++;
+    await new Promise(resolve=>setTimeout(resolve,700));
+    body={ok:true,draft:{person:member,kind:'ยาประจำ',name:'Losartan',householdName:'ยาความดันตอนเช้า',form:'เม็ด',strength:'50',strengthUnit:'mg',route:'รับประทาน',regimen:'ทุกวัน',times:[{time:'08:00',dose:'1',doseUnit:'เม็ด'}]}};
    }
    await route.fulfill({status,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify(body)});
   });
@@ -904,7 +908,7 @@ try {
    assert.equal(await page.locator('#medicationStartup').isVisible(),true);
    assert.equal(await page.locator('#medicationStartup h1').textContent(),'💊 เพิ่มข้อมูลยา');
    assert.equal(await page.locator('#medicationStartup .startup-person').textContent(),'กำลังเตรียมข้อมูล…');
-   assert.equal(await page.locator('#medicationStartup .startup-version').textContent(),'v2.4.114');
+   assert.equal(await page.locator('#medicationStartup .startup-version').textContent(),'v2.4.115');
    assert.equal(await page.locator('#medicationStartup .startup-version').evaluate(el=>getComputedStyle(el).fontSize),'11px');
    assert.equal(await page.locator('#startupFontToggle').evaluate(el=>getComputedStyle(el).height),'44px');
    assert.equal(await page.locator('#editor').isVisible(),false,'Appointment editor must never paint during medication startup');
@@ -926,8 +930,8 @@ try {
   await page.waitForFunction(()=>typeof window.__finishLiffInit==='function');
   // LIFF may normalize the URL after init: original route and member must survive.
   await page.evaluate(()=>{history.replaceState(null,'',location.pathname);window.__finishLiffInit()});
-  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.109\.html/,{timeout:8000});
-  assert.equal(new URL(page.url()).searchParams.get('v'),'2.4.108','Medication handoff version query must match the released page');
+  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.115\.html/,{timeout:8000});
+  assert.equal(new URL(page.url()).searchParams.get('v'),'2.4.115','Medication handoff version query must match the released page');
   await page.waitForFunction(()=>document.getElementById('lineHint')?.textContent.includes('ขั้นที่ 3/3'),null,{timeout:8000});
   assert.equal(await page.locator('.phms-medication-header h1').textContent(),'💊 เพิ่มข้อมูลยา');
   assert.equal(await page.locator('#requiredLegend').isVisible(),false);
@@ -953,7 +957,7 @@ try {
    font:document.documentElement.style.fontFamily||getComputedStyle(document.documentElement).fontFamily
   }));
   assert.equal(errors.length,0,'Medication LIFF gateway must boot without browser errors');
-  assert.equal(med.version,'v2.4.114','Medication UI must load released version');
+  assert.equal(med.version,'v2.4.115','Medication UI must load released version');
   assert.equal(med.personBanner,'👤 เพิ่มยาให้: ยายปุ','LINE-selected patient must appear only in header');
   assert.equal(await page.locator('#headerPerson').textContent(),'👤 เพิ่มยาให้: ยายปุ','Medication header must follow shared selected-person wording');
   const medCorner=await page.locator('#edit').evaluate(el=>({radius:getComputedStyle(el).borderTopLeftRadius,otherRadius:getComputedStyle(el).borderTopRightRadius,stripe:getComputedStyle(el).borderTopWidth,pseudo:getComputedStyle(el,'::before').content}));
@@ -975,6 +979,21 @@ try {
   assert.ok(medDraftListCalls>=3,'The retry action inside the medication library repeats the authorized request');
   await page.locator('#closeMedDraftDialog').click();
   assert.equal(await page.locator('#requiredLegend').isVisible(),true);
+  medDraftForLoad=true;
+  await page.locator('#openDraft').click();
+  await page.waitForFunction(()=>document.getElementById('medDraftDialog')?.open&&document.querySelector('#draftChoiceList [data-load="med-draft-loading-1"]'));
+  await page.locator('#draftChoiceList [data-load="med-draft-loading-1"]').click();
+  await page.waitForFunction(()=>{const el=document.getElementById('phmsDraftOpeningOverlay');return !!el&&!el.hidden;});
+  const medLoadingGeometry=await page.locator('#phmsDraftOpeningOverlay').evaluate(el=>{const content=el.querySelector('.phms-draft-opening-content'),r=content.getBoundingClientRect();return {position:getComputedStyle(el).position,centerX:r.left+r.width/2,centerY:r.top+r.height/2,width:innerWidth,height:innerHeight};});
+  assert.equal(medLoadingGeometry.position,'fixed','Medication draft loading must stay fixed in the viewport');
+  assert.ok(Math.abs(medLoadingGeometry.centerX-medLoadingGeometry.width/2)<=2&&Math.abs(medLoadingGeometry.centerY-medLoadingGeometry.height/2)<=2,'Medication loading status must remain centered');
+  await page.evaluate(()=>window.scrollTo(0,Math.max(0,document.body.scrollHeight-innerHeight)));
+  const medLoadingAfterScroll=await page.locator('#phmsDraftOpeningOverlay').evaluate(el=>{const r=el.querySelector('.phms-draft-opening-content').getBoundingClientRect();return {centerX:r.left+r.width/2,centerY:r.top+r.height/2,width:innerWidth,height:innerHeight};});
+  assert.ok(Math.abs(medLoadingAfterScroll.centerX-medLoadingAfterScroll.width/2)<=2&&Math.abs(medLoadingAfterScroll.centerY-medLoadingAfterScroll.height/2)<=2,'Medication loading status must remain centered after scrolling');
+  await page.waitForFunction(()=>document.getElementById('phmsDraftOpeningOverlay')?.hidden===true);
+  assert.equal(await page.locator('#name').inputValue(),'Losartan');
+  assert.equal(await page.locator('#householdName').inputValue(),'ยาความดันตอนเช้า');
+  assert.equal(medDraftGetCalls,1,'Opening a medication draft fetches the full saved record once');
   const palettes=await page.locator('#lineHint').evaluate(el=>{
    const box=el.cloneNode();box.removeAttribute('id');box.hidden=false;el.after(box);
    const read=()=>({color:getComputedStyle(box).color,bg:getComputedStyle(box).backgroundColor});
@@ -1010,7 +1029,7 @@ try {
    body:JSON.stringify({ok:true,people:many,activePersonId:member})
   }));
   await page.goto(base+'?view=medication',{waitUntil:'load'});
-  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.109\.html/,{timeout:8000});
+  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.115\.html/,{timeout:8000});
   await page.locator('#medPersonCards .phms-person-more').waitFor({state:'visible'});
   assert.equal(await page.locator('#person').inputValue(),'');
   assert.equal(await page.locator('#headerPerson').textContent(),'กรุณาเลือกบุคคล');
@@ -1130,7 +1149,7 @@ try {
    body:JSON.stringify({ok:false,error:'unauthenticated'})
   }));
   await page.goto(base+'?view=medication&member='+member,{waitUntil:'load'});
-  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.109\.html/,{timeout:8000});
+  await page.waitForURL(/\/phms-v24-pilot\/medication\/v2\.4\.115\.html/,{timeout:8000});
   await page.waitForFunction(()=>document.getElementById('connectLine')?.hidden===false,{timeout:8000});
   assert.equal(await page.locator('#person').count(),0,'Production failure cannot show sample patient picker');
   assert.equal(await page.locator('#saveDraft').isDisabled(),true,'Production failure must disable draft save');
