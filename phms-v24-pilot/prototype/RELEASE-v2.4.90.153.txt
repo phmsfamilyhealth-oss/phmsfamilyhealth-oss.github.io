@@ -1,0 +1,9 @@
+PHMS Appointment Form v2.4.90.153
+- Draft Center stays visible beside the existing font-size control; the count badge is hidden at zero.
+- A failed draft-list request changes the same folder control to a retry icon. Tapping it retries the authorized request.
+- Draft cards show appointment title and boxed appointment-type badge; last-edited timestamp replaces the ISO date and simple/detail mode line.
+- Boxed “ดูรายละเอียด” and trash controls sit at the right of the last-edited row. “✏️ กรอกต่อ” remains the full-width primary action below.
+- The thumbnail uses the newest attached appointment-notice image; calendar icon is the fallback.
+- Fixes the folder button remaining disabled after a draft save or resume operation.
+- Preserves person-scoped authorization, save/open/delete behavior, and draft prompt. No database schema or write-permission changes.
+- LINE entry is through the configured LIFF URL with view=appointment, not a direct versioned GitHub Pages file.
