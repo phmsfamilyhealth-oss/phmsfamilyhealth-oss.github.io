@@ -39,8 +39,8 @@ test('medication Draft Center is in the header beside the retained font-size con
  assert.ok(page.includes('id="phmsFontToggle"'));
  assert.ok(page.includes('id="draftOpenArea" class="phms-draft-trigger"'));
  assert.ok(page.includes('id="draftFeedback"'));
- assert.match(page,/count\.hidden=!draftListFailed&&drafts\.length===0/);
- assert.match(page,/trigger\.disabled=!personReady\(\)\|\|realDraftBusy/);
+ assert.match(page,/count\.hidden=!draftListLoading&&!draftListFailed&&drafts\.length===0/);
+ assert.match(page,/trigger\.disabled=!personReady\(\)\|\|realDraftBusy\|\|draftListLoading/);
  assert.match(page,/draftListOpen=true;syncDraftPanel\(\);showMedDialog\('medDraftDialog'\)/);
  assert.doesNotMatch(page,/if\(d\.person!==selected\|\|!drafts\.length\)return/);
 });

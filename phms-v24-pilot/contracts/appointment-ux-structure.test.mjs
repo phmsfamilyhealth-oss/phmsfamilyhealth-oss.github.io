@@ -496,9 +496,9 @@ test('private person photo metadata bypasses no permissions and uses only the au
 test('category canvases remain independent of the access gate',()=>{
  const layout=readFileSync(new URL('../shared/form-layout.css',import.meta.url),'utf8');
  const med=readFileSync(new URL('../medication/index.html',import.meta.url),'utf8');
- const versioned=readFileSync(new URL('../medication/v2.4.100.html',import.meta.url),'utf8');
+ const versioned=readFileSync(new URL('../medication/v2.4.101.html',import.meta.url),'utf8');
  assert.equal(med,versioned);
- assert.ok(med.includes('>v2.4.100</span>'));assert.match(page,/id="phmsUiVersion" class="phms-ui-version">v2\.4\.90\.\d+<\/span>/);
+ assert.ok(med.includes('>v2.4.101</span>'));assert.match(page,/id="phmsUiVersion" class="phms-ui-version">v2\.4\.90\.\d+<\/span>/);
  assert.ok(med.includes('data-phms-entry="medication" data-phms-access="pending"'));
  assert.ok(med.includes('medicationPersonStateCache'));
  assert.ok(page.includes('appointmentPersonStateCache'));
@@ -588,7 +588,7 @@ test('appointment draft library uses person-scoped modal and prompt',()=>{
  assert.ok(page.includes("draftPromptDialog.id='draftPromptDialog'"));
  assert.ok(page.includes('async function loadAppointmentDrafts({prompt=false}={})'));
  assert.ok(page.includes('if(prompt&&appointmentDraftRows.length&&!appointmentDraftPromptedPeople.has(person)'));assert.ok(page.includes('draftOpenArea.hidden=false'));
- assert.ok(page.includes('count.hidden=!failed&&appointmentDraftRows.length===0'));assert.ok(page.includes('draftPromptLatestSummary.textContent'));
+ assert.ok(page.includes('count.hidden=!loading&&!appointmentDraftListFailed&&appointmentDraftRows.length===0'));assert.ok(page.includes('draftPromptLatestSummary.textContent'));
 });
 test('medication and appointment draft libraries share the resume-first card pattern',()=>{
  const med=readFileSync(new URL('../medication/index.html',import.meta.url),'utf8');
@@ -696,8 +696,8 @@ test('medication catalog suggestions require explicit label confirmation and pre
  assert.ok(med.includes("field('releaseType'"));
 });
 test('appointment medication handoff opens the current released medication version',()=>{
- assert.ok(page.includes("medication/v2.4.100.html"));
- assert.ok(page.includes("target.searchParams.set('v','2.4.100')"));
+ assert.ok(page.includes("medication/v2.4.101.html"));
+ assert.ok(page.includes("target.searchParams.set('v','2.4.101')"));
 });
 
 test('change controls use one bidirectional symbol and medication strength is decimal-only',()=>{
