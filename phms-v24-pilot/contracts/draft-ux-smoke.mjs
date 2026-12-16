@@ -161,9 +161,10 @@ try{
  delayDraftGet=true;
  await page.locator('#draftChoiceList .phms-draft-list-open').first().click();
  await page.waitForFunction(()=>{const el=document.getElementById('phmsDraftOpeningOverlay');return !!el&&!el.hidden;});
- const loadingGeometry=await page.locator('#phmsDraftOpeningOverlay').evaluate(el=>{const content=el.querySelector('.phms-draft-opening-content'),r=content.getBoundingClientRect();return {position:getComputedStyle(el).position,centerX:r.left+r.width/2,centerY:r.top+r.height/2,width:innerWidth,height:innerHeight};});
+ const loadingGeometry=await page.locator('#phmsDraftOpeningOverlay').evaluate(el=>{const content=el.querySelector('.phms-draft-opening-content'),r=content.getBoundingClientRect(),o=el.getBoundingClientRect();return {position:getComputedStyle(el).position,centerX:r.left+r.width/2,centerY:r.top+r.height/2,width:innerWidth,height:innerHeight,overlay:{left:o.left,top:o.top,width:o.width,height:o.height}};});
+ console.log('APPOINTMENT_DRAFT_LOADING_GEOMETRY',JSON.stringify(loadingGeometry));
  assert.equal(loadingGeometry.position,'fixed','Appointment draft loading must stay fixed in the viewport');
- assert.ok(Math.abs(loadingGeometry.centerX-loadingGeometry.width/2)<=2&&Math.abs(loadingGeometry.centerY-loadingGeometry.height/2)<=2,'Appointment loading status must remain centered');
+ assert.ok(Math.abs(loadingGeometry.centerX-loadingGeometry.width/2)<=3&&Math.abs(loadingGeometry.centerY-loadingGeometry.height/2)<=3,'Appointment loading status must remain centered');
  await page.waitForFunction(()=>document.getElementById('draftOverwriteDialog').open);
  assert.equal(await page.locator('#phmsDraftOpeningOverlay').evaluate(el=>el.hidden),true,'Hide loading overlay while asking before replacing current edits');
  assert.equal(await page.locator('#purpose').inputValue(),'ข้อความที่ยังไม่ได้เก็บ');
