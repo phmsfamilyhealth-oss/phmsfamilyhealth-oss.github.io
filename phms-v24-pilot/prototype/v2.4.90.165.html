@@ -9054,6 +9054,8 @@ html body #draftLibraryDialog .phms-draft-library-actions,html body #medDraftDia
  overlay.dataset.theme=document.documentElement.dataset.phmsEntry==='medication'?'medication':'appointment';
  const fontToggle=document.getElementById('phmsFontToggle');
  if(fontToggle)fontToggle.style.setProperty('border','1px solid '+(overlay.dataset.theme==='medication'?'#c9a9b1':'#d9c0a1'),'important');
+ const draftTrigger=document.querySelector('.phms-draft-trigger-button');
+ if(draftTrigger)draftTrigger.style.setProperty('border-radius','10px','important');
  document.documentElement.append(overlay);
  window.phmsDraftLoading={
   show(message){
