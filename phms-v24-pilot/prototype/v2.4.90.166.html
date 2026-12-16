@@ -8009,7 +8009,8 @@ function renderDraftChoices(items){
  draftLibraryScope.textContent='👤 ร่างของ '+personName;
  draftLibraryCount.textContent=items.length?'พบ '+items.length+' ร่าง':'ยังไม่มีร่าง';
  if(!items.length){const empty=document.createElement('div');empty.className='phms-draft-empty phms-draft-list-title';empty.innerHTML='<span aria-hidden="true">📂</span><strong>ยังไม่มีร่างนัดหมายของบุคคลนี้</strong><p>เมื่อบันทึกร่างแล้ว รายการจะปรากฏที่นี่</p>';draftChoiceList.append(empty);draftChoiceList.scrollTop=0;return;}
- for(const item of items.slice(0,appointmentDraftVisibleCount)){
+ const visible=items.slice(0,appointmentDraftVisibleCount);
+ for(const item of visible){
   const row=document.createElement('article');row.className='phms-draft-list-item phms-draft-card phms-draft-card--appointment';row.dataset.draftId=item.id;
   const icon=document.createElement('span');icon.className='phms-draft-card-icon';icon.dataset.draftId=item.id;icon.setAttribute('aria-label','รูปใบนัด');icon.textContent='📅';
   const body=document.createElement('div');body.className='phms-draft-card-body';
@@ -8029,7 +8030,16 @@ function renderDraftChoices(items){
   actions.append(open,del);
   body.append(top,typeRow,time,actions,summary);row.append(icon,body);draftChoiceList.append(row);
  }
- void loadAppointmentDraftThumbnails(items,memberId,appointmentDraftEpoch);
+ if(appointmentDraftMoreLoading){
+  const state=document.createElement('div');state.className='phms-draft-state phms-draft-more-state';
+  const spinner=document.createElement('span');spinner.className='phms-draft-spinner';spinner.setAttribute('aria-hidden','true');
+  const copy=document.createElement('div');copy.className='phms-draft-more-copy';
+  const title=document.createElement('strong');title.textContent='กำลังโหลดร่างที่เก่ากว่า…';
+  const note=document.createElement('p');note.textContent='กำลังแสดงรายการที่บันทึกไว้ก่อนหน้า';
+  copy.append(title,note);state.append(spinner,copy);draftChoiceList.append(state);
+ }
+ draftChoiceList.scrollTop=previousScrollTop;
+ void loadAppointmentDraftThumbnails(visible,memberId,appointmentDraftEpoch);
 }
 async function loadAppointmentDraftThumbnails(items,person,epoch){
  let cursor=0;
@@ -8053,16 +8063,6 @@ async function loadAppointmentDraftThumbnails(items,person,epoch){
   }
  });
  await Promise.all(workers);
- if(appointmentDraftMoreLoading){
-  const state=document.createElement('div');state.className='phms-draft-state phms-draft-more-state';
-  const spinner=document.createElement('span');spinner.className='phms-draft-spinner';spinner.setAttribute('aria-hidden','true');
-  const copy=document.createElement('div');copy.className='phms-draft-more-copy';
-  const title=document.createElement('strong');title.textContent='กำลังโหลดร่างที่เก่ากว่า…';
-  const note=document.createElement('p');note.textContent='กำลังแสดงรายการที่บันทึกไว้ก่อนหน้า';
-  copy.append(title,note);state.append(spinner,copy);draftChoiceList.append(state);
- }
- draftChoiceList.scrollTop=previousScrollTop;
-
 }
 async function systemDraftRequest(action,payload={}){
  const person=memberId,selected=$('personSelect').value;
