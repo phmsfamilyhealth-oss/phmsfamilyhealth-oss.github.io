@@ -103,6 +103,8 @@ try{
  assert.match(layout.openLabel,/คลังร่างนัดหมาย/);
  const headerButtonSizes=await page.evaluate(()=>['systemDraftSave','phmsHeaderModeToggle','phmsHeaderMoreToggle'].map(id=>{const r=document.getElementById(id).getBoundingClientRect();return [Math.round(r.width),Math.round(r.height)];}));
  assert.deepEqual(headerButtonSizes,[[44,44],[44,44],[44,44]],'The three header actions use equal square targets');
+ const headerOrder=await page.evaluate(()=>[...document.querySelector('.phms-header-action-buttons').children].map(node=>node.classList.contains('phms-header-more-wrap')?'more':node.id));
+ assert.deepEqual(headerOrder,['more','phmsHeaderModeToggle','systemDraftSave'],'Header order is More, mode, save');
  const originalMode=await page.locator('#detail').inputValue();
  await page.locator('#phmsHeaderModeToggle').click();
  assert.notEqual(await page.locator('#detail').inputValue(),originalMode,'The center button toggles Simple/Detail mode');
@@ -112,6 +114,9 @@ try{
  assert.equal(await page.locator('#phmsHeaderMoreMenu #phmsFontToggle').count(),1);
  assert.equal(await page.locator('#phmsHeaderMoreMenu #draftOpenArea').count(),1);
  assert.equal(await page.locator('#phmsHeaderMoreMenu #resetAppointmentDraft').count(),1);
+ assert.equal(await page.locator('#phmsHeaderMoreMenu #phmsFontToggle .phms-header-menu-text').textContent(),'ฟอนต์');
+ assert.equal(await page.locator('#phmsHeaderMoreMenu #systemDraftOpen .phms-header-menu-text').textContent(),'คลังร่าง');
+ assert.equal(await page.locator('#phmsHeaderMoreMenu #resetAppointmentDraft .phms-header-menu-text').textContent(),'รีเซต');
  await page.locator('#resetAppointmentDraft').click();
  await page.waitForFunction(()=>document.getElementById('resetAppointmentDialog').open);
  await page.locator('#cancelAppointmentReset').click();
