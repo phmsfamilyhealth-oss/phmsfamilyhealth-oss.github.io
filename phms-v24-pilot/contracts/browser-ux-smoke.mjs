@@ -408,8 +408,7 @@ try {
      person:props(person,['fontSize','fontWeight','fontFamily','lineHeight']),
      mode:props(button,['height','fontSize','fontWeight','fontFamily','lineHeight']),
      metadata:props(h.querySelector('.phms-header-actions'),['width','flexDirection','alignItems']),
-     actionButtons:props(h.querySelector('.phms-header-action-buttons'),['width','gap','flexDirection']),
-     modeGap:Math.round(mode.getBoundingClientRect().top-top.getBoundingClientRect().bottom)};
+     actionButtons:props(h.querySelector('.phms-header-action-buttons'),['width','gap','flexDirection'])};
    },med);
    for(const width of [390,360,680]){
     await page.setViewportSize({width,height:844});await medPage.setViewportSize({width,height:844});
