@@ -48,7 +48,8 @@ test('scenario-specific date, time and photo guards survive layout',()=>{
  assert.match(script,/\$\('date'\)\.max=/);
  assert.match(script,/function updateAppointmentPhotoVisibility\(\)/);
  assert.match(script,/\$\('scenario'\)\.value==='historical'/);
- assert.match(script,/\$\('known'\)\.value==='yes'/);
+ assert.match(script,/function syncKnownTimeFromClock\(\)/);
+ assert.match(script,/const timeBox=\$\('timebox'\);timeBox\.hidden=false/);
 });
 test('pilot remains fail-closed for persistence and retains canonical handoffs',()=>{
  assert.match(page,/id="save" disabled/);
@@ -204,7 +205,7 @@ test('arrival lead calculations handle every option, unknown time and crossing m
  }
  state.arrival_lead_minutes.value='180';state.time.value='00:20';
  assert.equal(calculate.clock(),'21:20 น. (วันก่อนนัด)');
- state.known.value='no';
+ state.known.value='no';state.time.value='';
  assert.equal(calculate.clock(),'');
  state.known.value='yes';state.scenario.value='historical';
  assert.equal(calculate.clock(),'');
