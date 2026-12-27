@@ -39,7 +39,7 @@ test('detail mode shares existing controls and keeps data on display changes',()
  assert.match(script,/moveRangeTo\(unitFieldLabel,\$\('doctorHint'\),providerExtras\)/);
  assert.ok(script.includes("linkedDisclosure.hidden=true")&&script.includes("linkedDisclosure.classList.add('hidden')"));
  assert.match(script,/updateFilledIndicators\(\)/);
- assert.ok(script.includes("$('scenario').addEventListener('change',()=>{if($('scenario').value==='booked')$('known').value='yes';refresh();});"),'Booked appointments use the existing required-time rule and refresh after scenario changes');
+ assert.ok(script.includes("$('scenario').addEventListener('change',()=>{syncKnownTimeFromClock();refresh();});"),'Scenario changes keep the hidden time-known flag synchronized with the optional clock field');
  assert.ok(script.includes("updateAppointmentPhotoVisibility();"),'Scenario refresh must preserve the existing appointment photo guard');
 });
 test('scenario-specific date, time and photo guards survive layout',()=>{
@@ -812,7 +812,7 @@ test('medication schedule, readable units, and existing-appointment linkage are 
 });
 
 test('draft center is in the header and preserves the existing font-size control',()=>{
- assert.ok(page.includes('<div class="phms-header-actions phms-appointment-actions"><span id="phmsUiVersion" class="phms-ui-version">v2.4.90.168</span><div class="phms-header-action-buttons">'));
+ assert.ok(page.includes('<div class="phms-header-actions phms-appointment-actions"><span id="phmsUiVersion" class="phms-ui-version">v2.4.90.169</span><div class="phms-header-action-buttons">'));
  assert.ok(page.includes('phmsHeaderModeToggle'));
  assert.ok(page.includes('phmsHeaderMoreToggle'));
  assert.ok(page.includes('menu.append(fontButton,draftArea,reset)'));
@@ -851,23 +851,29 @@ test('appointment Draft Center shows loading and retry inside the library and ke
  assert.doesNotMatch(page,/item\.detail==='full'\?'แบบละเอียด'/);
 });
 
-test('booked appointments retain the current confirmation time requirement',()=>{
- const noClock=validateAppointmentDraft({scenario:'booked',date:'2026-12-28',time_known:true,time:null,status:'planned'});
- assert.ok(noClock.errors.includes('time_required'));
- const unknownClock=validateAppointmentDraft({scenario:'booked',date:'2026-12-28',time_known:false,time:null,status:'planned'});
- assert.ok(unknownClock.errors.includes('booked_requires_time'));
+test('booked appointments may be confirmed with a date and no clock time',()=>{
+ const noClock=validateAppointmentDraft({scenario:'booked',date:'2026-12-28',time_known:false,time:null,status:'planned'});
+ assert.deepEqual(noClock,{ok:true,errors:[]});
+ const withClock=validateAppointmentDraft({scenario:'booked',date:'2026-12-28',time_known:true,time:'09:30',status:'planned'});
+ assert.deepEqual(withClock,{ok:true,errors:[]});
+ const invalidClock=validateAppointmentDraft({scenario:'booked',date:'2026-12-28',time_known:true,time:'25:90',status:'planned'});
+ assert.ok(invalidClock.errors.includes('time_required'));
 });
-test('v2.4.90.168 uses plain-Thai appointment shortcuts with small clinical references',()=>{
+test('v2.4.90.169 uses concise bilingual appointment cards and purpose options',()=>{
  assert.ok(page.includes('phmsPurposeQuickPick'));
- for(const term of ['FU · Follow-up','Initial visit','Lab / Diagnostic','Rx · Prescription','Procedure','Rehab · Rehabilitation'])assert.ok(page.includes(term));
- assert.ok(page.includes('data-phms-clinical-ref'));
- assert.ok(page.includes('ยังไม่ทราบวันนัด? เว้นไว้ก่อนได้'));
+ for(const term of ['F/U','Initial visit','Lab / Diagnostic','Rx','Procedure','Rehab','(Booked)','(Walk-in)','(Historical)'])assert.ok(page.includes(term));
+ assert.ok(page.includes('Appointment purpose'));
+ assert.ok(page.includes('Hospital Order'));
+ assert.ok(!page.includes('แตะเพื่อใส่ชื่อเริ่มต้น'));
+ assert.ok(!page.includes('phmsDateDraftHint'));
+ assert.ok(!page.includes('phmsTimeDraftHint'));
+ assert.ok(!page.includes('id="timeRequired"'));
+ assert.ok(page.includes('id="time" step="300"'));
 });
-test('booked appointments keep the time field required and offer draft-only guidance when time is missing',()=>{
- assert.ok(script.includes("const history=isPastAppointment(),optionalTime=$('scenario').value!=='booked'"));
- assert.ok(script.includes("if(!optionalTime)$('known').value='yes'"));
- assert.ok(script.includes("const showTime=!optionalTime||$('known').value==='yes'"));
- assert.ok(script.includes("if($('known').value==='yes'&&!$('time').value)missing.push('เวลา')"));
- assert.ok(page.includes('ถ้าใบนัดไม่ได้ระบุเวลา'));
- assert.ok(page.includes('บันทึกไว้กรอกต่อ'));
+test('booked date-only appointments are reviewable and clock time remains optional',()=>{
+ assert.ok(script.includes("function syncKnownTimeFromClock(){ $('known').value=$('time').value?'yes':'no'; }"));
+ assert.ok(script.includes("const timeBox=$('timebox');timeBox.hidden=false;timeBox.classList.remove('hidden');$('time').disabled=false;"));
+ assert.ok(script.includes("const clock=$('time').value.trim();const v={scenario:$('scenario').value,date:$('date').value,time_known:!!clock,time:clock||null"));
+ assert.ok(!script.includes("missing.push('เวลา')"));
+ assert.ok(!script.includes("กรุณาระบุเวลาให้ครบก่อนตรวจทาน"));
 });

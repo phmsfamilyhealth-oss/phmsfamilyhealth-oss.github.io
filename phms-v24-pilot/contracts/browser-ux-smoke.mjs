@@ -470,12 +470,14 @@ try {
    assert.ok(await page.locator('#arrivalLeadChoices').evaluate(node=>getComputedStyle(node).gridTemplateColumns.includes('2')||getComputedStyle(node).gridTemplateColumns.includes('1fr')),'Grid CSS must specify two columns');
    await page.locator('#arrivalLeadChoices [data-minutes="15"]').evaluate(node=>node.click());
    assert.equal(await page.locator('#arrival_lead_minutes').inputValue(),'15');
-   assert.equal(await page.locator('#known').isVisible(),false,'Booked appointments do not need an extra time-known question');
-   assert.equal(await page.locator('#phmsTimeDraftHint').isVisible(),true,'Missing booked time is explained as draft-only');
+   assert.equal(await page.locator('#known').isVisible(),false,'Time-known question is removed from the elder-facing form');
+   assert.equal(await page.locator('#timebox').isVisible(),true,'Clock time remains visible but optional');
+   assert.equal(await page.locator('#time').getAttribute('required'),null,'Clock time has no required attribute');
+   assert.equal(await page.locator('#time').getAttribute('aria-required'),null,'Clock time is not announced as required');
+   assert.equal(await page.locator('#time').inputValue(),'','Booked date-only state starts valid without a clock time');
    await page.locator('#time').evaluate(node=>{
      node.value='09:00';node.dispatchEvent(new Event('input',{bubbles:true}));
    });
-   assert.equal(await page.locator('#phmsTimeDraftHint').isVisible(),false,'Draft-only guidance disappears when the time is entered');
    assert.match(await page.locator('#arrivalLeadPreview').textContent(),/08:45 น./);
 
    // Department and doctor labels must stay hidden until their parent choice exists.

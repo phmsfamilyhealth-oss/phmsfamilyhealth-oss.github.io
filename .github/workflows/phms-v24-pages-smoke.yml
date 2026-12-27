@@ -18,7 +18,7 @@ jobs:
         with:
           node-version: '22'
       - name: Verify linked-care person, date, and command safety
-        run: node --test phms-v24-pilot/contracts/linked-appointment-workflow.test.mjs phms-v24-pilot/contracts/appointment-ux-structure.test.mjs phms-v24-pilot/contracts/journey-guide-rules.test.mjs phms-v24-pilot/contracts/journey-guide-save-client.test.mjs
+        run: node --test phms-v24-pilot/contracts/linked-appointment-workflow.test.mjs phms-v24-pilot/contracts/appointment-ux-structure.test.mjs phms-v24-pilot/contracts/appointment-date-only-contract.test.mjs phms-v24-pilot/contracts/journey-guide-rules.test.mjs phms-v24-pilot/contracts/journey-guide-save-client.test.mjs
       - name: Confirm deployed HTTPS HTML and browser modules
         shell: bash
         run: |
@@ -86,6 +86,12 @@ jobs:
           grep -q 'v2.4.90.168' /tmp/phms-appointment-versioned-new
           grep -q 'phmsPurposeQuickPick' /tmp/phms-appointment-versioned-new
           grep -q 'entry_rev.*20261227b' /tmp/phms-appointment-versioned-new
+          curl --fail --location --silent --show-error --retry 8 --retry-delay 5 --retry-all-errors --max-time 15 -o /tmp/phms-appointment-versioned-169 "$base/prototype/v2.4.90.169.html?release=${GITHUB_SHA}"
+          grep -q 'v2.4.90.169' /tmp/phms-appointment-versioned-169
+          grep -q 'F/U' /tmp/phms-appointment-versioned-169
+          grep -q '(Booked)' /tmp/phms-appointment-versioned-169
+          grep -q 'ยังไม่ระบุเวลา' /tmp/phms-appointment-versioned-169
+          if grep -q 'phmsTimeDraftHint' /tmp/phms-appointment-versioned-169; then echo 'ERROR: draft-only time guidance remains'; exit 1; fi
           grep -q 'medication/v2.4.117.html' /tmp/phms-appointment-versioned
           grep -q 'person-picker.mjs?v=10' /tmp/phms-appointment-versioned
           grep -q '🔎 ค้นหาโรงพยาบาล' /tmp/phms-appointment-versioned

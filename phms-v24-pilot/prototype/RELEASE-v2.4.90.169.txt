@@ -1,0 +1,16 @@
+PHMS Appointment Form v2.4.90.169
+Release date: 2026-12-27
+
+- Preserve LINE entry, authorized person selection, simple/detailed modes, header actions, draft library, provider catalog, attachments, and existing API boundaries.
+- Reformat bilingual section headings: emoji + prominent Thai title, with a smaller English reference aligned beneath the Thai text.
+- Shorten appointment workflow card references to (Booked), (Walk-in), and (Historical) without extra descriptions.
+- Redesign appointment-purpose shortcuts as larger two-column icon cards; use F/U for ติดตามอาการ and concise clinical references for the other choices.
+- Remove redundant guidance paragraphs from the workflow, purpose, hospital-order, and date/time areas.
+- Make appointment clock time optional for Booked, Walk-in, and Historical records. The date remains required; an empty time is stored as time_known=false and appointment_at=null, never as a synthetic time.
+- Keep the time field visible, remove the asterisk, and remove the redundant time-known question from the elder-facing UI.
+- Align client validation, the active confirmation API, and the database date-only constraint for Booked appointments.
+- Preserve LINE identity checks, person-level authorization, provider hierarchy checks, idempotency, and appointment status semantics.
+- No medication workflow, permission model, or appointment table structure changes.
+
+Supabase deployment: phms-v24-appointment-confirm version 10.
+Database migration: 20261227134807_allow_booked_appointment_date_without_time.
