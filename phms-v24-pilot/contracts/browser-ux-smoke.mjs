@@ -50,13 +50,15 @@ async function assertBilingualHeadingFlow(page){
    if(!box||!button)throw Error('appointment purpose shortcuts missing');
    const b=getComputedStyle(box),c=getComputedStyle(button);
    return {outerBorder:b.borderTopWidth,outerRadius:b.borderTopLeftRadius,outerPadding:b.padding,outerBackground:b.backgroundColor,
-    optionBorder:c.borderTopWidth,optionRadius:c.borderTopLeftRadius,optionMinHeight:c.minHeight,optionPadding:c.padding};
+    optionBorder:c.borderTopWidth,optionBorderColor:c.borderTopColor,optionBackground:c.backgroundColor,optionRadius:c.borderTopLeftRadius,optionMinHeight:c.minHeight,optionPadding:c.padding};
   });
   assert.equal(purpose.outerBorder,'0px','Purpose group must not have an outer frame: '+JSON.stringify(purpose));
   assert.equal(purpose.outerRadius,'0px');
   assert.equal(purpose.outerPadding,'0px');
-  assert.equal(purpose.optionBorder,'1px','Purpose choices must use the shared 1px option border: '+JSON.stringify(purpose));
-  assert.equal(purpose.optionRadius,'12px','Purpose choices must use the shared card radius: '+JSON.stringify(purpose));
+  assert.equal(purpose.optionBorder,'2px','Purpose choices must match the Hospital Order border thickness: '+JSON.stringify(purpose));
+  assert.equal(purpose.optionBorderColor,'rgb(197, 138, 85)');
+  assert.equal(purpose.optionBackground,'rgb(255, 250, 244)');
+  assert.equal(purpose.optionRadius,'14px','Purpose choices must match the Hospital Order card radius: '+JSON.stringify(purpose));
   assert.equal(purpose.optionMinHeight,'90px','Purpose choices must use standard option-card height: '+JSON.stringify(purpose));
   assert.ok(purpose.optionPadding.includes('12px'));
  }
