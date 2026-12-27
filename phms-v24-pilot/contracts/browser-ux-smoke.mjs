@@ -196,6 +196,7 @@ try {
   await page.goto(url,{waitUntil:'load'});
   await page.waitForTimeout(1400);
   await assertBilingualHeadingFlow(page);
+  await page.waitForSelector('#phmsHeaderModeToggle',{timeout:8000});
   const state=await page.evaluate(()=>{
    const id=n=>document.getElementById(n);
    const visible=n=>{const el=id(n);return !!el&&getComputedStyle(el).display!=='none'&&el.getClientRects().length>0};
