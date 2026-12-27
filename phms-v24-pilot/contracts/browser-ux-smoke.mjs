@@ -470,6 +470,10 @@ try {
    assert.ok(await page.locator('#arrivalLeadChoices').evaluate(node=>getComputedStyle(node).gridTemplateColumns.includes('2')||getComputedStyle(node).gridTemplateColumns.includes('1fr')),'Grid CSS must specify two columns');
    await page.locator('#arrivalLeadChoices [data-minutes="15"]').evaluate(node=>node.click());
    assert.equal(await page.locator('#arrival_lead_minutes').inputValue(),'15');
+   await page.locator('#known').evaluate(node=>node.previousElementSibling.querySelector('button[data-choice="no"]').click());
+   assert.equal(await page.locator('#timebox').isVisible(),false,'Booked appointment may omit a clock time when the hospital does not specify one');
+   await page.locator('#known').evaluate(node=>node.previousElementSibling.querySelector('button[data-choice="yes"]').click());
+   assert.equal(await page.locator('#timebox').isVisible(),true,'Clock time appears only after the user confirms it is known');
    await page.locator('#time').evaluate(node=>{
      node.value='09:00';node.dispatchEvent(new Event('input',{bubbles:true}));
    });
@@ -818,6 +822,7 @@ try {
    if(await page.locator('#journeyContextWarning').isVisible())await page.locator('#journeyKeepAfterReview').click();
    await page.locator('#appointmentDateButton').click();
    await page.locator('#todayAppointmentCalendar').click();
+   await page.locator('#known').evaluate(node=>node.previousElementSibling.querySelector('button[data-choice="yes"]').click());
    await page.locator('#time').evaluate(node=>{node.value='09:00';node.dispatchEvent(new Event('input',{bubbles:true}));node.dispatchEvent(new Event('change',{bubbles:true}));});
    await page.locator('#purpose').fill('นัดทดสอบระบบ');
    await page.locator('#documents').setInputFiles({name:'appointment-test.png',mimeType:'image/png',buffer:png});
