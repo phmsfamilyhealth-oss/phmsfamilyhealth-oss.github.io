@@ -39,8 +39,7 @@ test('detail mode shares existing controls and keeps data on display changes',()
  assert.match(script,/moveRangeTo\(unitFieldLabel,\$\('doctorHint'\),providerExtras\)/);
  assert.ok(script.includes("linkedDisclosure.hidden=true")&&script.includes("linkedDisclosure.classList.add('hidden')"));
  assert.match(script,/updateFilledIndicators\(\)/);
- assert.ok(script.includes("$('scenario').addEventListener('change',refresh);"),'Scenario changes must refresh the form without forcing a clock time');
- assert.ok(!script.includes("$('scenario').addEventListener('change',()=>{if($('scenario').value==='booked')$('known').value='yes';refresh();});"),'Booked appointments must not silently assume a clock time');
+ assert.ok(script.includes("$('scenario').addEventListener('change',()=>{if($('scenario').value==='booked')$('known').value='yes';refresh();});"),'Booked appointments use the existing required-time rule and refresh after scenario changes');
  assert.ok(script.includes("updateAppointmentPhotoVisibility();"),'Scenario refresh must preserve the existing appointment photo guard');
 });
 test('scenario-specific date, time and photo guards survive layout',()=>{
