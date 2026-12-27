@@ -496,10 +496,13 @@ test('private person photo metadata bypasses no permissions and uses only the au
 test('category canvases remain independent of the access gate',()=>{
  const layout=readFileSync(new URL('../shared/form-layout.css',import.meta.url),'utf8');
  const med=readFileSync(new URL('../medication/index.html',import.meta.url),'utf8');
- const versioned=readFileSync(new URL('../medication/v2.4.117.html',import.meta.url),'utf8');
+ const versioned=readFileSync(new URL('../medication/v2.4.118.html',import.meta.url),'utf8');
  assert.equal(med,versioned);
- assert.ok(med.includes('>v2.4.117</span>'));assert.match(page,/id="phmsUiVersion" class="phms-ui-version">v2\.4\.90\.\d+<\/span>/);
+ assert.ok(med.includes('>v2.4.118</span>'));assert.match(page,/id="phmsUiVersion" class="phms-ui-version">v2\.4\.90\.\d+<\/span>/);
  assert.ok(med.includes('data-phms-entry="medication" data-phms-access="pending"'));
+ assert.ok(med.includes("legacyMode.style.setProperty('display','none','important')"));
+ assert.ok(med.includes('#mode{display:none!important}'));
+ assert.ok(med.includes('phmsHeaderModeToggle'));
  assert.ok(med.includes('medicationPersonStateCache'));
  assert.ok(page.includes('appointmentPersonStateCache'));
  assert.ok(layout.includes('--phms-page-bg:#f8f5f6;--phms-header-bg:#fff4f6'));
@@ -702,7 +705,7 @@ test('medication catalog suggestions require explicit label confirmation and pre
  assert.ok(med.includes("field('releaseType'"));
 });
 test('appointment medication handoff opens the current released medication version',()=>{
- assert.ok(page.includes("medication/v2.4.117.html"));
+ assert.ok(page.includes("medication/v2.4.118.html"));
  assert.ok(page.includes("target.searchParams.set('v','2.4.117')"));
 });
 
@@ -883,7 +886,8 @@ test('bilingual heading references are inline, parenthesized, and compact',()=>{
 });
 test('appointment purpose shortcuts use the shared option-card geometry without an outer frame',()=>{
  assert.ok(page.includes('.phms-purpose-quickpick{margin:8px 0 14px;padding:0;border:0;border-radius:0;background:transparent}'));
- assert.ok(page.includes('border:1px solid var(--phms-card-border,#dac6ac);border-radius:var(--phms-card-radius,12px)'));
+ assert.ok(page.includes('border:2px solid #c58a55;border-radius:14px;'));
+ assert.ok(page.includes('background:#fffaf4;color:#3a2618;text-align:left;white-space:normal;'));
  assert.ok(page.includes('min-width:0;min-height:90px;padding:12px'));
  assert.ok(page.includes('font-size:.875rem;line-height:1.4'));
 });
