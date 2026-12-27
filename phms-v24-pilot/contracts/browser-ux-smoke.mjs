@@ -826,8 +826,12 @@ try {
    await page.locator('#time').evaluate(node=>{node.value='09:00';node.dispatchEvent(new Event('input',{bubbles:true}));node.dispatchEvent(new Event('change',{bubbles:true}));});
    await page.locator('#purpose').fill('นัดทดสอบระบบ');
    await page.locator('#documents').setInputFiles({name:'appointment-test.png',mimeType:'image/png',buffer:png});
+   // A hospital slip may confirm the date without specifying a clock time.
+   await page.locator('#time').evaluate(node=>{node.value='';node.dispatchEvent(new Event('input',{bubbles:true}));node.dispatchEvent(new Event('change',{bubbles:true}));});
+   assert.equal(await page.locator('#time').inputValue(),'','Date-only Booked appointment has an empty clock time');
    await page.locator('#review').click();
-   assert.ok(await page.locator('#confirmation').isVisible(),'Review failed: '+await page.locator('#error').textContent());
+   assert.ok(await page.locator('#confirmation').isVisible(),'Date-only review failed: '+await page.locator('#error').textContent());
+   assert.match(await page.locator('#confirmation').textContent(),/ยังไม่ระบุเวลา/,'Review must clearly show that the hospital did not specify a time');
    await page.locator('#save').click();
    await page.waitForTimeout(2500);
    const saveDiag=await page.evaluate(()=>({
@@ -846,6 +850,8 @@ try {
    await page.locator('#appointmentSuccess').waitFor({state:'visible',timeout:10000});
    assert.equal(appointmentWrites.filter(x=>x.draft).length,1,'One canonical appointment confirmation');
    assert.equal(appointmentWrites.find(x=>x.draft).selectedPersonCode,member,'Save uses the authorized selected person');
+   assert.equal(appointmentWrites.find(x=>x.draft).draft.time_known,false,'Date-only Booked save records time_known=false');
+   assert.equal(appointmentWrites.find(x=>x.draft).draft.time,null,'Date-only Booked save does not synthesize a clock time');
    assert.equal(appointmentWrites.filter(x=>x.action==='appointment_photo_put').length,1,'Appointment notice photo uploaded after confirmation');
    assert.equal(journeyActions.filter(x=>x.action==='template_save').length,1,'One authorized family route save after confirmation');
    assert.equal(journeyActions.filter(x=>x.action==='photo_put').length,6,'Each of the six route photos uploaded individually');
