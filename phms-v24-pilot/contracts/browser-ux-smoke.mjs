@@ -27,6 +27,14 @@ const base = 'http://127.0.0.1:'+port+'/phms-v24-pilot/prototype/index.html';
 let browser;
 const member='11111111-1111-4111-8111-111111111111';
 const avatarUrl='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+async function setAppointmentMode(page,mode){
+ const targetSimple=mode==='simple';
+ const currentSimple=await page.locator('#editor').evaluate(el=>el.classList.contains('simple-ui'));
+ if(currentSimple!==targetSimple){
+  await page.locator('#phmsHeaderModeToggle').click();
+  await page.waitForFunction(expected=>document.getElementById('editor').classList.contains('simple-ui')===expected,targetSimple);
+ }
+}
 async function clickHeaderFont(page){
  const more=page.locator('#phmsHeaderMoreToggle');
  if(await more.count()&&await more.getAttribute('aria-expanded')!=='true')await more.click();
@@ -492,7 +500,7 @@ try {
    assert.equal(await walkCard.getAttribute('aria-pressed'),'true');assert.equal(await page.locator('#time').inputValue(),'');
    await typeCard.click();
    console.log('APPOINTMENT_EMPTY_AND_DIRTY_CHOICE_PASS');
-   await page.locator('.phms-mode-segment[data-mode="full"]').click();
+   await setAppointmentMode(page,'full');
    // One elder-first question tracks a history count in Detailed mode, not current booking lifecycle.
    assert.equal(await page.locator('#appointmentOriginCards .phms-state-card').count(),2);
    assert.equal(await page.locator('#appointmentLifecycleCards').count(),0,'Do not show four misleading lifecycle buttons');
@@ -585,7 +593,7 @@ try {
    assert.equal(await page.locator('#hospital_vn').inputValue(),'','Returning to a hospital must not restore a stale VN');
    // No hospital workflow is prefilled. A caregiver may add and order multiple stops.
    assert.equal(await page.locator('#visitStepsList .visit-stop-card').count(),0);
-   await page.locator('.phms-mode-segment[data-mode="full"]').click();
+   await setAppointmentMode(page,'full');
 
    // Contact is loaded when the section opens: no redundant second button.
    assert.equal(await page.locator('#contactLoad').count(),0);
@@ -773,7 +781,7 @@ try {
    assert.equal(await page.locator('#showJourneyElderPreview').count(),0,'Redundant detailed-mode viewer button is removed');
    assert.equal((await page.locator('#primaryLocationDetails > summary .phms-summary-label').textContent()).trim(),'📍 จุดติดต่อ','Primary point summary is concise without optional suffix');
    assert.equal((await page.locator('#visitStepsDetails > summary .phms-summary-label').textContent()).trim(),'🧭 ขั้นตอนวันนัด','Journey steps summary is concise without optional suffix');
-   await page.locator('.phms-mode-segment[data-mode="simple"]').click();
+   await setAppointmentMode(page,'simple');
    assert.ok(await page.locator('#details').evaluate(x=>x.classList.contains('hidden')),'Journey editing stays hidden in simple mode');
    assert.equal(await page.locator('#primaryJourneyPhotoCount').textContent(),'4/5 รูป','Switching modes preserves detailed photo draft');
    // The day-of-visit route viewer was intentionally removed from the NEW appointment editor.
@@ -859,8 +867,8 @@ try {
    await page.locator('#prepEntry').fill('💊 ยาประจำตัว');
    await page.locator('#prepAdd').click();
    assert.deepEqual(await checklistValues(),['📅 ใบนัด (ตรวจสอบวันเวลาอีกครั้ง)','💊 ยาประจำตัว']);
-   await page.locator('.appointment-mode-bar .phms-mode-segment[data-mode="full"]').click();
-   await page.locator('.appointment-mode-bar .phms-mode-segment[data-mode="simple"]').click();
+   await setAppointmentMode(page,'full');
+   await setAppointmentMode(page,'simple');
    // This fixture already contains entered appointment-specific fields. Accept any
    // data-impact warning before asserting the next state, rather than auto-dismissing.
    const acceptImpact=d=>d.accept();
@@ -873,7 +881,7 @@ try {
    }finally{page.off('dialog',acceptImpact);}
    assert.deepEqual(await checklistValues(),['📅 ใบนัด (ตรวจสอบวันเวลาอีกครั้ง)','💊 ยาประจำตัว'],'Mode/type changes must not re-seed deleted defaults');
    // Exercise the current authenticated confirmation path, including both photo kinds.
-   await page.locator('.appointment-mode-bar .phms-mode-segment[data-mode="full"]').click();
+   await setAppointmentMode(page,'full');
    if(await page.locator('#journeyContextWarning').isVisible())await page.locator('#journeyKeepAfterReview').click();
    await page.locator('#appointmentDateButton').click();
    await page.locator('#todayAppointmentCalendar').click();
