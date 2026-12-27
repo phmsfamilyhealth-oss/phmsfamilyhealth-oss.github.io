@@ -1106,10 +1106,10 @@ try {
   await householdNameKind.click();
   await page.locator('#name').fill('Losartan');
   await page.locator('#householdName').fill('ยาความดันตอนเช้า');
-  await page.locator('#mode [data-mode="detail"]').click();
+  await page.locator('#phmsHeaderModeToggle').click();
   assert.equal(await page.locator('#name').inputValue(),'Losartan','Label drug name must persist in detailed mode');
   assert.equal(await page.locator('#householdName').inputValue(),'ยาความดันตอนเช้า','Household name must appear in detailed mode');
-  await page.locator('#mode [data-mode="simple"]').click();
+  await page.locator('#phmsHeaderModeToggle').click();
   assert.equal(await page.locator('#name').inputValue(),'Losartan','Label drug name must persist in simple mode');
   assert.equal(await page.locator('#householdName').inputValue(),'ยาความดันตอนเช้า','Household name must persist in simple mode');
   console.log('BROWSER_MEDICATION_HOUSEHOLD_NAME_MODE_PASS');
