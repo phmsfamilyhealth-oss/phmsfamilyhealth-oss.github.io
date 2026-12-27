@@ -7382,6 +7382,7 @@ for(const choice of prepChoices){
  const label=document.createElement('span');
  label.className='phms-summary-label';label.textContent=choice.icon+' '+choice.title;
  summary.append(label);
+ if(choice.key==='instructions')summary.dataset.phmsClinicalRef='Hospital Order';
  const badge=document.createElement('span');
  badge.className='filled-indicator';badge.textContent='มีข้อมูล';badge.hidden=true;
  summary.append(badge);disclosure.append(summary);
@@ -7397,13 +7398,12 @@ for(const choice of prepChoices){
  });
 }
 const moveNodes=(key,nodes)=>{for(const node of nodes)if(node)prepSections[key].append(node);};
-moveNodes('symptoms',[$('previsitLabel'),symptomHelp,$('previsitSymptoms'),$('previsitHelp')]);
-moveNodes('notes',[$('additionalNoteLabel'),otherNoteHelp,$('additionalNote')]);
+moveNodes('symptoms',[$('previsitLabel'),$('previsitSymptoms'),$('previsitHelp')]);
+moveNodes('notes',[$('additionalNoteLabel'),$('additionalNote')]);
 moveNodes('things',[$('checklistBox')]);
 examPrepPanel.open=true; // The main card controls visibility; no nested disclosure to open again.
-moveNodes('instructions',[examPrepLabel,prepOrderGrid,prepTimeArea,prepExtraTitle,prepExtraGrid,prepMedicineArea,prepOtherArea,examPrepChoice,examPrepDetailArea,examPrepHelp]);
+moveNodes('instructions',[examPrepLabel,prepOrderGrid,prepTimeArea,prepExtraTitle,prepExtraGrid,prepMedicineArea,prepOtherArea,examPrepChoice,examPrepDetailArea]);
 examPrepPanel.remove();
-procedureGuide.remove();
 simpleExtras.replaceChildren(...Object.values(prepDisclosures));
 function updatePrepChoices(){
  const filled={
@@ -9261,7 +9261,6 @@ html body #editor#editor #phmsHeaderMoreMenu .phms-font-tools #phmsFontToggle#ph
   const headings={scenarioFlowTitle:'Appointment workflow',mainFlowTitle:'Appointment details',timeFlowTitle:'Scheduling',extrasFlowTitle:'Additional information'};
   for(const [id,ref] of Object.entries(headings)){const el=document.getElementById(id);if(el)el.dataset.phmsClinicalRef=ref;}
   const personLabel=document.querySelector('#personPicker label[for="personSelect"]');if(personLabel)personLabel.dataset.phmsClinicalRef='Patient / Person';
-  const orderHeading=document.querySelector('#examPrepPanel>summary');if(orderHeading)orderHeading.dataset.phmsClinicalRef='Hospital Order';
   const summaries=[['outcomeDetails','Encounter'],['contactRescheduleBox','Reschedule request'],['appointmentHistoryDisclosure','Reschedule history'],['procedurePreviewBox','ServiceRequest / Procedure'],['relatedAppointmentBox','Related appointment']];
   for(const [id,ref] of summaries){const el=document.querySelector('#'+id+'>summary');if(el)el.dataset.phmsClinicalRef=ref;}
 
