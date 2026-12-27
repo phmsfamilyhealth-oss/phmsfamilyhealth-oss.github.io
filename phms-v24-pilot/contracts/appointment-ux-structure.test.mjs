@@ -39,10 +39,9 @@ test('detail mode shares existing controls and keeps data on display changes',()
  assert.match(script,/moveRangeTo\(unitFieldLabel,\$\('doctorHint'\),providerExtras\)/);
  assert.ok(script.includes("linkedDisclosure.hidden=true")&&script.includes("linkedDisclosure.classList.add('hidden')"));
  assert.match(script,/updateFilledIndicators\(\)/);
- const switchStart=script.indexOf("$('scenario').addEventListener('change',()=>{");
- const switchEnd=script.indexOf('});',switchStart);
- assert.ok(switchStart>=0&&switchEnd>switchStart,'Scenario switch handler not found');
- assert.ok(!script.slice(switchStart,switchEnd).includes('clearAppointmentPhotos'),'Scenario switches must not clear selected photos');
+ assert.ok(script.includes("$('scenario').addEventListener('change',refresh);"),'Scenario changes must refresh the form without forcing a clock time');
+ assert.ok(!script.includes("$('scenario').addEventListener('change',()=>{if($('scenario').value==='booked')$('known').value='yes';refresh();});"),'Booked appointments must not silently assume a clock time');
+ assert.ok(script.includes("updateAppointmentPhotoVisibility();"),'Scenario refresh must preserve the existing appointment photo guard');
 });
 test('scenario-specific date, time and photo guards survive layout',()=>{
  assert.match(script,/function checkDateRule\(\)/);
