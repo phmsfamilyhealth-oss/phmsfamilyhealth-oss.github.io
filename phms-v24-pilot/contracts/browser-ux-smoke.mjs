@@ -36,7 +36,7 @@ async function assertBilingualHeadingFlow(page){
  for(const width of [320,390,680]){
   await page.setViewportSize({width,height:844});
   const refs=await page.evaluate(()=>[...document.querySelectorAll('#editor [data-phms-clinical-ref],#personPicker [data-phms-clinical-ref]')]
-   .filter(el=>el.matches('label,summary,.appointment-section-title,h4,.phms-summary-label,.phms-clinical-summary-label'))
+   .filter(el=>el.matches('h1,h2,h3,h4,label,summary,.appointment-section-title,.phms-summary-label,.phms-clinical-summary-label'))
    .map(el=>{const p=getComputedStyle(el,'::after'),s=getComputedStyle(el);return {tag:el.tagName,display:p.display,fontSize:parseFloat(p.fontSize),parentFontSize:parseFloat(s.fontSize),content:p.content,whiteSpace:p.whiteSpace,summaryWrap:el.closest('summary')?getComputedStyle(el.closest('summary')).flexWrap:null};}));
   assert.ok(refs.length>=10,'Expected all major headings and clinical labels to have English references');
   for(const ref of refs){

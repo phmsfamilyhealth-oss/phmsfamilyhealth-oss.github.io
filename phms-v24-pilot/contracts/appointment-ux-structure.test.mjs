@@ -873,6 +873,7 @@ test('v2.4.90.171 uses concise bilingual appointment cards and purpose options',
 });
 test('bilingual heading references are inline, parenthesized, and compact',()=>{
  assert.ok(page.includes('content:" (" attr(data-phms-clinical-ref) ")";'));
+ assert.ok(page.includes('#editor [data-phms-clinical-ref]::after'),'Every heading level must receive the inline reference style');
  assert.ok(page.includes('display:inline;margin:0 0 0 .24em;font-size:.65em;'));
  assert.ok(page.includes('white-space:normal'));
  assert.ok(page.includes("label.dataset.phmsClinicalRef='Hospital Order'"));

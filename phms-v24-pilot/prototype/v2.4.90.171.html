@@ -9233,12 +9233,8 @@ html body #editor#editor #phmsHeaderMoreMenu .phms-font-tools #phmsFontToggle#ph
 
 /* English references stay attached to the Thai title. They wrap only when the
    remaining line width is insufficient; smaller type keeps Thai first. */
-#editor .phms-purpose-quickpick h4[data-phms-clinical-ref]::after,
-#editor label[data-phms-clinical-ref]::after,
-#personPicker label[data-phms-clinical-ref]::after,
-#editor .appointment-section-title[data-phms-clinical-ref]::after,
-#editor summary>.phms-summary-label[data-phms-clinical-ref]::after,
-#editor summary>.phms-clinical-summary-label[data-phms-clinical-ref]::after{
+#editor [data-phms-clinical-ref]::after,
+#personPicker [data-phms-clinical-ref]::after{
  content:" (" attr(data-phms-clinical-ref) ")";
  display:inline;margin:0 0 0 .24em;font-size:.65em;line-height:inherit;
  font-weight:500;letter-spacing:0;color:#786a5b;vertical-align:baseline;white-space:normal
