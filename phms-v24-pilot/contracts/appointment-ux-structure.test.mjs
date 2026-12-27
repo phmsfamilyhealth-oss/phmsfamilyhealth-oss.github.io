@@ -813,7 +813,7 @@ test('medication schedule, readable units, and existing-appointment linkage are 
 });
 
 test('draft center is in the header and preserves the existing font-size control',()=>{
- assert.ok(page.includes('<div class="phms-header-actions phms-appointment-actions"><span id="phmsUiVersion" class="phms-ui-version">v2.4.90.172</span><div class="phms-header-action-buttons">'));
+ assert.ok(page.includes('<div class="phms-header-actions phms-appointment-actions"><span id="phmsUiVersion" class="phms-ui-version">v2.4.90.173</span><div class="phms-header-action-buttons">'));
  assert.ok(page.includes('phmsHeaderModeToggle'));
  assert.ok(page.includes('phmsHeaderMoreToggle'));
  assert.ok(page.includes('menu.append(fontButton,draftArea,reset)'));
@@ -860,7 +860,7 @@ test('booked appointments may be confirmed with a date and no clock time',()=>{
  const invalidClock=validateAppointmentDraft({scenario:'booked',date:'2026-12-28',time_known:true,time:'25:90',status:'planned'});
  assert.ok(invalidClock.errors.includes('time_required'));
 });
-test('v2.4.90.172 uses concise bilingual appointment cards and purpose options',()=>{
+test('v2.4.90.173 uses concise bilingual appointment cards and purpose options',()=>{
  assert.ok(page.includes('phmsPurposeQuickPick'));
  for(const term of ['F/U','Initial visit','Lab / Diagnostic','Rx','Procedure','Rehab','(Booked)','(Walk-in)','(Historical)'])assert.ok(page.includes(term));
  assert.ok(page.includes('Appointment purpose'));
@@ -893,4 +893,12 @@ test('booked date-only appointments are reviewable and clock time remains option
  assert.ok(script.includes("const clock=$('time').value.trim();const v={scenario:$('scenario').value,date:$('date').value,time_known:!!clock,time:clock||null"));
  assert.ok(!script.includes("missing.push('เวลา')"));
  assert.ok(!script.includes("กรุณาระบุเวลาให้ครบก่อนตรวจทาน"));
+});
+
+test('appointment purpose shortcuts match Hospital Order cards and keep only the header mode toggle',()=>{
+ assert.ok(page.includes('border:2px solid #c58a55;border-radius:14px;'));
+ assert.ok(page.includes('background:#fffaf4;color:#3a2618;text-align:left;white-space:normal;'));
+ assert.ok(page.includes('html body #editor .phms-appointment-header .phms-header-person-mode-row .appointment-mode-bar.phms-header-mode-switch{display:none!important}'));
+ assert.ok(page.includes("duplicateModeBar.style.setProperty('display','none','important')"));
+ assert.ok(page.includes("modeButton.id='phmsHeaderModeToggle'"));
 });

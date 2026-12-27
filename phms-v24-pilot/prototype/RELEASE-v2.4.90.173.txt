@@ -1,0 +1,6 @@
+PHMS Appointment Form v2.4.90.173
+Release date: 2026-12-27
+
+- Match the seven appointment-purpose quick-pick cards to the Hospital Order card standard: 2px solid #c58a55 border, 14px radius, #fffaf4 background, and #3a2618 text.
+- Remove the duplicate wide simple/detailed segmented bar from the appointment header while retaining the top-right mode toggle and selected-person banner.
+- Preserve the purpose shortcut behavior, appointment data, draft workflows, API contracts, and authorization checks from v2.4.90.172.

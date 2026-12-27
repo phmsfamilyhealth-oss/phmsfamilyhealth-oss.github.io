@@ -1,0 +1,5 @@
+PHMS Medication Form v2.4.118
+Release date: 2026-12-27
+
+- Remove the duplicate wide simple/detailed segmented bar from the medication form; retain the top-right mode toggle as the single mode control.
+- Preserve the existing mode state, medication fields, draft workflows, API contracts, and authorization checks from v2.4.117.

@@ -99,7 +99,8 @@ try {
   const card=category==='appointment'?'#editor':'#medicationStartup';
   assert.equal(await p.locator(card).isVisible(),true);
   assert.equal(await p.locator(card+' h1').textContent(),category==='appointment'?'📅 เพิ่มนัดหมาย':'💊 เพิ่มข้อมูลยา');
-  assert.equal(await p.locator(category==='appointment'?'#editor .phms-mode-segment':'#medicationStartup .startup-mode span').count(),2);
+  if(category==='appointment')assert.equal(await p.locator('#editor .phms-header-mode-switch').isVisible(),false,'Appointment must not show the duplicate long mode bar');
+  else {assert.equal(await p.locator('#medicationStartup .startup-mode span').count(),2);assert.equal(await p.locator('#edit #mode').isVisible(),false,'Medication must not show the duplicate long mode bar');}
   assert.equal(await p.locator('#requiredLegend').isVisible(),false);
   assert.equal(await p.locator(category==='appointment'?'#medicationStartup':'#editor').isVisible(),false);
   await ctx.close();
@@ -203,7 +204,8 @@ try {
     flowVisible:visible('appointmentFlow'),
     scenarioVisible:visible('scenarioFlow'),
     cards:document.querySelectorAll('#scenarioFlow .scenario-option').length,
-    modeChoices:document.querySelectorAll('.appointment-mode-bar .phms-mode-segment').length,
+    modeBarVisible:visible('.phms-header-mode-switch'),
+    headerModeButtonVisible:visible('#phmsHeaderModeToggle'),
     simpleMode: id('editor')?.classList.contains('simple-ui'),
     originalModeSelectVisible:visible('detail')&&!id('detail')?.classList.contains('visually-hidden-form'),
     rawOldHeaderVisible:!!document.querySelector('#editor>h2')&&!document.querySelector('#editor>h2').classList.contains('visually-hidden'),
@@ -211,6 +213,23 @@ try {
     bodyText:document.body.textContent.slice(0,250)
    };
   });
+  const purposeCard=await page.locator('#phmsPurposeQuickPick button').first().evaluate(el=>{
+   const s=getComputedStyle(el);return {count:document.querySelectorAll('#phmsPurposeQuickPick button').length,
+    borderWidth:s.borderTopWidth,borderColor:s.borderTopColor,borderStyle:s.borderTopStyle,
+    radius:s.borderTopLeftRadius,background:s.backgroundColor,minHeight:s.minHeight};
+  });
+  assert.equal(purposeCard.count,7,'All seven appointment-purpose shortcuts must remain');
+  assert.equal(purposeCard.borderWidth,'2px','Purpose cards must use the Hospital Order border thickness');
+  assert.equal(purposeCard.borderColor,'rgb(197, 138, 85)');
+  assert.equal(purposeCard.borderStyle,'solid');
+  assert.equal(purposeCard.radius,'14px');
+  assert.equal(purposeCard.background,'rgb(255, 250, 244)');
+  assert.equal(purposeCard.minHeight,'90px');
+  const initialSimple=await page.locator('#editor').evaluate(el=>el.classList.contains('simple-ui'));
+  await page.locator('#phmsHeaderModeToggle').click();
+  await page.waitForFunction(()=>!document.getElementById('editor').classList.contains('simple-ui'));
+  await page.locator('#phmsHeaderModeToggle').click();
+  await page.waitForFunction(expected=>document.getElementById('editor').classList.contains('simple-ui')===expected,initialSimple);
   const avatarSelector=scenario==='line-selected'?'#appointmentHeaderPerson .phms-person-avatar img':'#personPicker .phms-person-avatar img';
   await page.waitForFunction(selector=>{const img=document.querySelector(selector);return img?.complete&&img.naturalWidth>0;},avatarSelector,{timeout:8000});
   await assertLoadingSurface(page,'appointment',true);
@@ -219,7 +238,8 @@ try {
   assert.equal(errors.length,0,'Browser JS errors indicate the OLD bare HTML will show');
   assert.equal(state.flowVisible,true,'Approved dynamic appointment flow missing');
   assert.equal(state.cards,3,'Approved three appointment type cards missing');
-  assert.equal(state.modeChoices,2,'Approved simple/detailed mode cards missing');
+  assert.equal(state.modeBarVisible,false,'Duplicate long simple/detailed bar must be hidden');
+  assert.equal(state.headerModeButtonVisible,true,'Top-right mode toggle must remain available');
   assert.equal(state.originalModeSelectVisible,false,'Legacy plain mode dropdown visible');
   assert.equal(state.rawOldHeaderVisible,false,'Legacy static details heading visible');
   assert.equal(state.saveDisabled,scenario==='direct-unselected','Save must remain disabled until an authorized person is selected');
