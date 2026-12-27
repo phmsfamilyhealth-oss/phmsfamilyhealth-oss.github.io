@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {spawnSync} from 'node:child_process';
 import vm from 'node:vm';
+import {validateAppointmentDraft} from './scenario-validator.mjs';
 
 const page=readFileSync(new URL('../prototype/index.html',import.meta.url),'utf8');
 const script=page.split('<script type="module">')[1]?.split('</script>')[0]||'';
@@ -813,7 +814,7 @@ test('medication schedule, readable units, and existing-appointment linkage are 
 });
 
 test('draft center is in the header and preserves the existing font-size control',()=>{
- assert.ok(page.includes('<div class="phms-header-actions phms-appointment-actions"><span id="phmsUiVersion" class="phms-ui-version">v2.4.90.167</span><div class="phms-header-action-buttons">'));
+ assert.ok(page.includes('<div class="phms-header-actions phms-appointment-actions"><span id="phmsUiVersion" class="phms-ui-version">v2.4.90.168</span><div class="phms-header-action-buttons">'));
  assert.ok(page.includes('phmsHeaderModeToggle'));
  assert.ok(page.includes('phmsHeaderMoreToggle'));
  assert.ok(page.includes('menu.append(fontButton,draftArea,reset)'));
@@ -850,4 +851,26 @@ test('appointment Draft Center shows loading and retry inside the library and ke
  assert.match(page,/actions\.append\(open,del\)/);
  assert.doesNotMatch(page,/draftLibraryNew|draftLibraryActions|draftPromptLibrary/);
  assert.doesNotMatch(page,/item\.detail==='full'\?'แบบละเอียด'/);
+});
+
+test('date-only booked appointments are valid when the hospital did not specify a time',()=>{
+ const result=validateAppointmentDraft({scenario:'booked',date:'2026-12-28',time_known:false,time:null,status:'planned'});
+ assert.deepEqual(result,{ok:true,errors:[]});
+ const missingKnown=validateAppointmentDraft({scenario:'booked',date:'2026-12-28',time_known:null,time:null,status:'planned'});
+ assert.ok(missingKnown.errors.includes('invalid_time_known'));
+ const missingClock=validateAppointmentDraft({scenario:'booked',date:'2026-12-28',time_known:true,time:null,status:'planned'});
+ assert.ok(missingClock.errors.includes('time_required'));
+});
+test('v2.4.90.168 uses plain-Thai appointment shortcuts with small clinical references',()=>{
+ assert.ok(page.includes('phmsPurposeQuickPick'));
+ for(const term of ['FU · Follow-up','Initial visit','Lab / Diagnostic','Rx · Prescription','Procedure','Rehab · Rehabilitation'])assert.ok(page.includes(term));
+ assert.ok(page.includes('data-phms-clinical-ref'));
+ assert.ok(page.includes('ยังไม่ทราบวันนัด? เว้นไว้ก่อนได้'));
+});
+test('booked appointment time can be unknown without misclassifying the appointment as walk-in',()=>{
+ assert.ok(script.includes("const history=isPastAppointment(),optionalTime=true"));
+ assert.ok(!script.includes("if(!optionalTime)$('known').value='yes'"));
+ assert.ok(script.includes("const showTime=$('known').value==='yes'"));
+ assert.ok(script.includes("if(!['yes','no'].includes($('known').value))missing.push('ทราบเวลาหรือไม่')"));
+ assert.ok(script.includes("if(!['yes','no'].includes($('known').value)){$('error').textContent='กรุณาเลือกว่าทราบเวลาหรือไม่'"));
 });

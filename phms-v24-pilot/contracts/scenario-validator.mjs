@@ -11,7 +11,7 @@ export function validateAppointmentDraft(x) {
  if(x.time_known !== true && x.time_known !== false) errors.push("invalid_time_known");
  if(x.time_known===true && !isTime(x.time)) errors.push("time_required");
  if(x.time_known===false && x.time!=null && x.time!=="") errors.push("time_must_be_empty");
- if(x.scenario==="booked" && x.time_known!==true) errors.push("booked_requires_time");
+ // A booked visit may have a date without a clock time when the hospital did not specify one.
  if(x.scenario==="historical" && x.status!=="completed") errors.push("historical_requires_completed");
  // Date-only historical is designed for the proposed 002 migration; not yet Production-persistable.
  if(x.scenario==="walk_in" && x.status && !["planned","scheduled"].includes(x.status)) errors.push("walkin_invalid_status");

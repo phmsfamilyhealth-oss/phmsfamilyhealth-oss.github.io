@@ -1,0 +1,12 @@
+PHMS Appointment Form v2.4.90.168
+Release date: 2026-12-27
+
+- Preserve the existing LINE entry, authorized person selection, simple/detailed modes, header actions, draft library, provider catalog, attachments, and current API boundaries.
+- Rewrite appointment workflow choices in plain Thai while retaining the original internal values: Booked, Walk-in, and Historical.
+- Add optional one-tap Thai appointment-title suggestions with small clinical references (FU, Initial visit, Lab/Diagnostic, Rx, Procedure, Rehab). These are title helpers, not diagnoses or coded clinical assertions.
+- Add quiet secondary English clinical references under relevant Thai field labels and section summaries.
+- Allow a booked appointment to have a confirmed date but no clock time when the hospital has not specified a time. The user must explicitly select whether the time is known; if known, the time remains required. Internal scenario remains Booked.
+- If the appointment date is not yet known, the user may leave it blank and save a draft; review remains blocked until a valid date is supplied.
+- Clarify that draft-only information is not a confirmed appointment.
+- Keep clinical validation for date, patient, provider hierarchy, and server authorization intact. No database schema, production API, patient permissions, or medication form changes.
+- Update isolated UI/contract tests and Pages checks for v2.4.90.168; retain v2.4.90.167 as a historical snapshot.
