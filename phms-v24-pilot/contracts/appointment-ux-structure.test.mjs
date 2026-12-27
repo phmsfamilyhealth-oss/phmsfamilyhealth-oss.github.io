@@ -813,7 +813,7 @@ test('medication schedule, readable units, and existing-appointment linkage are 
 });
 
 test('draft center is in the header and preserves the existing font-size control',()=>{
- assert.ok(page.includes('<div class="phms-header-actions phms-appointment-actions"><span id="phmsUiVersion" class="phms-ui-version">v2.4.90.171</span><div class="phms-header-action-buttons">'));
+ assert.ok(page.includes('<div class="phms-header-actions phms-appointment-actions"><span id="phmsUiVersion" class="phms-ui-version">v2.4.90.172</span><div class="phms-header-action-buttons">'));
  assert.ok(page.includes('phmsHeaderModeToggle'));
  assert.ok(page.includes('phmsHeaderMoreToggle'));
  assert.ok(page.includes('menu.append(fontButton,draftArea,reset)'));
@@ -860,7 +860,7 @@ test('booked appointments may be confirmed with a date and no clock time',()=>{
  const invalidClock=validateAppointmentDraft({scenario:'booked',date:'2026-12-28',time_known:true,time:'25:90',status:'planned'});
  assert.ok(invalidClock.errors.includes('time_required'));
 });
-test('v2.4.90.171 uses concise bilingual appointment cards and purpose options',()=>{
+test('v2.4.90.172 uses concise bilingual appointment cards and purpose options',()=>{
  assert.ok(page.includes('phmsPurposeQuickPick'));
  for(const term of ['F/U','Initial visit','Lab / Diagnostic','Rx','Procedure','Rehab','(Booked)','(Walk-in)','(Historical)'])assert.ok(page.includes(term));
  assert.ok(page.includes('Appointment purpose'));
@@ -878,6 +878,7 @@ test('bilingual heading references are inline, parenthesized, and compact',()=>{
  assert.ok(page.includes('white-space:normal'));
  assert.ok(page.includes("label.dataset.phmsClinicalRef='Hospital Order'"));
  assert.ok(page.includes('phms-has-clinical-ref'));
+ assert.ok(page.includes("label.style.setProperty('white-space','normal','important')"));
  for(const ref of ['Appointment workflow','Appointment details','Scheduling','Additional information','Patient / Person','Appointment purpose','Hospital Order'])assert.ok(page.includes(ref));
 });
 test('appointment purpose shortcuts use the shared option-card geometry without an outer frame',()=>{

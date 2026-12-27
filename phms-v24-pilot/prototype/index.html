@@ -3770,7 +3770,7 @@ html:not([data-phms-access="pending"]):not([data-phms-access="blocked"]) body ma
  padding:0!important;
 }
 </style><style id="phms-draft-library-v2">
-/* v2.4.90.171 — person-scoped card library, resume-first actions, compact delete control. */
+/* v2.4.90.172 — person-scoped card library, resume-first actions, compact delete control. */
 #draftLibraryDialog.phms-draft-dialog{width:min(94vw,620px);max-width:620px;max-height:88dvh;overflow:hidden;padding:0;border:1px solid #ddc6ad;border-radius:20px;background:#fffaf3;color:#392d22;box-shadow:0 22px 70px #26180f35}
 #draftLibraryDialog[open]{display:flex;flex-direction:column}
 #draftLibraryDialog .phms-draft-library-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:18px 18px 12px;border-bottom:1px solid #eadbc8}
@@ -3808,7 +3808,7 @@ html:not([data-phms-access="pending"]):not([data-phms-access="blocked"]) body ma
  <header class="startup-header"><div class="startup-top"><div class="phms-header-identity"><h1>💊 เพิ่มข้อมูลยา</h1><p class="startup-person" data-phms-person-state="pending">กำลังเตรียมข้อมูล…</p></div><div class="startup-tools" aria-hidden="true"><span class="startup-version">v2.4.117</span><div class="startup-action-buttons"><button id="startupFontToggle" type="button" class="startup-font" aria-pressed="true" tabindex="-1" inert><span class="font-symbol">กก</span><span data-font-label>ตัวใหญ่</span></button><span class="startup-folder">📂</span></div></div></div><div class="startup-mode" aria-hidden="true"><span>✨ แบบง่าย</span><span>🛠️ แบบละเอียด</span></div></header><script>(function(){const root=document.documentElement;const normal=root.dataset.phmsType==='normal';const category=root.dataset.phmsEntry;const button=document.getElementById(category==='medication'&&document.getElementById('startupFontToggle')?'startupFontToggle':'phmsFontToggle');if(button){button.setAttribute('aria-pressed',String(!normal));button.querySelector('[data-font-label]').textContent=normal?'ปกติ':'ตัวใหญ่'}})();</script>
 </section>
 <section id="personPicker" class="box hidden"><h2></h2><label for="personSelect">👤 เพิ่มนัดให้ใคร <span class="required-star" aria-label="จำเป็นต้องเลือก">*</span></label><select id="personSelect"><option value="">เลือกบุคคล</option></select><p class="error" id="personStatus" role="status"></p></section>
-<section id="editor" class="box simple-ui unified-appointment-editor"><header class="phms-appointment-header" aria-label="เพิ่มนัดหมายใหม่"><div class="phms-appointment-header-top"><div class="phms-header-identity"><h1>📅 เพิ่มนัดหมาย</h1><p id="appointmentHeaderPerson" data-phms-person-state="pending">กำลังเตรียมข้อมูล…</p></div><div class="phms-header-actions phms-appointment-actions"><span id="phmsUiVersion" class="phms-ui-version">v2.4.90.171</span><div class="phms-header-action-buttons"><div class="phms-font-tools"><button id="phmsFontToggle" type="button" aria-label="ปรับขนาดตัวอักษร" aria-pressed="true"><span class="font-symbol" aria-hidden="true">🔠</span><span data-font-label aria-hidden="true">ตัวใหญ่</span></button></div></div></div></div><div class="phms-header-person-mode-row"><div class="appointment-mode-bar phms-header-mode-switch"><div class="mode-choices phms-mode-segmented" role="group" aria-label="วิธีกรอกข้อมูล"><button type="button" class="phms-mode-segment is-active" data-mode="simple" aria-pressed="true">✨ แบบง่าย</button><button type="button" class="phms-mode-segment" data-mode="full" aria-pressed="false">🛠️ แบบละเอียด</button></div></div></div></header><script>(function(){const root=document.documentElement;const normal=root.dataset.phmsType==='normal';const category=root.dataset.phmsEntry;const button=document.getElementById(category==='medication'&&document.getElementById('startupFontToggle')?'startupFontToggle':'phmsFontToggle');if(button){button.setAttribute('aria-pressed',String(!normal));button.querySelector('[data-font-label]').textContent=normal?'ปกติ':'ตัวใหญ่'}})();</script><h2>รายละเอียดการนัด</h2><p id="requiredLegend" class="phms-required-legend"><span class="phms-required-mark" aria-hidden="true">*</span> <span>จำเป็นต้องกรอก</span></p><p id="selectedPersonLabel" role="status">กรุณาเลือกบุคคล</p>
+<section id="editor" class="box simple-ui unified-appointment-editor"><header class="phms-appointment-header" aria-label="เพิ่มนัดหมายใหม่"><div class="phms-appointment-header-top"><div class="phms-header-identity"><h1>📅 เพิ่มนัดหมาย</h1><p id="appointmentHeaderPerson" data-phms-person-state="pending">กำลังเตรียมข้อมูล…</p></div><div class="phms-header-actions phms-appointment-actions"><span id="phmsUiVersion" class="phms-ui-version">v2.4.90.172</span><div class="phms-header-action-buttons"><div class="phms-font-tools"><button id="phmsFontToggle" type="button" aria-label="ปรับขนาดตัวอักษร" aria-pressed="true"><span class="font-symbol" aria-hidden="true">🔠</span><span data-font-label aria-hidden="true">ตัวใหญ่</span></button></div></div></div></div><div class="phms-header-person-mode-row"><div class="appointment-mode-bar phms-header-mode-switch"><div class="mode-choices phms-mode-segmented" role="group" aria-label="วิธีกรอกข้อมูล"><button type="button" class="phms-mode-segment is-active" data-mode="simple" aria-pressed="true">✨ แบบง่าย</button><button type="button" class="phms-mode-segment" data-mode="full" aria-pressed="false">🛠️ แบบละเอียด</button></div></div></div></header><script>(function(){const root=document.documentElement;const normal=root.dataset.phmsType==='normal';const category=root.dataset.phmsEntry;const button=document.getElementById(category==='medication'&&document.getElementById('startupFontToggle')?'startupFontToggle':'phmsFontToggle');if(button){button.setAttribute('aria-pressed',String(!normal));button.querySelector('[data-font-label]').textContent=normal?'ปกติ':'ตัวใหญ่'}})();</script><h2>รายละเอียดการนัด</h2><p id="requiredLegend" class="phms-required-legend"><span class="phms-required-mark" aria-hidden="true">*</span> <span>จำเป็นต้องกรอก</span></p><p id="selectedPersonLabel" role="status">กรุณาเลือกบุคคล</p>
 <label for="detail">วิธีกรอกข้อมูล</label><select id="detail"><option value="simple">แบบง่าย</option><option value="full">แบบละเอียด</option></select>
 <label for="scenario">รูปแบบการนัด <span class="required-star" aria-label="จำเป็นต้องกรอก">*</span></label><select id="scenario"><option value="booked">นัดตามวันและเวลาที่โรงพยาบาลแจ้ง</option><option value="walk_in">ไปโรงพยาบาลโดยไม่ได้นัด (Walk-in)</option><option value="historical">บันทึกวันที่ไปมาแล้ว</option></select>
 <label for="date">วันที่ <span class="required-star" aria-label="จำเป็นต้องกรอก">*</span></label><input type="date" id="date" required aria-describedby="dateThaiPreview dateRule"><p id="dateRule" class="help" role="status"></p><p id="dateThaiPreview" class="help thai-preview" aria-live="polite" hidden></p>
@@ -4051,7 +4051,7 @@ function liffLoginRedirect(){
  target.searchParams.set('view',view);target.searchParams.set('entry',view);
  if(member)target.searchParams.set('member',member);
  const version=resolveLiffEntryParam('version')||'2.4.90.169';target.searchParams.set('v',version);
- target.searchParams.set('entry_rev','20261227e');
+ target.searchParams.set('entry_rev','20261227f');
  return target.href;
 }
 function resolveAppointmentMemberDeepLink(){
@@ -7382,7 +7382,11 @@ for(const choice of prepChoices){
  const label=document.createElement('span');
  label.className='phms-summary-label';label.textContent=choice.icon+' '+choice.title;
  summary.append(label);
- if(choice.key==='instructions'){label.dataset.phmsClinicalRef='Hospital Order';summary.classList.add('phms-has-clinical-ref');}
+ if(choice.key==='instructions'){label.dataset.phmsClinicalRef='Hospital Order';summary.classList.add('phms-has-clinical-ref');label.style.setProperty('white-space','normal','important');
+   label.style.setProperty('overflow','visible','important');
+   label.style.setProperty('text-overflow','clip','important');
+   label.style.setProperty('min-width','0','important');
+   label.style.setProperty('flex','1 1 auto','important');}
  const badge=document.createElement('span');
  badge.className='filled-indicator';badge.textContent='มีข้อมูล';badge.hidden=true;
  summary.append(badge);disclosure.append(summary);
@@ -8937,7 +8941,7 @@ document.getElementById('pilotNotice')?.remove();
  sync();
 })();
 </script><!-- release validation rerun for appointment member-switch v2.4.90.125 -->
-<!-- release v2.4.90.171: progressive provider fields, manual other-hospital draft, elder-friendly hospital cards -->
+<!-- release v2.4.90.172: progressive provider fields, manual other-hospital draft, elder-friendly hospital cards -->
 <style id="phms-provider-choice-elder-ux">
 #hospitalQuickCards{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;align-items:stretch!important}
 #hospitalQuickCards .provider-choice-caption{grid-column:1/-1;margin:0 0 2px!important}
@@ -8948,7 +8952,7 @@ document.getElementById('pilotNotice')?.remove();
 #hospitalQuickCards .phms-provider-other{border-style:dashed!important;background:var(--phms-type-choice-bg,#fffaf4)!important}
 #hospitalQuickCards .provider-choice-status{font-size:.88rem!important}
 
-/* v2.4.90.171 — appointment Draft Center matches medication dimensions and revised card hierarchy. */
+/* v2.4.90.172 — appointment Draft Center matches medication dimensions and revised card hierarchy. */
 #draftLibraryDialog.phms-draft-dialog{width:min(94vw,620px)!important;max-width:620px!important;height:min(620px,88dvh);min-height:min(620px,88dvh)!important;max-height:88dvh!important;overflow:hidden!important;padding:0!important;border:1px solid #ddc6ad!important;border-radius:20px!important;background:#fffaf3!important;color:#392d22!important;box-shadow:0 22px 70px #26180f35!important}
 #draftLibraryDialog[open]{display:flex!important;flex-direction:column!important}
 #draftLibraryDialog #draftChoiceList{display:flex!important;flex-direction:column!important;gap:11px!important;min-height:80px!important;max-height:calc(88dvh - 220px)!important;overflow-y:auto!important;overscroll-behavior:contain!important;margin:0!important;padding:12px 18px 16px!important;border:0!important}
@@ -9124,7 +9128,7 @@ html body #draftOpenArea #systemDraftOpen,html body #draftOpenArea #openDraft{bo
 </script>
 
 <style id="phms-v2490166-header-drafts">
-/* v2.4.90.171 — compact three-action header and progressive draft list */
+/* v2.4.90.172 — compact three-action header and progressive draft list */
 #editor#editor{overflow:visible!important}
 #editor#editor .phms-appointment-header{position:relative!important;z-index:20!important;padding:10px 12px!important;overflow:visible!important}
 #editor#editor .phms-appointment-header-top{align-items:center!important;gap:8px!important;overflow:visible!important}
@@ -9193,7 +9197,7 @@ html body #draftOpenArea #systemDraftOpen,html body #draftOpenArea #openDraft{bo
 <style id="phms-v2490166-dialog-closed-state">#draftLibraryDialog.phms-draft-dialog:not([open]){display:none!important}#draftLibraryDialog.phms-draft-dialog[open]{display:flex!important}</style>
 <style id="phms-v2490166-menu-row-width">#phmsHeaderMoreMenu{align-items:stretch!important;min-width:min(220px,82vw)!important}html body #editor#editor #phmsHeaderMoreMenu #phmsFontToggle{width:100%!important;min-width:0!important;max-width:none!important}</style>
 <style id="phms-v2490166-header-gap-parity">#editor#editor .phms-header-action-buttons{gap:8px!important}</style>
-<style id="phms-v2490171-header-menu-layout">
+<style id="phms-v2490172-header-menu-layout">
 #phmsHeaderMoreMenu{left:0!important;right:auto!important;width:min(258px,82vw)!important;min-width:min(258px,82vw)!important;align-items:stretch!important}
 #phmsHeaderMoreMenu #phmsFontToggle,#phmsHeaderMoreMenu #systemDraftOpen,#phmsHeaderMoreMenu #resetAppointmentDraft{box-sizing:border-box!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:10px!important;width:100%!important;min-width:0!important;max-width:none!important;height:44px!important;min-height:44px!important;max-height:44px!important;margin:0!important;padding:9px 12px!important;border:1px solid #e4d3bd!important;border-radius:10px!important;background:#fff8ee!important;color:#60462b!important;font-family:inherit!important;font-size:14px!important;font-weight:650!important;line-height:1.35!important;text-align:left!important;white-space:nowrap!important}
 #phmsHeaderMoreMenu .phms-font-tools,#phmsHeaderMoreMenu #draftOpenArea{display:block!important;width:100%!important;min-width:0!important;margin:0!important;padding:0!important}
@@ -9204,16 +9208,16 @@ html body #draftOpenArea #systemDraftOpen,html body #draftOpenArea #openDraft{bo
 #phmsHeaderMoreMenu .phms-header-menu-label{display:none!important}
 .phms-header-action-buttons{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-end!important;gap:8px!important}
 </style>
-<style id="phms-v2490171-menu-draft-width-override">
+<style id="phms-v2490172-menu-draft-width-override">
 html body #editor#editor .phms-header-action-buttons #phmsHeaderMoreMenu #draftOpenArea#draftOpenArea{box-sizing:border-box!important;display:block!important;flex:1 1 100%!important;width:100%!important;min-width:0!important;max-width:none!important;height:auto!important;min-height:44px!important;margin:0!important;padding:0!important}
 html body #editor#editor #phmsHeaderMoreMenu #draftOpenArea#draftOpenArea #systemDraftOpen#systemDraftOpen{box-sizing:border-box!important;display:flex!important;flex:1 1 100%!important;width:100%!important;min-width:0!important;max-width:none!important;height:44px!important;min-height:44px!important;max-height:44px!important}
 </style>
-<style id="phms-v2490171-font-menu-width-override">
+<style id="phms-v2490172-font-menu-width-override">
 html body #editor#editor #phmsHeaderMoreMenu .phms-font-tools{box-sizing:border-box!important;display:block!important;flex:1 1 100%!important;align-self:stretch!important;width:100%!important;min-width:0!important;max-width:none!important;height:auto!important;min-height:44px!important}
 html body #editor#editor #phmsHeaderMoreMenu .phms-font-tools #phmsFontToggle#phmsFontToggle{box-sizing:border-box!important;display:flex!important;flex:1 1 100%!important;width:100%!important;min-width:0!important;max-width:none!important;height:44px!important;min-height:44px!important;max-height:44px!important;justify-content:flex-start!important}
 </style>
-<style id="phms-v2490171-elder-first-ux">
-/* v2.4.90.171 — borderless purpose section, shared option-card geometry, compact inline references. */
+<style id="phms-v2490172-elder-first-ux">
+/* v2.4.90.172 — borderless purpose section, shared option-card geometry, compact inline references. */
 #editor .phms-purpose-quickpick{margin:8px 0 14px;padding:0;border:0;border-radius:0;background:transparent}
 #editor .phms-purpose-quickpick h4{display:block;margin:0 0 10px;font-size:1.12rem;line-height:1.4;font-weight:800;color:#30281f}
 #editor .phms-purpose-quickpick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
@@ -9239,14 +9243,13 @@ html body #editor#editor #phmsHeaderMoreMenu .phms-font-tools #phmsFontToggle#ph
  display:inline;margin:0 0 0 .24em;font-size:.65em;line-height:inherit;
  font-weight:500;letter-spacing:0;color:#786a5b;vertical-align:baseline;white-space:normal
 }
-#editor summary.phms-has-clinical-ref{flex-wrap:wrap!important}
 #editor summary.phms-has-clinical-ref>.phms-summary-label[data-phms-clinical-ref],
 #editor summary.phms-has-clinical-ref>.phms-clinical-summary-label[data-phms-clinical-ref]{
  display:block!important;box-sizing:border-box!important;flex:1 1 auto!important;min-width:0!important;
  overflow:visible!important;text-overflow:clip!important;white-space:normal!important
 }
 #editor .phms-prep-disclosure>summary.phms-summary-status-line{
- display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:8px!important
+ display:flex!important;align-items:center!important;gap:8px!important
 }
 @media(max-width:390px){
  #editor .phms-purpose-quickpick{padding:0}
@@ -9255,7 +9258,7 @@ html body #editor#editor #phmsHeaderMoreMenu .phms-font-tools #phmsFontToggle#ph
  #editor .phms-purpose-quickpick-icon{flex-basis:36px;padding-right:8px}
 }
 </style>
-<script id="phms-v2490171-elder-first-ux-controller">
+<script id="phms-v2490172-elder-first-ux-controller">
 (function(){
  function init(){
   const main=document.getElementById('mainFlow'),purpose=document.getElementById('purpose'),purposeLabel=document.querySelector('label[for="purpose"]');
@@ -9296,7 +9299,11 @@ html body #editor#editor #phmsHeaderMoreMenu .phms-font-tools #phmsFontToggle#ph
      for(const node of [...el.childNodes])if(!keep(node))label.append(node);
      el.insertBefore(label,el.firstChild);
     }
-    label.dataset.phmsClinicalRef=ref;el.classList.add('phms-has-clinical-ref');
+    label.dataset.phmsClinicalRef=ref;el.classList.add('phms-has-clinical-ref');label.style.setProperty('white-space','normal','important');
+   label.style.setProperty('overflow','visible','important');
+   label.style.setProperty('text-overflow','clip','important');
+   label.style.setProperty('min-width','0','important');
+   label.style.setProperty('flex','1 1 auto','important');
    }else el.dataset.phmsClinicalRef=ref;
   };
   const summaries=[['outcomeDetails','Encounter'],['contactRescheduleBox','Reschedule request'],['appointmentHistoryDisclosure','Reschedule history'],['procedurePreviewBox','ServiceRequest / Procedure'],['relatedAppointmentBox','Related appointment']];
