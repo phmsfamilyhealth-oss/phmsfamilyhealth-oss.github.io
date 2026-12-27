@@ -36,15 +36,30 @@ async function assertBilingualHeadingFlow(page){
  for(const width of [320,390,680]){
   await page.setViewportSize({width,height:844});
   const refs=await page.evaluate(()=>[...document.querySelectorAll('#editor [data-phms-clinical-ref],#personPicker [data-phms-clinical-ref]')]
-   .filter(el=>el.matches('label,summary,.appointment-section-title,h4'))
-   .map(el=>{const p=getComputedStyle(el,'::after'),s=getComputedStyle(el);return {tag:el.tagName,display:p.display,parentDisplay:s.display,flexWrap:s.flexWrap,content:p.content,whiteSpace:p.whiteSpace};}));
+   .filter(el=>el.matches('label,summary,.appointment-section-title,h4,.phms-summary-label,.phms-clinical-summary-label'))
+   .map(el=>{const p=getComputedStyle(el,'::after'),s=getComputedStyle(el);return {tag:el.tagName,display:p.display,fontSize:parseFloat(p.fontSize),parentFontSize:parseFloat(s.fontSize),content:p.content,whiteSpace:p.whiteSpace,summaryWrap:el.closest('summary')?getComputedStyle(el.closest('summary')).flexWrap:null};}));
   assert.ok(refs.length>=10,'Expected all major headings and clinical labels to have English references');
   for(const ref of refs){
-   if(ref.tag==='SUMMARY'&&ref.parentDisplay==='flex')assert.equal(ref.flexWrap,'wrap','English suffix must wrap after Thai summary text when needed: '+JSON.stringify(ref));
-   else assert.equal(ref.display,'inline','English reference must stay inline at '+width+'px: '+JSON.stringify(ref));
+   assert.equal(ref.display,'inline','English reference must stay in the title text flow at '+width+'px: '+JSON.stringify(ref));
    assert.ok(ref.content.includes('(')&&ref.content.includes(')'),'English reference must be parenthesized: '+JSON.stringify(ref));
    assert.equal(ref.whiteSpace,'normal','English reference must wrap naturally at '+width+'px');
+   assert.ok(ref.fontSize<ref.parentFontSize,'English reference must be smaller than Thai heading text: '+JSON.stringify(ref));
+   if(ref.summaryWrap!==null)assert.equal(ref.summaryWrap,'wrap','Summary title must allow the reference to wrap only when needed: '+JSON.stringify(ref));
   }
+  const purpose=await page.evaluate(()=>{
+   const box=document.querySelector('#phmsPurposeQuickPick'),button=box?.querySelector('button');
+   if(!box||!button)throw Error('appointment purpose shortcuts missing');
+   const b=getComputedStyle(box),c=getComputedStyle(button);
+   return {outerBorder:b.borderTopWidth,outerRadius:b.borderTopLeftRadius,outerPadding:b.padding,outerBackground:b.backgroundColor,
+    optionBorder:c.borderTopWidth,optionRadius:c.borderTopLeftRadius,optionMinHeight:c.minHeight,optionPadding:c.padding};
+  });
+  assert.equal(purpose.outerBorder,'0px','Purpose group must not have an outer frame: '+JSON.stringify(purpose));
+  assert.equal(purpose.outerRadius,'0px');
+  assert.equal(purpose.outerPadding,'0px');
+  assert.equal(purpose.optionBorder,'1px','Purpose choices must use the shared 1px option border: '+JSON.stringify(purpose));
+  assert.equal(purpose.optionRadius,'12px','Purpose choices must use the shared card radius: '+JSON.stringify(purpose));
+  assert.equal(purpose.optionMinHeight,'90px','Purpose choices must use standard option-card height: '+JSON.stringify(purpose));
+  assert.ok(purpose.optionPadding.includes('12px'));
  }
  await page.setViewportSize({width:390,height:844});
  console.log('BROWSER_BILINGUAL_HEADING_FLOW_PASS');

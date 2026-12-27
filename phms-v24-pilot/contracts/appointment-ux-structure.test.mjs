@@ -813,7 +813,7 @@ test('medication schedule, readable units, and existing-appointment linkage are 
 });
 
 test('draft center is in the header and preserves the existing font-size control',()=>{
- assert.ok(page.includes('<div class="phms-header-actions phms-appointment-actions"><span id="phmsUiVersion" class="phms-ui-version">v2.4.90.170</span><div class="phms-header-action-buttons">'));
+ assert.ok(page.includes('<div class="phms-header-actions phms-appointment-actions"><span id="phmsUiVersion" class="phms-ui-version">v2.4.90.171</span><div class="phms-header-action-buttons">'));
  assert.ok(page.includes('phmsHeaderModeToggle'));
  assert.ok(page.includes('phmsHeaderMoreToggle'));
  assert.ok(page.includes('menu.append(fontButton,draftArea,reset)'));
@@ -860,7 +860,7 @@ test('booked appointments may be confirmed with a date and no clock time',()=>{
  const invalidClock=validateAppointmentDraft({scenario:'booked',date:'2026-12-28',time_known:true,time:'25:90',status:'planned'});
  assert.ok(invalidClock.errors.includes('time_required'));
 });
-test('v2.4.90.170 uses concise bilingual appointment cards and purpose options',()=>{
+test('v2.4.90.171 uses concise bilingual appointment cards and purpose options',()=>{
  assert.ok(page.includes('phmsPurposeQuickPick'));
  for(const term of ['F/U','Initial visit','Lab / Diagnostic','Rx','Procedure','Rehab','(Booked)','(Walk-in)','(Historical)'])assert.ok(page.includes(term));
  assert.ok(page.includes('Appointment purpose'));
@@ -871,12 +871,19 @@ test('v2.4.90.170 uses concise bilingual appointment cards and purpose options',
  assert.ok(!page.includes('id="timeRequired"'));
  assert.ok(page.includes('id="time" step="300"'));
 });
-test('bilingual heading references are inline, parenthesized, and responsive',()=>{
- assert.ok(page.includes('content:" (" attr(data-phms-clinical-ref) ")"'));
- assert.ok(page.includes('display:inline;'));
- assert.ok(page.includes('white-space:normal;'));
- assert.ok(!page.includes('data-phms-clinical-ref]::after{content:attr(data-phms-clinical-ref);display:block'));
- for(const ref of ['Appointment workflow','Appointment details','Scheduling','Additional information','Patient / Person','Appointment purpose'])assert.ok(page.includes(ref));
+test('bilingual heading references are inline, parenthesized, and compact',()=>{
+ assert.ok(page.includes('content:" (" attr(data-phms-clinical-ref) ")";'));
+ assert.ok(page.includes('display:inline;margin:0 0 0 .24em;font-size:.65em;'));
+ assert.ok(page.includes('white-space:normal'));
+ assert.ok(page.includes("label.dataset.phmsClinicalRef='Hospital Order'"));
+ assert.ok(page.includes('phms-has-clinical-ref'));
+ for(const ref of ['Appointment workflow','Appointment details','Scheduling','Additional information','Patient / Person','Appointment purpose','Hospital Order'])assert.ok(page.includes(ref));
+});
+test('appointment purpose shortcuts use the shared option-card geometry without an outer frame',()=>{
+ assert.ok(page.includes('.phms-purpose-quickpick{margin:8px 0 14px;padding:0;border:0;border-radius:0;background:transparent}'));
+ assert.ok(page.includes('border:1px solid var(--phms-card-border,#dac6ac);border-radius:var(--phms-card-radius,12px)'));
+ assert.ok(page.includes('min-width:0;min-height:90px;padding:12px'));
+ assert.ok(page.includes('font-size:.875rem;line-height:1.4'));
 });
 test('booked date-only appointments are reviewable and clock time remains optional',()=>{
  assert.ok(script.includes("function syncKnownTimeFromClock(){ $('known').value=$('time').value?'yes':'no'; }"));

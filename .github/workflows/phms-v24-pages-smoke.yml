@@ -53,11 +53,11 @@ jobs:
               # The Pages smoke and Pages deployment run concurrently; retry the
               # release marker until the updated HTML becomes visible on HTTPS.
               for attempt in $(seq 1 36); do
-                if grep -q 'v2.4.90.170' /tmp/phms-check && grep -q 'id="rescheduleContactEditor"' /tmp/phms-check && grep -q 'id="procedureCommonCards"' /tmp/phms-check; then break; fi
+                if grep -q 'v2.4.90.171' /tmp/phms-check && grep -q 'id="rescheduleContactEditor"' /tmp/phms-check && grep -q 'id="procedureCommonCards"' /tmp/phms-check; then break; fi
                 sleep 5
                 curl --fail --location --silent --show-error --max-time 15 -o /tmp/phms-check "$base/$path?release=${GITHUB_SHA}"
               done
-              grep -q 'v2.4.90.170' /tmp/phms-check
+              grep -q 'v2.4.90.171' /tmp/phms-check
               grep -q 'id="rescheduleContactEditor"' /tmp/phms-check
               grep -q 'id="rescheduleDays"' /tmp/phms-check
               grep -q 'id="procedureCommonCards"' /tmp/phms-check
@@ -92,11 +92,11 @@ jobs:
           grep -q '(Booked)' /tmp/phms-appointment-versioned-169
           grep -q 'ยังไม่ระบุเวลา' /tmp/phms-appointment-versioned-169
           if grep -q 'phmsTimeDraftHint' /tmp/phms-appointment-versioned-169; then echo 'ERROR: draft-only time guidance remains'; exit 1; fi
-          curl --fail --location --silent --show-error --retry 8 --retry-delay 5 --retry-all-errors --max-time 15 -o /tmp/phms-appointment-versioned-170 "$base/prototype/v2.4.90.170.html?release=${GITHUB_SHA}"
-          grep -q 'v2.4.90.170' /tmp/phms-appointment-versioned-170
-          grep -q 'content:" (' /tmp/phms-appointment-versioned-170
-          grep -q 'Appointment details' /tmp/phms-appointment-versioned-170
-          grep -q 'Appointment workflow' /tmp/phms-appointment-versioned-170
+          curl --fail --location --silent --show-error --retry 8 --retry-delay 5 --retry-all-errors --max-time 15 -o /tmp/phms-appointment-versioned-171 "$base/prototype/v2.4.90.171.html?release=${GITHUB_SHA}"
+          grep -q 'v2.4.90.171' /tmp/phms-appointment-versioned-171
+          grep -q 'content:" (' /tmp/phms-appointment-versioned-171
+          grep -q 'Appointment details' /tmp/phms-appointment-versioned-171
+          grep -q 'Appointment workflow' /tmp/phms-appointment-versioned-171
           grep -q 'medication/v2.4.117.html' /tmp/phms-appointment-versioned
           grep -q 'person-picker.mjs?v=10' /tmp/phms-appointment-versioned
           grep -q '🔎 ค้นหาโรงพยาบาล' /tmp/phms-appointment-versioned

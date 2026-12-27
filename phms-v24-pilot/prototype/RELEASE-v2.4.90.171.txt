@@ -1,0 +1,9 @@
+PHMS Appointment Form v2.4.90.171
+Release date: 2026-12-27
+
+- Remove the enclosing border, background, and padding from the "Appointment purpose" shortcut section; retain the heading and its option cards.
+- Align purpose shortcut cards with the shared PHMS option-card design tokens: 1px border, 12px radius, 90px minimum height, and 12px padding.
+- Reduce English clinical reference text from 0.72em to 0.65em while keeping Thai headings visually primary.
+- Keep English references in parentheses directly after Thai text; allow natural wrapping when available line width is insufficient.
+- Move disclosure references into their title labels so references such as "Hospital Order" no longer float at the far right of the summary row.
+- Preserve all appointment data, purpose shortcut behavior, draft workflows, API contracts, and authorization checks from v2.4.90.170.
