@@ -9230,11 +9230,11 @@ html body #editor#editor #phmsHeaderMoreMenu .phms-font-tools #phmsFontToggle#ph
 
 /* Keep English clinical references beside Thai headings when space allows.
    Inline flow wraps naturally on narrow screens; parentheses remain part of the reference. */
+#editor summary[data-phms-clinical-ref]{flex-wrap:wrap!important}
 #editor .phms-purpose-quickpick h4[data-phms-clinical-ref]::after,
 #editor label[data-phms-clinical-ref]::after,
 #personPicker label[data-phms-clinical-ref]::after,
 #editor .appointment-section-title[data-phms-clinical-ref]::after,
-#editor summary[data-phms-clinical-ref]{flex-wrap:wrap!important}
 #editor summary[data-phms-clinical-ref]::after{
  content:" (" attr(data-phms-clinical-ref) ")";
  display:inline;
