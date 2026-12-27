@@ -4051,7 +4051,7 @@ function liffLoginRedirect(){
  target.searchParams.set('view',view);target.searchParams.set('entry',view);
  if(member)target.searchParams.set('member',member);
  const version=resolveLiffEntryParam('version')||'2.4.90.168';target.searchParams.set('v',version);
- target.searchParams.set('entry_rev','20261227a');
+ target.searchParams.set('entry_rev','20261227b');
  return target.href;
 }
 function resolveAppointmentMemberDeepLink(){
@@ -5014,8 +5014,8 @@ $('care_topic').addEventListener('input',()=>{$('careTopicDraftStatus').textCont
 function refresh(){
  updateAppointmentPhotoVisibility();
  $('historicalLinkedVisitSection').classList.toggle('hidden',$('scenario').value!=='historical');
- const history=isPastAppointment(),optionalTime=true;
- /* Keep time availability user-selected for every appointment type. */
+ const history=isPastAppointment(),optionalTime=$('scenario').value!=='booked';
+ if(!optionalTime)$('known').value='yes';
  const knownVisibilityLabel=document.querySelector('label[for="known"]');
  if(knownVisibilityLabel)knownVisibilityLabel.classList.toggle('hidden',!optionalTime);
  $('known').classList.toggle('hidden',!optionalTime);
@@ -5028,7 +5028,7 @@ function refresh(){
   timeLabel.replaceChildren(document.createTextNode('🕒 '+wording+' '),timeStar);
  }
  const knownLabel=document.querySelector('label[for="known"]');
- if(knownLabel)knownLabel.textContent=history?'จำเวลาที่ไปโรงพยาบาลได้หรือไม่':$('scenario').value==='booked'?'ในใบนัดระบุเวลาหรือไม่':'ทราบเวลาที่จะไปหรือไม่';
+ if(knownLabel)knownLabel.textContent=history?'จำเวลาที่ไปโรงพยาบาลได้หรือไม่':'ทราบเวลาที่จะไปหรือไม่';
 
  checkDateRule();
  // The old historical guide is intentionally removed when prep disclosures are rebuilt.
@@ -5042,15 +5042,15 @@ function refresh(){
   const el=$(id);
   if(el&&!el.textContent.trim().startsWith(icon))el.prepend(document.createTextNode(icon+' '));
  }
- updateThaiDateTime(); $('checklistBox').classList.toggle('hidden',!!isPastAppointment());$('details').classList.toggle('hidden',$('detail').value!=='full');$('walkInDetails').classList.toggle('hidden',$('scenario').value!=='walk_in');$('outcomeDetails').classList.toggle('hidden',!isPastAppointment());const showTime=$('known').value==='yes';
+ updateThaiDateTime(); $('checklistBox').classList.toggle('hidden',!!isPastAppointment());$('details').classList.toggle('hidden',$('detail').value!=='full');$('walkInDetails').classList.toggle('hidden',$('scenario').value!=='walk_in');$('outcomeDetails').classList.toggle('hidden',!isPastAppointment());const showTime=!optionalTime||$('known').value==='yes';
  const timeBox=$('timebox');
  timeBox.hidden=!showTime;
  timeBox.classList.toggle('hidden',!showTime);
  $('time').disabled=!showTime;
- /* Any appointment may be date-only when the hospital has not specified a time. */}
+ /* Time appears only after explicit 'ทราบเวลา' on walk-in/history; booked always requires time. */}
 $('date').addEventListener('input',()=>{const src=sourceAppointments.get($('relatedSelect').value);if(src&&!purposeManuallyEdited&&$('purpose').value===autoPurposeValue){$('purpose').value='';applyFollowupTitle(src);}});$('date').addEventListener('input',()=>{checkDateRule();updateThaiDateTime();});$('date').addEventListener('change',refresh);$('time').addEventListener('input',updateThaiDateTime);$('time').addEventListener('change',updateThaiDateTime);$('known').addEventListener('change',refresh);$('detail').addEventListener('change',refresh);
 $('scenario').addEventListener('input',refresh);
-$('scenario').addEventListener('change',refresh);
+$('scenario').addEventListener('change',()=>{if($('scenario').value==='booked')$('known').value='yes';refresh();});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
 window.addEventListener('pageshow',refresh);
 $('review').addEventListener('click',()=>{reviewAttempted=true;const detailNames={"hospital_hn":"HN โรงพยาบาล","hospital_vn":"VN ครั้งนี้","location_detail":"อาคาร / ชั้น / ห้องตรวจ","contact_phone":"เบอร์ติดต่อโรงพยาบาล","care_topic":"เรื่องที่ติดตามรักษา","coverage_type":"สิทธิรักษาพยาบาล","arrival_lead_minutes":"ไปถึงก่อนนัด (นาที)","visit_outcome_notes":"สรุปหลังพบแพทย์","diagnosis_summary":"การวินิจฉัย (ตามเอกสารที่มี)","treatment_summary":"การรักษาที่ได้รับ","test_results_summary":"ผลตรวจ","medication_plan_notes":"แผนยาที่ได้รับ","next_steps":"สิ่งที่ต้องทำต่อ","walk_in_reason":"เหตุผลที่ไปโดยไม่ได้นัด"};
@@ -7147,7 +7147,7 @@ function updateSameDayAppointmentNotice(){
  if(!found.length)return;
  const currentPlace=normalizeAppointmentPlace($('hospital').value||$('hospitalSearch').value);
  const currentTitle=String($('purpose').value||'').trim().toLocaleLowerCase('th-TH');
- const currentTime=$('known').value==='yes'?$('time').value:'';
+ const currentTime=$('scenario').value==='booked'||$('known').value==='yes'?$('time').value:'';
  const currentUnit=String($('department').value||'').trim().toLocaleLowerCase('th-TH');
  let differentHospital=false,sameTime=false,possibleDuplicate=false;
  for(const a of found){
@@ -7834,7 +7834,7 @@ function resetCurrentAppointmentDraft({focusPurpose=false,preserveOpenSections=f
  activeSystemDraftId='';
  // Preserve the user's chosen Simple/Detailed mode when switching people or clearing a draft.
  // The initial HTML select still defaults to Simple for a fresh form.
- $('scenario').value='booked';$('known').value='';scenarioChoiceMade=false;syncScenarioCards();
+ $('scenario').value='booked';$('known').value='yes';scenarioChoiceMade=false;syncScenarioCards();
  if(!preserveOpenSections)for(const panel of editor.querySelectorAll('details'))panel.open=false;
  reviewedDraft=null;$('confirmation').classList.add('hidden');editor.classList.remove('hidden');
  $('error').textContent='';$('save').disabled=true;
@@ -7855,7 +7855,7 @@ function updateRequiredFieldStatus(){
  if(!$('purpose').value.trim())missing.push('ชื่อนัดหมาย');
  if(!$('hospital').value.trim())missing.push('โรงพยาบาล');
  if(!$('date').value)missing.push('วันที่');
- /* Clock time is required only when the user says the hospital supplied one. */
+ /* The existing appointment contract requires a time for Booked confirmation. */
  if(!['yes','no'].includes($('known').value))missing.push('ทราบเวลาหรือไม่');
  if($('known').value==='yes'&&!$('time').value)missing.push('เวลา');
  missingFields.textContent=missing.length?(reviewAttempted?'⚠️ กรุณากรอก: ':'ยังต้องกรอก: ')+[...new Set(missing)].join(' · '):'✓ กรอกข้อมูลสำคัญครบแล้ว ตรวจทานได้';
@@ -8643,14 +8643,14 @@ coverageSelect.addEventListener('change',renderCoverageChoices);
 renderCoverageChoices();
 function syncChoiceCards(){
  // Apply the same known-time gate after card controls update their state.
- const timeVisible=$('known').value==='yes';
+ const timeVisible=$('scenario').value==='booked'||$('known').value==='yes';
  $('timebox').hidden=!timeVisible;
  $('timebox').classList.toggle('hidden',!timeVisible);
  $('time').disabled=!timeVisible;
  for(const id of ['known','hasAppointmentPhotos']){
   const select=$(id),host=select.previousElementSibling;
   if(!host?.classList.contains('adaptive-option-host'))continue;
-  const show=id==='known'?true:$('scenario').value==='historical';
+  const show=id==='known'?$('scenario').value!=='booked':$('scenario').value==='historical';
   host.classList.toggle('hidden',!show);
   for(const button of host.querySelectorAll('button[data-choice]')){
    const active=select.value===button.dataset.choice;
@@ -9296,6 +9296,14 @@ html body #editor#editor #phmsHeaderMoreMenu .phms-font-tools #phmsFontToggle#ph
   const date=document.getElementById('date'),preview=document.getElementById('dateThaiPreview');
   if(date&&preview){const note=document.createElement('p');note.id='phmsDateDraftHint';note.textContent='ยังไม่ทราบวันนัด? เว้นไว้ก่อนได้ แล้วกด “บันทึกไว้กรอกต่อ” ได้ แต่ยังตรวจทานนัดไม่ได้จนกว่าจะระบุวันที่';preview.after(note);const sync=()=>{note.hidden=!!date.value;};date.addEventListener('input',sync);date.addEventListener('change',sync);sync();}
   const knownLabel=document.querySelector('label[for="known"]');if(knownLabel)knownLabel.dataset.phmsClinicalRef='Time known';
+  const timebox=document.getElementById('timebox'),time=document.getElementById('time'),scenario=document.getElementById('scenario');
+  if(timebox&&time&&scenario){
+   const note=document.createElement('p');note.id='phmsTimeDraftHint';
+   note.textContent='ถ้าใบนัดไม่ได้ระบุเวลา ให้เว้นช่องนี้ไว้และกด “บันทึกไว้กรอกต่อ” ก่อน ระบบยังไม่ให้ตรวจทานนัดจนกว่าจะมีเวลา · ไม่ต้องเลือก “ไปโรงพยาบาลโดยไม่ได้นัด” แทน';
+   timebox.after(note);
+   const sync=()=>{note.hidden=scenario.value!=='booked'||!!time.value;};
+   scenario.addEventListener('change',sync);time.addEventListener('input',sync);time.addEventListener('change',sync);sync();
+  }
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();

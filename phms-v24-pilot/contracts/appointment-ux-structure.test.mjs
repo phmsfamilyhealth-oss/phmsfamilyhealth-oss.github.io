@@ -852,13 +852,11 @@ test('appointment Draft Center shows loading and retry inside the library and ke
  assert.doesNotMatch(page,/item\.detail==='full'\?'แบบละเอียด'/);
 });
 
-test('date-only booked appointments are valid when the hospital did not specify a time',()=>{
- const result=validateAppointmentDraft({scenario:'booked',date:'2026-12-28',time_known:false,time:null,status:'planned'});
- assert.deepEqual(result,{ok:true,errors:[]});
- const missingKnown=validateAppointmentDraft({scenario:'booked',date:'2026-12-28',time_known:null,time:null,status:'planned'});
- assert.ok(missingKnown.errors.includes('invalid_time_known'));
- const missingClock=validateAppointmentDraft({scenario:'booked',date:'2026-12-28',time_known:true,time:null,status:'planned'});
- assert.ok(missingClock.errors.includes('time_required'));
+test('booked appointments retain the current confirmation time requirement',()=>{
+ const noClock=validateAppointmentDraft({scenario:'booked',date:'2026-12-28',time_known:true,time:null,status:'planned'});
+ assert.ok(noClock.errors.includes('time_required'));
+ const unknownClock=validateAppointmentDraft({scenario:'booked',date:'2026-12-28',time_known:false,time:null,status:'planned'});
+ assert.ok(unknownClock.errors.includes('booked_requires_time'));
 });
 test('v2.4.90.168 uses plain-Thai appointment shortcuts with small clinical references',()=>{
  assert.ok(page.includes('phmsPurposeQuickPick'));
@@ -866,10 +864,11 @@ test('v2.4.90.168 uses plain-Thai appointment shortcuts with small clinical refe
  assert.ok(page.includes('data-phms-clinical-ref'));
  assert.ok(page.includes('ยังไม่ทราบวันนัด? เว้นไว้ก่อนได้'));
 });
-test('booked appointment time can be unknown without misclassifying the appointment as walk-in',()=>{
- assert.ok(script.includes("const history=isPastAppointment(),optionalTime=true"));
- assert.ok(!script.includes("if(!optionalTime)$('known').value='yes'"));
- assert.ok(script.includes("const showTime=$('known').value==='yes'"));
- assert.ok(script.includes("if(!['yes','no'].includes($('known').value))missing.push('ทราบเวลาหรือไม่')"));
- assert.ok(script.includes("if(!['yes','no'].includes($('known').value)){$('error').textContent='กรุณาเลือกว่าทราบเวลาหรือไม่'"));
+test('booked appointments keep the time field required and offer draft-only guidance when time is missing',()=>{
+ assert.ok(script.includes("const history=isPastAppointment(),optionalTime=$('scenario').value!=='booked'"));
+ assert.ok(script.includes("if(!optionalTime)$('known').value='yes'"));
+ assert.ok(script.includes("const showTime=!optionalTime||$('known').value==='yes'"));
+ assert.ok(script.includes("if($('known').value==='yes'&&!$('time').value)missing.push('เวลา')"));
+ assert.ok(page.includes('ถ้าใบนัดไม่ได้ระบุเวลา'));
+ assert.ok(page.includes('บันทึกไว้กรอกต่อ'));
 });

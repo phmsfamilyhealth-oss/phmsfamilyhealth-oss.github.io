@@ -11,4 +11,4 @@ Release date: 2026-12-27
 - Keep clinical validation for date, patient, provider hierarchy, and server authorization intact. No database schema, production API, patient permissions, or medication form changes.
 - Update isolated UI/contract tests and Pages checks for v2.4.90.168; retain v2.4.90.167 as a historical snapshot.
 
-- Date-only Booked support is a client-side preview/review rule in this pilot. Real appointment confirmation remains disabled; no production API or database contract was changed.
+- No production API, database schema, authorization, or server-side validation was changed. Missing date/time remains draft-only under the current confirmation contract.
