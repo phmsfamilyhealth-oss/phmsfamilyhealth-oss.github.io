@@ -32,6 +32,22 @@ async function clickHeaderFont(page){
  if(await more.count()&&await more.getAttribute('aria-expanded')!=='true')await more.click();
  await page.locator('#phmsFontToggle').click();
 }
+async function assertBilingualHeadingFlow(page){
+ for(const width of [320,390,680]){
+  await page.setViewportSize({width,height:844});
+  const refs=await page.evaluate(()=>[...document.querySelectorAll('#editor [data-phms-clinical-ref],#personPicker [data-phms-clinical-ref]')]
+   .filter(el=>el.matches('label,summary,.appointment-section-title,h4'))
+   .map(el=>{const p=getComputedStyle(el,'::after');return {tag:el.tagName,display:p.display,content:p.content,whiteSpace:p.whiteSpace};}));
+  assert.ok(refs.length>=10,'Expected all major headings and clinical labels to have English references');
+  for(const ref of refs){
+   assert.equal(ref.display,'inline','English reference must stay inline at '+width+'px: '+JSON.stringify(ref));
+   assert.ok(ref.content.includes('(')&&ref.content.includes(')'),'English reference must be parenthesized: '+JSON.stringify(ref));
+   assert.equal(ref.whiteSpace,'normal','English reference must wrap naturally at '+width+'px');
+  }
+ }
+ await page.setViewportSize({width:390,height:844});
+ console.log('BROWSER_BILINGUAL_HEADING_FLOW_PASS');
+}
 async function assertLoadingSurface(page,category,changeState=false){
  const actual=await page.evaluate(({category,changeState})=>{
   const root=document.documentElement,previous=root.dataset.phmsAccess;
@@ -161,6 +177,7 @@ try {
   const url=base+(scenario==='line-selected'?'?member='+member:'');
   await page.goto(url,{waitUntil:'load'});
   await page.waitForTimeout(1400);
+  await assertBilingualHeadingFlow(page);
   const state=await page.evaluate(()=>{
    const id=n=>document.getElementById(n);
    const visible=n=>{const el=id(n);return !!el&&getComputedStyle(el).display!=='none'&&el.getClientRects().length>0};

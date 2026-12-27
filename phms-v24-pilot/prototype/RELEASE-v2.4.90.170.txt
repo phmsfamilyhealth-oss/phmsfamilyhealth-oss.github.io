@@ -1,0 +1,7 @@
+PHMS Appointment Form v2.4.90.170
+Release date: 2026-12-27
+
+- Change bilingual headings from stacked subtitles to inline Thai-first labels followed by English references in parentheses.
+- Keep English references inline when the available width permits; allow natural wrapping to the next line on narrow screens without shrinking Thai headings.
+- Apply one shared presentation rule to appointment workflow, appointment details, scheduling, additional information, person selection, purpose, field labels, and disclosure summaries.
+- Preserve all v2.4.90.169 appointment behavior, date-only appointment support, API contracts, authorization checks, and draft workflows.
