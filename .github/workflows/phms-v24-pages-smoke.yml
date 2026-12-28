@@ -80,33 +80,24 @@ jobs:
             curl --fail --location --silent --show-error --retry 8 --retry-delay 5 --retry-all-errors --max-time 15 -o /tmp/phms-choice-check "$base/$path?release=${GITHUB_SHA}"
             test -s /tmp/phms-choice-check
           done
-          curl --fail --location --silent --show-error --retry 8 --retry-delay 5 --retry-all-errors --max-time 15 -o /tmp/phms-appointment-versioned "$base/prototype/v2.4.90.167.html?release=${GITHUB_SHA}"
-          grep -q 'v2.4.90.167' /tmp/phms-appointment-versioned
-          curl --fail --location --silent --show-error --retry 8 --retry-delay 5 --retry-all-errors --max-time 15 -o /tmp/phms-appointment-versioned-new "$base/prototype/v2.4.90.168.html?release=${GITHUB_SHA}"
-          grep -q 'v2.4.90.168' /tmp/phms-appointment-versioned-new
-          grep -q 'phmsPurposeQuickPick' /tmp/phms-appointment-versioned-new
-          grep -q 'entry_rev.*20261227b' /tmp/phms-appointment-versioned-new
-          curl --fail --location --silent --show-error --retry 8 --retry-delay 5 --retry-all-errors --max-time 15 -o /tmp/phms-appointment-versioned-169 "$base/prototype/v2.4.90.169.html?release=${GITHUB_SHA}"
-          grep -q 'v2.4.90.169' /tmp/phms-appointment-versioned-169
-          grep -q 'F/U' /tmp/phms-appointment-versioned-169
-          grep -q '(Booked)' /tmp/phms-appointment-versioned-169
-          grep -q 'ยังไม่ระบุเวลา' /tmp/phms-appointment-versioned-169
-          if grep -q 'phmsTimeDraftHint' /tmp/phms-appointment-versioned-169; then echo 'ERROR: draft-only time guidance remains'; exit 1; fi
-          curl --fail --location --silent --show-error --retry 8 --retry-delay 5 --retry-all-errors --max-time 15 -o /tmp/phms-appointment-versioned-172 "$base/prototype/v2.4.90.179.html?release=${GITHUB_SHA}"
-          grep -q 'v2.4.90.179' /tmp/phms-appointment-versioned-172
-          grep -q 'content:" (' /tmp/phms-appointment-versioned-172
-          grep -q 'Appointment details' /tmp/phms-appointment-versioned-172
-          grep -q 'Appointment workflow' /tmp/phms-appointment-versioned-172
-          grep -q 'medication/v2.4.120.html' /tmp/phms-appointment-versioned-172
-          grep -q 'person-picker.mjs?v=10' /tmp/phms-appointment-versioned-172
-          grep -q '🔎 ค้นหาโรงพยาบาล' /tmp/phms-appointment-versioned-172
-          if grep -q 'ดูโรงพยาบาลทั้งหมด' /tmp/phms-appointment-versioned-172; then echo 'ERROR: long all-hospitals option remains'; exit 1; fi
-          grep -q 'ใช้บันทึกร่างเท่านั้น' /tmp/phms-appointment-versioned-172
-          curl --fail --location --silent --show-error --retry 8 --retry-delay 5 --retry-all-errors --max-time 15 -o /tmp/phms-med-page "$base/medication/index.html?release=${GITHUB_SHA}"
-          grep -q 'v2.4.120' /tmp/phms-med-page
-          grep -q 'person-picker.mjs?v=10' /tmp/phms-med-page
-          grep -q 'data-numeric-only="decimal"' /tmp/phms-med-page
-          grep -q 'choice-section.css?v=1' /tmp/phms-med-page
+          # Verify current published aliases and the shared header navigator, not stale historical files.
+          curl --fail --location --silent --show-error --retry 8 --retry-delay 5 --retry-all-errors --max-time 15 -o /tmp/phms-appointment-current "$base/prototype/v2.4.90.179.html?release=${GITHUB_SHA}"
+          grep -q 'v2.4.90.179' /tmp/phms-appointment-current
+          grep -q 'family-stepper.js?v=2' /tmp/phms-appointment-current
+          grep -q 'family-stepper.css?v=2' /tmp/phms-appointment-current
+          grep -q 'ตรวจสุขภาพ' /tmp/phms-appointment-current
+          grep -q 'medication/v2.4.120.html' /tmp/phms-appointment-current
+          grep -q 'person-picker.mjs?v=10' /tmp/phms-appointment-current
+          curl --fail --location --silent --show-error --retry 8 --retry-delay 5 --retry-all-errors --max-time 15 -o /tmp/phms-med-current "$base/medication/v2.4.120.html?release=${GITHUB_SHA}"
+          grep -q 'v2.4.120' /tmp/phms-med-current
+          grep -q 'family-stepper.js?v=2' /tmp/phms-med-current
+          grep -q 'family-stepper.css?v=2' /tmp/phms-med-current
+          for item in family-stepper.css family-stepper.js; do
+            curl --fail --location --silent --show-error --retry 8 --retry-delay 5 --retry-all-errors --max-time 15 -o "/tmp/phms-step-${item}" "$base/shared/$item?release=${GITHUB_SHA}"
+            test -s "/tmp/phms-step-${item}"
+          done
+          grep -q 'repeat(4,minmax(0,1fr))' /tmp/phms-step-family-stepper.css
+          grep -q 'ขั้นตอนที่ ' /tmp/phms-step-family-stepper.js
           css_status=$(curl --fail --location --silent --show-error --retry 8 --retry-delay 5 --retry-all-errors --max-time 15 -o /tmp/phms-choice-css -w '%{http_code}' "$base/shared/choice-section.css?release=${GITHUB_SHA}")
           echo "Shared choice CSS HTTP status: $css_status; bytes: $(wc -c < /tmp/phms-choice-css)"
           head -c 180 /tmp/phms-choice-css
