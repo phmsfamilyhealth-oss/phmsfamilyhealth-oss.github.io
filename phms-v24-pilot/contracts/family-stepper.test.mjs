@@ -1,0 +1,25 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const appointment=readFileSync(new URL('../prototype/index.html',import.meta.url),'utf8');
+const medication=readFileSync(new URL('../medication/index.html',import.meta.url),'utf8');
+const shared=readFileSync(new URL('../shared/family-stepper.js',import.meta.url),'utf8');
+const css=readFileSync(new URL('../shared/family-stepper.css',import.meta.url),'utf8');
+test('both forms have one identical four-section progress component in the header',()=>{
+ for(const page of [appointment,medication]){
+  assert.ok(page.includes('../shared/family-stepper.js?v=1'));
+  assert.ok(page.includes('../shared/family-stepper.css?v=1'));
+ }
+ assert.ok(shared.includes("header.append(nav)"));
+ assert.ok(shared.includes("['เลือกคน','ข้อมูลยา','วิธีใช้ยา','ตรวจทาน']"));
+ assert.ok(shared.includes("['เลือกคน','เรื่องที่นัด','วัน/สถานที่','ตรวจทาน']"));
+ assert.ok(shared.includes("setAttribute('aria-current','step')"));
+ assert.ok(shared.includes("scrollIntoView"));
+ assert.ok(css.includes('repeat(4,minmax(0,1fr))'));
+ assert.ok(css.includes('min-height:58px'));
+ assert.ok(!shared.includes('localStorage')&&!shared.includes('sessionStorage'));
+});
+test('appointment adds a general health checkup separately from laboratory tests',()=>{
+ assert.ok(appointment.includes("['🩺','ตรวจสุขภาพ','Health check-up','ตรวจสุขภาพ']"));
+ assert.ok(appointment.includes("['🧪','ตรวจเลือด / ตรวจพิเศษ'"));
+});

@@ -1,0 +1,2 @@
+PHMS Appointment v2.4.90.178 · 28 Dec 2026
+Added the common 4-section header navigator: เลือกคน / เรื่องที่นัด / วัน/สถานที่ / ตรวจทาน; added ตรวจสุขภาพ (Health check-up) as an appointment purpose. Navigation scrolls to existing sections; no wizard hiding or change to persistence.

@@ -1,0 +1,2 @@
+PHMS Medication v2.4.119 · 28 Dec 2026
+Added the common 4-section header navigator: เลือกคน / ข้อมูลยา / วิธีใช้ยา / ตรวจทาน. Existing sections, save/drafts and permissions are unchanged.
