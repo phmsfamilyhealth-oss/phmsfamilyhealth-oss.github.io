@@ -1197,6 +1197,10 @@ try {
   assert.equal(await methodSection.locator('.form-group-card strong').count(),4,'Emoji and Thai method name share the first line');
   assert.equal(await methodSection.locator('.form-picker-help').count(),0,'Method section must not show technical helper text');
   const oralGroup=page.locator('.form-group-menu button[data-form-group="oral"]');
+  await page.locator('#phmsFamilyStepper button[data-phms-step="2"]').click();
+  assert.equal(await oralGroup.isVisible(),true,'Medication methods belong to page 2');
+  // Legacy dosage-form interactions inspect all underlying controls together.
+  await page.evaluate(()=>{document.getElementById('edit').removeAttribute('data-phms-wizard-step');document.getElementById('phmsWizardReview').hidden=true;});
   await oralGroup.click();
   assert.equal(await methodSection.locator('.form-group-menu button[data-form-group]').count(),0,'Selecting a method collapses the other method options');
   assert.equal(await methodSection.locator('[data-selected-method]').count(),1,'Selected method remains visible');
