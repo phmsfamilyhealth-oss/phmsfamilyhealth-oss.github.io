@@ -39,7 +39,7 @@ function target(index){
 }
 function update(index){
  current=Math.min(3,Math.max(0,index));
- status.textContent='ส่วนที่ '+(current+1)+' จาก 4 · '+labels[current];
+ status.textContent='ขั้นตอนที่ '+(current+1)+' จาก 4 · '+labels[current];
  buttons.forEach((b,i)=>{const active=i===current;b.classList.toggle('is-current',active);
   if(active)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');});
  prev.disabled=current===0;next.disabled=current===3;

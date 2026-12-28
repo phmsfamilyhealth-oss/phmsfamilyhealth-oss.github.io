@@ -1,0 +1,1 @@
+PHMS Medication v2.4.120 (28 Dec 2026): matching accessible four-section header, connected step circles, enlarged Thai labels and previous/next controls, non-destructive section navigation.

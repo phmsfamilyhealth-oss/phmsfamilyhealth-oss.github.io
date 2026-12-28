@@ -5,10 +5,11 @@ const appointment=readFileSync(new URL('../prototype/index.html',import.meta.url
 const medication=readFileSync(new URL('../medication/index.html',import.meta.url),'utf8');
 const shared=readFileSync(new URL('../shared/family-stepper.js',import.meta.url),'utf8');
 const css=readFileSync(new URL('../shared/family-stepper.css',import.meta.url),'utf8');
+function jsTextGuard(){return shared.includes("status.textContent='ขั้นตอนที่ '");}
 test('both forms have one identical four-section progress component in the header',()=>{
  for(const page of [appointment,medication]){
-  assert.ok(page.includes('../shared/family-stepper.js?v=1'));
-  assert.ok(page.includes('../shared/family-stepper.css?v=1'));
+  assert.ok(page.includes('../shared/family-stepper.js?v=2'));
+  assert.ok(page.includes('../shared/family-stepper.css?v=2'));
  }
  assert.ok(shared.includes("header.append(nav)"));
  assert.ok(shared.includes("['เลือกคน','ข้อมูลยา','วิธีใช้ยา','ตรวจทาน']"));
@@ -17,6 +18,8 @@ test('both forms have one identical four-section progress component in the heade
  assert.ok(shared.includes("scrollIntoView"));
  assert.ok(css.includes('repeat(4,minmax(0,1fr))'));
  assert.ok(css.includes('min-height:58px'));
+ assert.ok(css.includes('.phms-family-stepper-list>li:not(:last-child)::after'));
+ assert.ok(jsTextGuard());
  assert.ok(!shared.includes('localStorage')&&!shared.includes('sessionStorage'));
 });
 test('appointment adds a general health checkup separately from laboratory tests',()=>{

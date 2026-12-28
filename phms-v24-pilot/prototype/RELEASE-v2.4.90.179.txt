@@ -1,0 +1,1 @@
+PHMS Appointment v2.4.90.179 (28 Dec 2026): enlarged shared four-section header labels and controls, connected step circles, Thai progress caption, health check-up choice retained. Sections scroll within the existing form without affecting persistence.

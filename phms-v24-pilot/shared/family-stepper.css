@@ -2,17 +2,18 @@
 .phms-family-stepper{--phms-step:#79552f;--phms-step-muted:#9b805f;--phms-step-rule:#d9c6af;box-sizing:border-box;width:100%;min-width:0;margin-top:12px;padding:11px 0 0;border-top:1px solid var(--phms-step-rule);font-family:inherit}
 .phms-family-stepper[data-phms-stepper="medication"]{--phms-step:#963f58;--phms-step-muted:#9b6575;--phms-step-rule:#e5cbd3}
 .phms-family-stepper-top{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap;margin-bottom:6px}
-.phms-family-stepper-status{font-size:14px;font-weight:750;line-height:1.5;color:var(--phms-step)}
+ .phms-family-stepper-status{font-size:16px;font-weight:750;line-height:1.5;color:var(--phms-step)}
 .phms-family-stepper-actions{display:flex;gap:7px}
-.phms-family-stepper-actions>button{box-sizing:border-box;min-height:36px;padding:6px 10px;border:1px solid var(--phms-step-rule);border-radius:9px;background:transparent;color:var(--phms-step);font-size:13px;font-weight:700;line-height:1.3;font-family:inherit;box-shadow:none;cursor:pointer}
+.phms-family-stepper-actions>button{box-sizing:border-box;min-height:44px;padding:7px 11px;border:1px solid var(--phms-step-rule);border-radius:9px;background:transparent;color:var(--phms-step);font-size:14px;font-weight:700;line-height:1.3;font-family:inherit;box-shadow:none;cursor:pointer}
 .phms-family-stepper-actions>button:disabled{opacity:.45;cursor:default}
 .phms-family-stepper-list{list-style:none!important;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));padding:0!important;margin:0!important;gap:4px!important}
 .phms-family-stepper-list>li{position:relative;min-width:0;list-style:none!important;margin:0!important;padding:0!important}
 .phms-family-stepper-list>li::before{content:none!important}
-.phms-family-stepper-step{box-sizing:border-box!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;width:100%!important;min-width:0!important;min-height:58px!important;height:auto!important;gap:3px!important;padding:4px 2px!important;margin:0!important;border:0!important;border-radius:9px!important;background:transparent!important;color:var(--phms-step-muted)!important;box-shadow:none!important;text-align:center!important;cursor:pointer!important}
+.phms-family-stepper-list>li:not(:last-child)::after{content:"";position:absolute;top:17px;left:calc(50% + 17px);right:calc(-50% + 16px);height:2px;background:var(--phms-step-rule);z-index:0;pointer-events:none}
+ .phms-family-stepper-step{position:relative!important;z-index:1;box-sizing:border-box!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;width:100%!important;min-width:0!important;min-height:58px!important;height:auto!important;gap:3px!important;padding:4px 2px!important;margin:0!important;border:0!important;border-radius:9px!important;background:transparent!important;color:var(--phms-step-muted)!important;box-shadow:none!important;text-align:center!important;cursor:pointer!important}
 .phms-family-stepper-number{display:flex;align-items:center;justify-content:center;flex:0 0 auto;width:28px;height:28px;border:1.5px solid var(--phms-step-rule);border-radius:50%;background:rgba(255,255,255,.76);color:var(--phms-step-muted);font-size:14px;font-weight:750;line-height:1}
-.phms-family-stepper-name{display:block;max-width:100%;font-size:13px;line-height:1.3;font-weight:650;overflow-wrap:break-word;color:inherit}
+.phms-family-stepper-name{display:block;max-width:100%;font-size:15px;line-height:1.3;font-weight:650;overflow-wrap:break-word;color:inherit}
 .phms-family-stepper-step.is-current{color:var(--phms-step)!important}
 .phms-family-stepper-step.is-current .phms-family-stepper-number{border-color:var(--phms-step);background:var(--phms-step);color:#fff}
 .phms-family-stepper-step:focus-visible,.phms-family-stepper-actions>button:focus-visible{outline:3px solid var(--phms-step)!important;outline-offset:2px!important}
-@media(max-width:380px){.phms-family-stepper{margin-top:9px;padding-top:9px}.phms-family-stepper-top{gap:4px}.phms-family-stepper-status{font-size:13px}.phms-family-stepper-actions>button{min-height:34px;padding:5px 8px;font-size:12px}.phms-family-stepper-name{font-size:12px}}
+@media(max-width:380px){.phms-family-stepper{margin-top:9px;padding-top:9px}.phms-family-stepper-top{gap:4px}.phms-family-stepper-status{font-size:14px}.phms-family-stepper-actions>button{min-height:42px;padding:6px 9px;font-size:13px}.phms-family-stepper-name{font-size:14px}}
