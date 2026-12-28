@@ -52,7 +52,10 @@ async function assertBilingualHeadingFlow(page){
    const title=buttons[0]?.querySelector('strong'),sub=buttons[0]?.querySelector('small');
    return {headingReference:heading?.dataset.phmsClinicalRef||'',purposeReference:purpose?.dataset.phmsClinicalRef||'',personReference:person?.dataset.phmsClinicalRef||'',
      count:buttons.length, border:style?.borderTopWidth,radius:style?.borderTopLeftRadius,minHeight:style?.minHeight,textAlign:style?.textAlign,
-     mainFont:title?getComputedStyle(title).fontSize:'',subFont:sub?getComputedStyle(sub).fontSize:'',mainText:title?.textContent||''};
+     mainFont:title?getComputedStyle(title).fontSize:'',subFont:sub?getComputedStyle(sub).fontSize:'',mainText:title?.textContent||'',
+     iconDisplay:buttons[0]?.querySelector('.phms-purpose-quickpick-icon')?getComputedStyle(buttons[0].querySelector('.phms-purpose-quickpick-icon')).display:'',
+     dividerWidth:buttons[0]?.querySelector('.phms-purpose-quickpick-icon')?getComputedStyle(buttons[0].querySelector('.phms-purpose-quickpick-icon')).borderRightWidth:'',
+     flexDirection:style?.flexDirection};
   });
   assert.equal(state.headingReference,'');
   assert.equal(state.purposeReference,'');
@@ -61,10 +64,13 @@ async function assertBilingualHeadingFlow(page){
   assert.ok(['1px','1.5px'].includes(state.border),'Fractional 1.5px CSS border may be pixel-snapped at DPR=1: '+state.border);
   assert.equal(state.radius,'13px');
   assert.equal(state.minHeight,'88px');
-  assert.equal(state.textAlign,'center');
+  assert.equal(state.textAlign,'left');
+  assert.equal(state.flexDirection,'row');
+  assert.equal(state.iconDisplay,'flex');
+  assert.equal(state.dividerWidth,'1px');
   assert.equal(state.mainFont,'19px');
   assert.equal(state.subFont,'16px');
-  assert.match(state.mainText,/🔁/);
+  assert.equal(state.mainText,'ติดตามอาการ');
  }
  await page.setViewportSize({width:390,height:844});
  console.log('BROWSER_APPOINTMENT_THAI_HEADERS_MEDICATION_CARD_PARITY_PASS');

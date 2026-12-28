@@ -1,0 +1,4 @@
+PHMS Appointment v2.4.90.175 — 2026-12-28
+- Restore separate left-side emoji icon with vertical divider and right-aligned content in appointment-purpose cards.
+- Preserve medication-matched minimum height 88px, border 1.5px, radius 13px, title 19px, subtitle 16px and existing brown appointment theme.
+- Preserve Thai-only large headings, header mode switch, appointments, drafts and data contracts.
