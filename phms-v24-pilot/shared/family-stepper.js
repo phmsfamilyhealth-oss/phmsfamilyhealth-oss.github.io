@@ -1,4 +1,4 @@
-/* PHMS Family Health: shared, non-destructive four-section navigator. */
+/* PHMS Family Health — four actual form screens. Navigation never validates or saves. */
 (function(){
 'use strict';
 const medication=!!document.querySelector('#edit .phms-medication-header');
@@ -7,57 +7,111 @@ const header=editor?.querySelector(medication?'.phms-medication-header':'.phms-a
 if(!editor||!header||header.querySelector('#phmsFamilyStepper'))return;
 const labels=medication?['เลือกคน','ข้อมูลยา','วิธีใช้ยา','ตรวจทาน']:['เลือกคน','เรื่องที่นัด','วัน/สถานที่','ตรวจทาน'];
 const nav=document.createElement('nav');nav.id='phmsFamilyStepper';nav.className='phms-family-stepper';
-nav.dataset.phmsStepper=medication?'medication':'appointment';nav.setAttribute('aria-label','นำทางขั้นตอนกรอกข้อมูล');
-const top=document.createElement('div');top.className='phms-family-stepper-top';
-const status=document.createElement('strong');status.className='phms-family-stepper-status';status.setAttribute('aria-live','polite');
-const actions=document.createElement('div');actions.className='phms-family-stepper-actions';
-const prev=document.createElement('button');prev.type='button';prev.textContent='‹ ย้อนกลับ';prev.setAttribute('aria-label','ไปส่วนก่อนหน้า');
-const next=document.createElement('button');next.type='button';next.textContent='ถัดไป ›';next.setAttribute('aria-label','ไปส่วนถัดไป');
-actions.append(prev,next);top.append(status,actions);
+nav.dataset.phmsStepper=medication?'medication':'appointment';nav.setAttribute('aria-label','นำทางสี่หน้าของแบบฟอร์ม');
 const list=document.createElement('ol');list.className='phms-family-stepper-list';
 const buttons=labels.map((label,index)=>{
  const li=document.createElement('li');const button=document.createElement('button');button.type='button';
  button.className='phms-family-stepper-step';button.dataset.phmsStep=String(index+1);
- button.setAttribute('aria-label','ไปส่วนที่ '+(index+1)+' จาก 4 '+label);
+ button.setAttribute('aria-label','ไปหน้าที่ '+(index+1)+' จาก 4 '+label);
  const number=document.createElement('span');number.className='phms-family-stepper-number';number.textContent=String(index+1);number.setAttribute('aria-hidden','true');
  const name=document.createElement('span');name.className='phms-family-stepper-name';name.textContent=label;
  button.append(number,name);li.append(button);list.append(li);return button;
 });
-nav.append(top,list);header.append(nav);
-let current=0,frame=0;
-function visible(el){return !!el&&el.getClientRects().length>0&&!el.closest('[hidden]');}
-function medicationMethod(){
- const fields=document.getElementById('fields');if(!fields)return null;
- return [...fields.querySelectorAll('h2,h3,h4,label,strong')].find(el=>visible(el)&&/วิธีใช้ยา|วิธีให้ยา|ตารางการใช้ยา|ขนาดยาที่ใช้/.test(el.textContent||''))||null;
+const actions=document.createElement('div');actions.className='phms-family-stepper-actions';
+const prev=document.createElement('button');prev.type='button';prev.className='phms-family-stepper-previous';prev.textContent='‹ ย้อนกลับ';prev.setAttribute('aria-label','ไปหน้าก่อนหน้า');
+const next=document.createElement('button');next.type='button';next.className='phms-family-stepper-next';next.textContent='ถัดไป ›';next.setAttribute('aria-label','ไปหน้าถัดไป');
+actions.append(prev,next);nav.append(list,actions);header.append(nav);
+const review=document.createElement('section');review.id='phmsWizardReview';review.className='phms-family-wizard-review';review.setAttribute('aria-label','ตรวจทานข้อมูลก่อนบันทึก');
+const title=document.createElement('h3');title.textContent='🔎 ตรวจทานก่อนบันทึก';
+const description=document.createElement('p');description.className='phms-family-wizard-review-help';description.textContent='ตรวจสอบข้อมูลที่กรอกแล้ว หากข้อมูลจำเป็นยังไม่ครบ ให้กลับไปแก้ไขหรือบันทึกไว้เป็นร่าง';
+const summary=document.createElement('dl');summary.className='phms-family-wizard-summary';
+review.append(title,description,summary);
+const empty=document.createElement('p');empty.id='phmsWizardEmpty';empty.className='phms-family-wizard-empty';empty.hidden=true;
+if(medication){editor.querySelector('#fields')?.before(empty);editor.querySelector('#errors')?.before(review);}
+else{editor.querySelector('#appointmentFlow')?.before(empty);editor.querySelector('#error')?.before(review);}
+let current=0;
+function text(selector,attribute){
+ const el=document.querySelector(selector);if(!el)return '';
+ const value=attribute==='value'?el.value:el.textContent;
+ return String(value||'').trim();
 }
-function target(index){
- if(medication&&index===2){const method=medicationMethod();if(method)return method;}
- const selectors=medication?
-  [['#personArea','#requiredLegend'],['#fields'],['#fields .form-group-menu','#fields'],['#reviewBtn']]:
-  [['#editor #requiredLegend'],['#scenarioFlow','#phmsPurposeQuickPick'],['#timeFlow','#mainFlow','#date'],['#review']];
- for(const selector of selectors[index]||[]){const el=document.querySelector(selector);if(visible(el))return el;}return null;
+function row(name,value){
+ const dt=document.createElement('dt');dt.textContent=name;
+ const dd=document.createElement('dd');dd.textContent=String(value||'').trim()||'ยังไม่ระบุ';
+ summary.append(dt,dd);
 }
-function update(index){
- current=Math.min(3,Math.max(0,index));
- status.textContent='ขั้นตอนที่ '+(current+1)+' จาก 4 · '+labels[current];
- buttons.forEach((b,i)=>{const active=i===current;b.classList.toggle('is-current',active);
-  if(active)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');});
+function selectedPerson(){
+ const headerText=text(medication?'#headerPerson':'#appointmentHeaderPerson');
+ const name=headerText.replace(/^.*?เพิ่ม(?:ยา|นัด)ให้[:：]?\s*/,'').trim();
+ return /กำลังเตรียม|กรุณาเลือก|ไม่สามารถโหลด|ไม่ระบุ/.test(name)?'':name;
+}
+function populateReview(){
+ summary.replaceChildren();
+ if(medication){
+  row('บุคคล',selectedPerson());row('การบันทึก',text('#fields .kind-cards button[aria-pressed="true"]'));
+  row('ชื่อยา',text('#name','value')||text('#householdName','value'));
+  row('รูปแบบยา',text('#form','value'));row('ความแรง',text('#strength','value'));
+ }else{
+  row('บุคคล',selectedPerson());
+  row('ประเภทนัด',text('#scenarioFlow .scenario-grid button[aria-pressed="true"]'));
+  row('นัดไปทำอะไร',text('#purpose','value'));
+  row('โรงพยาบาล',text('#hospitalSearch','value')||text('#hospital','value'));
+  row('วันที่นัด',text('#date','value'));
+ }
+}
+function classifyMedication(){
+ if(!medication)return;
+ const details=document.querySelector('#medicationDetails');if(!details)return;
+ [...details.children].forEach(el=>{
+  const heading=el.querySelector(':scope > h3')?.textContent||'';
+  const isInformation=/ข้อมูลยา|ยาที่ได้รับเพิ่ม/.test(heading);
+  el.dataset.phmsWizardSection=isInformation?'2':'3';
+ });
+}
+function updateEmpty(){
+ const step=current+1;
+ if(step!==2&&step!==3){empty.hidden=true;return;}
+ if(medication){
+  const details=document.getElementById('medicationDetails');
+  const matching=details&&[...details.children].some(el=>el.dataset.phmsWizardSection===String(step));
+  empty.hidden=!!matching;
+  empty.textContent='ยังไม่มีรายละเอียดในส่วนนี้ · สามารถไปหน้าถัดไปได้ และกลับมากรอกเมื่อพร้อม';
+ }else{
+  const node=document.getElementById(step===2?'scenarioFlow':'timeFlow');
+  empty.hidden=!!node&&!node.hidden&&!node.classList.contains('hidden');
+  empty.textContent='ยังไม่เลือกข้อมูลก่อนหน้า · สามารถเปลี่ยนหน้าได้ และกลับมากรอกภายหลัง';
+ }
+}
+function paint(index){
+ current=Math.max(0,Math.min(3,index));
+ editor.dataset.phmsWizardStep=String(current+1);
+ buttons.forEach((button,i)=>{
+  const active=i===current;button.classList.toggle('is-current',active);
+  if(active)button.setAttribute('aria-current','step');else button.removeAttribute('aria-current');
+ });
  prev.disabled=current===0;next.disabled=current===3;
+ if(current===3)populateReview();
+ updateEmpty();
 }
 function navigate(index){
- update(index);const dest=target(current);
- if(dest)dest.scrollIntoView({behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+ paint(index);
+ const y=window.scrollY+editor.getBoundingClientRect().top-10;
+ window.scrollTo({top:Math.max(0,y),behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
 }
 buttons.forEach((button,index)=>button.addEventListener('click',()=>navigate(index)));
-prev.addEventListener('click',()=>navigate(current-1));next.addEventListener('click',()=>navigate(current+1));
-// The indicator reflects which area is being viewed, not whether clinical data
-// is complete. Form validation, save and draft logic remain completely unchanged.
-window.addEventListener('scroll',()=>{
- if(frame)return;frame=requestAnimationFrame(()=>{
-  frame=0;if(!visible(editor))return;
-  let index=0;for(let i=0;i<4;i++){const el=target(i);if(el&&el.getBoundingClientRect().top<=Math.min(220,innerHeight*.34))index=i;}
-  if(index!==current)update(index);
- });
-},{passive:true});
-update(0);
+prev.addEventListener('click',()=>navigate(current-1));
+next.addEventListener('click',()=>navigate(current+1));
+if(medication){
+ const fields=document.getElementById('fields');
+ if(fields){
+  new MutationObserver(()=>{classifyMedication();updateEmpty();if(current===3)populateReview();})
+   .observe(fields,{childList:true});
+ }
+ classifyMedication();
+}
+editor.addEventListener('input',()=>{if(current===3)populateReview();},{capture:true});
+editor.addEventListener('change',()=>{if(current===3)populateReview();updateEmpty();},{capture:true});
+// Moving between pages never checks required fields. Real save continues to use
+// the existing clinical validation/authorization logic, and drafts use the existing draft flow.
+paint(0);
 })();

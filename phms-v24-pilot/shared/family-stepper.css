@@ -1,19 +1,53 @@
-/* Same elderly-friendly four-section header navigation in both PHMS forms. */
+/* Shared four-screen PHMS form wizard. Keeps original input DOM and persistence. */
 .phms-family-stepper{--phms-step:#79552f;--phms-step-muted:#9b805f;--phms-step-rule:#d9c6af;box-sizing:border-box;width:100%;min-width:0;margin-top:12px;padding:11px 0 0;border-top:1px solid var(--phms-step-rule);font-family:inherit}
 .phms-family-stepper[data-phms-stepper="medication"]{--phms-step:#963f58;--phms-step-muted:#9b6575;--phms-step-rule:#e5cbd3}
-.phms-family-stepper-top{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap;margin-bottom:6px}
- .phms-family-stepper-status{font-size:16px;font-weight:750;line-height:1.5;color:var(--phms-step)}
-.phms-family-stepper-actions{display:flex;gap:7px}
-.phms-family-stepper-actions>button{box-sizing:border-box;min-height:44px;padding:7px 11px;border:1px solid var(--phms-step-rule);border-radius:9px;background:transparent;color:var(--phms-step);font-size:14px;font-weight:700;line-height:1.3;font-family:inherit;box-shadow:none;cursor:pointer}
-.phms-family-stepper-actions>button:disabled{opacity:.45;cursor:default}
-.phms-family-stepper-list{list-style:none!important;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));padding:0!important;margin:0!important;gap:4px!important}
+.phms-family-stepper-list{list-style:none!important;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));padding:0!important;margin:0 0 8px!important;gap:4px!important}
 .phms-family-stepper-list>li{position:relative;min-width:0;list-style:none!important;margin:0!important;padding:0!important}
 .phms-family-stepper-list>li::before{content:none!important}
 .phms-family-stepper-list>li:not(:last-child)::after{content:"";position:absolute;top:17px;left:calc(50% + 17px);right:calc(-50% + 16px);height:2px;background:var(--phms-step-rule);z-index:0;pointer-events:none}
- .phms-family-stepper-step{position:relative!important;z-index:1;box-sizing:border-box!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;width:100%!important;min-width:0!important;min-height:58px!important;height:auto!important;gap:3px!important;padding:4px 2px!important;margin:0!important;border:0!important;border-radius:9px!important;background:transparent!important;color:var(--phms-step-muted)!important;box-shadow:none!important;text-align:center!important;cursor:pointer!important}
+.phms-family-stepper-step{position:relative!important;z-index:1;box-sizing:border-box!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;width:100%!important;min-width:0!important;min-height:58px!important;height:auto!important;gap:3px!important;padding:4px 2px!important;margin:0!important;border:0!important;border-radius:9px!important;background:transparent!important;color:var(--phms-step-muted)!important;box-shadow:none!important;text-align:center!important;cursor:pointer!important}
 .phms-family-stepper-number{display:flex;align-items:center;justify-content:center;flex:0 0 auto;width:28px;height:28px;border:1.5px solid var(--phms-step-rule);border-radius:50%;background:rgba(255,255,255,.76);color:var(--phms-step-muted);font-size:14px;font-weight:750;line-height:1}
 .phms-family-stepper-name{display:block;max-width:100%;font-size:15px;line-height:1.3;font-weight:650;overflow-wrap:break-word;color:inherit}
 .phms-family-stepper-step.is-current{color:var(--phms-step)!important}
 .phms-family-stepper-step.is-current .phms-family-stepper-number{border-color:var(--phms-step);background:var(--phms-step);color:#fff}
+.phms-family-stepper-actions{display:flex;align-items:center;justify-content:space-between!important;width:100%!important;min-width:0!important;gap:12px!important;margin-top:9px!important}
+.phms-family-stepper-actions>button{box-sizing:border-box;min-height:44px;padding:7px 11px;border:1px solid var(--phms-step-rule);border-radius:9px;background:transparent;color:var(--phms-step);font-size:14px;font-weight:700;line-height:1.3;font-family:inherit;box-shadow:none;cursor:pointer}
+.phms-family-stepper-actions>button:disabled{opacity:.45;cursor:default}
 .phms-family-stepper-step:focus-visible,.phms-family-stepper-actions>button:focus-visible{outline:3px solid var(--phms-step)!important;outline-offset:2px!important}
-@media(max-width:380px){.phms-family-stepper{margin-top:9px;padding-top:9px}.phms-family-stepper-top{gap:4px}.phms-family-stepper-status{font-size:14px}.phms-family-stepper-actions>button{min-height:42px;padding:6px 9px;font-size:13px}.phms-family-stepper-name{font-size:14px}}
+.phms-family-wizard-review{border:1px solid var(--phms-wizard-review-border,#dfcbb5);border-radius:13px;background:var(--phms-wizard-review-bg,#fffbf6);padding:14px;margin:12px 0}
+#edit .phms-family-wizard-review{--phms-wizard-review-border:#e5cbd3;--phms-wizard-review-bg:#fff8fa}
+.phms-family-wizard-review h3{font-size:19px;line-height:1.4;margin:0 0 7px}
+.phms-family-wizard-review-help,.phms-family-wizard-empty{font-size:16px;line-height:1.5}
+.phms-family-wizard-summary{display:grid;grid-template-columns:minmax(110px,40%) minmax(0,1fr);gap:8px 10px;margin:12px 0 0;min-width:0}
+.phms-family-wizard-summary dt{font-size:15px;color:#685b51;font-weight:650}
+.phms-family-wizard-summary dd{font-size:17px;font-weight:650;margin:0;overflow-wrap:anywhere}
+.phms-family-wizard-empty{margin:12px 0;padding:12px;border:1px dashed var(--phms-step-rule,#dac7b5);border-radius:11px;background:#fffaf5}
+.phms-family-wizard-empty[hidden]{display:none!important}
+/* Appointment: person / purpose / visit details / final review remain distinct screens. */
+#editor[data-phms-wizard-step="1"] #appointmentFlow,
+#editor[data-phms-wizard-step="4"] #appointmentFlow{display:none!important}
+#editor[data-phms-wizard-step="2"] #timeFlow,
+#editor[data-phms-wizard-step="2"] #extrasFlow,
+#editor[data-phms-wizard-step="3"] #scenarioFlow,
+#editor[data-phms-wizard-step="3"] #mainFlow{display:none!important}
+#editor[data-phms-wizard-step]:not([data-phms-wizard-step="1"]) #personPicker,
+#editor[data-phms-wizard-step]:not([data-phms-wizard-step="1"]) #selectedPersonLabel{display:none!important}
+#editor[data-phms-wizard-step]:not([data-phms-wizard-step="4"]) #phmsWizardReview,
+#editor[data-phms-wizard-step]:not([data-phms-wizard-step="4"]) #requiredFieldStatus,
+#editor[data-phms-wizard-step]:not([data-phms-wizard-step="4"]) #systemDraftBar,
+#editor[data-phms-wizard-step]:not([data-phms-wizard-step="4"]) #error,
+#editor[data-phms-wizard-step]:not([data-phms-wizard-step="4"]) > .actions{display:none!important}
+/* Medication: keep dynamically re-rendered inputs mounted; show type, identity, directions and review separately. */
+#edit[data-phms-wizard-step]:not([data-phms-wizard-step="1"]) #personArea{display:none!important}
+#edit[data-phms-wizard-step="1"] #medicationDetails{display:none!important}
+#edit[data-phms-wizard-step="2"] #fields > .section:first-child,
+#edit[data-phms-wizard-step="3"] #fields > .section:first-child{display:none!important}
+#edit[data-phms-wizard-step="2"] #medicationDetails > :not([data-phms-wizard-section="2"]),
+#edit[data-phms-wizard-step="3"] #medicationDetails > :not([data-phms-wizard-section="3"]){display:none!important}
+#edit[data-phms-wizard-step="4"] #fields{display:none!important}
+#edit[data-phms-wizard-step]:not([data-phms-wizard-step="4"]) #phmsWizardReview,
+#edit[data-phms-wizard-step]:not([data-phms-wizard-step="4"]) #errors,
+#edit[data-phms-wizard-step]:not([data-phms-wizard-step="4"]) #saveHint,
+#edit[data-phms-wizard-step]:not([data-phms-wizard-step="4"]) #saveDraft,
+#edit[data-phms-wizard-step]:not([data-phms-wizard-step="4"]) #reviewBtn{display:none!important}
+@media(max-width:380px){.phms-family-stepper{margin-top:9px;padding-top:9px}.phms-family-stepper-name{font-size:14px}.phms-family-stepper-actions>button{min-height:44px;padding:6px 9px;font-size:13px}.phms-family-wizard-summary{grid-template-columns:1fr}.phms-family-wizard-summary dt{margin-top:4px}}
