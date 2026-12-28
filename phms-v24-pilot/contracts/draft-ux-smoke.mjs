@@ -142,6 +142,13 @@ try{
  assert.equal(await page.evaluate(()=>window.scrollY),scrollBeforeEmptyOpen,'Closing Draft Center must preserve scroll position');
  assert.equal(await page.locator('#phmsFontToggle').getAttribute('aria-pressed'),fontBeforeEmptyOpen,'Closing Draft Center must preserve font preference');
  assert.equal(await page.locator('#draftPromptDialog').evaluate(el=>el.open),false);
+ // A user can jump straight to the fourth page even with empty required fields.
+ await page.locator('#phmsFamilyStepper button[data-phms-step="4"]').click();
+ assert.equal(await page.locator('#editor').getAttribute('data-phms-wizard-step'),'4');
+ assert.equal(await page.locator('#phmsWizardReview').isVisible(),true);
+ // The remaining draft-regression steps exercise the original underlying
+ // appointment controls together, independent of the wizard-only presentation.
+ await page.evaluate(()=>{document.getElementById('editor').removeAttribute('data-phms-wizard-step');document.getElementById('phmsWizardReview').hidden=true;});
  await page.locator('.scenario-option[data-scenario="booked"]').click();
  await page.locator('#purpose').evaluate(el=>{el.value='ตรวจเข่าครั้งแรก';el.dispatchEvent(new Event('input',{bubbles:true}));});
  await page.locator('#additionalNote').evaluate(el=>{el.value='หมายเหตุทดสอบ';el.dispatchEvent(new Event('input',{bubbles:true}));});

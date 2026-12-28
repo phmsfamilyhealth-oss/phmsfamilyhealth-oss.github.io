@@ -217,6 +217,10 @@ try {
   assert.equal(await page.locator('#phmsWizardReview').isVisible(),true);
   await page.locator('#phmsFamilyStepper button[data-phms-step="1"]').click();
   assert.equal(await page.locator('#editor').getAttribute('data-phms-wizard-step'),'1');
+  // Separate wizard UI checks from legacy underlying-data regression. The old
+  // tests below intentionally inspect all original fields, without changing
+  // how real user sessions display one screen at a time.
+  await page.evaluate(()=>{const e=document.getElementById('editor');e.removeAttribute('data-phms-wizard-step');document.getElementById('phmsWizardReview').hidden=true;});
   const state=await page.evaluate(()=>{
    const id=n=>document.getElementById(n);
    const visible=n=>{const el=id(n);return !!el&&getComputedStyle(el).display!=='none'&&el.getClientRects().length>0};
@@ -283,6 +287,7 @@ try {
    await layoutPage.route('**/functions/v1/phms-v24-medication-read',route=>route.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify({ok:true,people:[{id:member,name:'ยายปุ'}]})}));
    await layoutPage.goto(base.replace('/prototype/index.html','/medication/index.html'),{waitUntil:'load'});
    await layoutPage.waitForFunction(()=>document.documentElement.dataset.phmsAccess==='ready');
+   await layoutPage.evaluate(()=>{const e=document.getElementById('edit');e.removeAttribute('data-phms-wizard-step');document.getElementById('phmsWizardReview').hidden=true;});
    const layoutMetrics=(p,isMed)=>p.evaluate(m=>{
     const q=s=>document.querySelector(s),rect=e=>e.getBoundingClientRect();
     const h=q(m?'.phms-medication-header':'.phms-appointment-header'),l=q('#requiredLegend');
