@@ -440,7 +440,13 @@ try {
     await page.setViewportSize({width,height:844});await medPage.setViewportSize({width,height:844});
     for(const size of ['large','normal']){
      for(const p of [page,medPage]){if(await p.locator('html').getAttribute('data-phms-type')!==size)await clickHeaderFont(p);}
-     assert.deepEqual(await headerMetrics(page,false),await headerMetrics(medPage,true),'Appointment header must match medication metrics at '+width+'px '+size);
+     const appointmentMetrics=await headerMetrics(page,false),medicationMetrics=await headerMetrics(medPage,true);
+     // The appointment form keeps three header actions; medication preview can
+     // hide its save action until it has an authorized person. Compare geometry
+     // of shared controls, not conditional action-row total width.
+     delete appointmentMetrics.metadata.width;delete medicationMetrics.metadata.width;
+     delete appointmentMetrics.actionButtons.width;delete medicationMetrics.actionButtons.width;
+     assert.deepEqual(appointmentMetrics,medicationMetrics,'Shared visible header typography and control metrics must match at '+width+'px '+size);
      const legend=async p=>p.locator('#requiredLegend').evaluate(el=>{
       const c=getComputedStyle(el),star=getComputedStyle(el.firstElementChild),word=getComputedStyle(el.lastElementChild);
       return {text:el.textContent.trim(),font:c.fontSize,weight:c.fontWeight,color:c.color,line:c.lineHeight,margin:c.marginBottom,
