@@ -359,6 +359,7 @@ try {
    await page.goto(base+'?member='+member,{waitUntil:'load'});
    await page.waitForFunction(()=>document.documentElement.dataset.phmsAccess==='ready'&&document.getElementById('personSelect').value);
    await page.waitForFunction(()=>document.getElementById('relatedAppointmentBox').hidden);
+   await page.evaluate(()=>{document.getElementById('editor').removeAttribute('data-phms-wizard-step');document.getElementById('phmsWizardReview').hidden=true;});
    const noRelated=await selectedBottom(page,false),medSelected=await selectedBottom(layoutPage,true);
    console.log('SELECTED_NO_RELATED_BOTTOM_GAP',JSON.stringify({noRelated,medSelected}));
    assert.equal(noRelated.related,false);assert.equal(noRelated.enabled,true);
