@@ -9268,6 +9268,16 @@ html body #editor#editor #phmsHeaderMoreMenu .phms-font-tools #phmsFontToggle#ph
  #editor .phms-purpose-quickpick button{min-height:88px;padding:11px 9px}
  #editor .phms-purpose-quickpick-icon{display:none}
 }
+/* Precise style parity with medication form cards: override older generic option selectors. */
+html body #editor .phms-purpose-quickpick .phms-purpose-quickpick-grid>button{
+ box-sizing:border-box!important;display:flex!important;flex-direction:column!important;
+ align-items:center!important;justify-content:center!important;text-align:center!important;
+ gap:4px!important;min-height:88px!important;padding:11px 9px!important;
+ border:1.5px solid #c58a55!important;border-radius:13px!important;
+ background:#fffaf4!important
+}
+html body #editor .phms-purpose-quickpick .phms-purpose-quickpick-grid>button strong{font-size:19px!important;line-height:1.3!important;text-align:center!important}
+html body #editor .phms-purpose-quickpick .phms-purpose-quickpick-grid>button small{font-size:16px!important;line-height:1.3!important;text-align:center!important}
 html body #editor .phms-appointment-header .phms-header-person-mode-row .appointment-mode-bar.phms-header-mode-switch{display:none!important}
 </style>
 <script id="phms-v2490174-elder-first-ux-controller">

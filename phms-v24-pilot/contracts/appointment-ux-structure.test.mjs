@@ -866,8 +866,8 @@ test('booked appointments may be confirmed with a date and no clock time',()=>{
 test('v2.4.90.174 uses concise bilingual appointment cards and purpose options',()=>{
  assert.ok(page.includes('phmsPurposeQuickPick'));
  for(const term of ['F/U','Initial visit','Lab / Diagnostic','Rx','Procedure','Rehab','(Booked)','(Walk-in)','(Historical)'])assert.ok(page.includes(term));
- assert.ok(page.includes('Appointment purpose'));
- assert.ok(page.includes('Hospital Order'));
+ assert.ok(page.includes("heading.textContent='📌 นัดไปทำอะไร?'"));
+ assert.ok(page.includes('phms-has-clinical-ref'));
  assert.ok(!page.includes('แตะเพื่อใส่ชื่อเริ่มต้น'));
  assert.ok(!page.includes('phmsDateDraftHint'));
  assert.ok(!page.includes('phmsTimeDraftHint'));
