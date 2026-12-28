@@ -60,7 +60,7 @@ async function assertBilingualHeadingFlow(page){
   assert.equal(state.headingReference,'');
   assert.equal(state.purposeReference,'');
   assert.equal(state.personReference,'');
-  assert.equal(state.count,7);
+  assert.equal(state.count,8);
   assert.ok(['1px','1.5px'].includes(state.border),'Fractional 1.5px CSS border may be pixel-snapped at DPR=1: '+state.border);
   assert.equal(state.radius,'13px');
   assert.equal(state.minHeight,'88px');
@@ -234,7 +234,7 @@ try {
     borderWidth:s.borderTopWidth,borderColor:s.borderTopColor,borderStyle:s.borderTopStyle,
     radius:s.borderTopLeftRadius,background:s.backgroundColor,minHeight:s.minHeight};
   });
-  assert.equal(purposeCard.count,7,'All seven appointment-purpose shortcuts must remain');
+  assert.equal(purposeCard.count,8,'All eight appointment-purpose shortcuts include health check-up');
   assert.ok(['1px','1.5px'].includes(purposeCard.borderWidth),'Purpose cards must use the Hospital Order border thickness');
   assert.equal(purposeCard.borderColor,'rgb(197, 138, 85)');
   assert.equal(purposeCard.borderStyle,'solid');
