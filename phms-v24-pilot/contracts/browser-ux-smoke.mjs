@@ -252,6 +252,7 @@ try {
   assert.equal(state.flowVisible,true,'Approved dynamic appointment flow missing');
   assert.equal(state.cards,3,'Approved three appointment type cards missing');
   assert.equal(state.modeBarVisible,false,'Duplicate long simple/detailed bar must be hidden');
+  assert.equal(await page.locator('#editor .phms-appointment-header .phms-header-person-mode-row').count(),0,'Hidden mode wrapper must not reserve header space');
   assert.equal(state.headerModeButtonVisible,true,'Top-right mode toggle must remain available');
   assert.equal(state.originalModeSelectVisible,false,'Legacy plain mode dropdown visible');
   assert.equal(state.rawOldHeaderVisible,false,'Legacy static details heading visible');

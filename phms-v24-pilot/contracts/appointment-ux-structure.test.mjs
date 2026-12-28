@@ -816,7 +816,7 @@ test('medication schedule, readable units, and existing-appointment linkage are 
 });
 
 test('draft center is in the header and preserves the existing font-size control',()=>{
- assert.ok(page.includes('<div class="phms-header-actions phms-appointment-actions"><span id="phmsUiVersion" class="phms-ui-version">v2.4.90.176</span><div class="phms-header-action-buttons">'));
+ assert.ok(page.includes('<div class="phms-header-actions phms-appointment-actions"><span id="phmsUiVersion" class="phms-ui-version">v2.4.90.177</span><div class="phms-header-action-buttons">'));
  assert.ok(page.includes('phmsHeaderModeToggle'));
  assert.ok(page.includes('phmsHeaderMoreToggle'));
  assert.ok(page.includes('menu.append(fontButton,draftArea,reset)'));
@@ -863,7 +863,7 @@ test('booked appointments may be confirmed with a date and no clock time',()=>{
  const invalidClock=validateAppointmentDraft({scenario:'booked',date:'2026-12-28',time_known:true,time:'25:90',status:'planned'});
  assert.ok(invalidClock.errors.includes('time_required'));
 });
-test('v2.4.90.176 uses concise bilingual appointment cards and purpose options',()=>{
+test('v2.4.90.177 uses concise bilingual appointment cards and purpose options',()=>{
  assert.ok(page.includes('phmsPurposeQuickPick'));
  for(const term of ['F/U','Initial visit','Lab / Diagnostic','Rx','Procedure','Rehab','(Booked)','(Walk-in)','(Historical)'])assert.ok(page.includes(term));
  assert.ok(page.includes("heading.textContent='📌 นัดไปทำอะไร?'"));
@@ -882,6 +882,12 @@ test('large appointment section headings have no English subtitle, clinical fiel
 test('purpose options mirror medication card geometry and typography',()=>{
  for(const x of ['flex-direction:row;align-items:center;justify-content:flex-start','min-height:88px;padding:11px 9px','border:1.5px solid #c58a55;border-radius:13px','font-size:19px;line-height:1.3;font-weight:700','font-size:16px;line-height:1.3','strong.textContent=label','button.append(icon,copy)','border-right:1px solid #dfcbb2'])assert.ok(page.includes(x),x);
  assert.ok(page.includes('.phms-purpose-quickpick{margin:8px 0 14px;padding:0;border:0'));
+});
+test('appointment header uses medication-like compact height without empty mode row spacing',()=>{
+ assert.ok(page.includes('html body #editor .phms-appointment-header .phms-header-person-mode-row{display:none!important;margin:0!important;padding:0!important}'));
+ assert.ok(page.includes('legacyMode.remove(); // Remove the empty wrapper and its reserved margin'));
+ assert.ok(page.includes("modeButton.id='phmsHeaderModeToggle'"));
+ assert.ok(page.includes('id="requiredLegend"'));
 });
 test('elder-readable workflow cards are concise without changing scenario data keys',()=>{
  for(const row of [

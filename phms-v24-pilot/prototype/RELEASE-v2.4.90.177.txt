@@ -1,0 +1,3 @@
+PHMS Appointment v2.4.90.177 — 2026-12-28
+- Shorten the appointment header to match the medication header by removing the empty legacy simple/detailed mode container and its 10px reserved margin.
+- Keep the top-right mode toggle, profile name, header buttons, required-field legend and all appointment data/behavior unchanged.
