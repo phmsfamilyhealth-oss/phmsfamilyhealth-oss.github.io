@@ -43,35 +43,31 @@ async function clickHeaderFont(page){
 async function assertBilingualHeadingFlow(page){
  for(const width of [320,390,680]){
   await page.setViewportSize({width,height:844});
-  const refs=await page.evaluate(()=>[...document.querySelectorAll('#editor [data-phms-clinical-ref],#personPicker [data-phms-clinical-ref]')]
-   .filter(el=>el.matches('h1,h2,h3,h4,label,summary,.appointment-section-title,.phms-summary-label,.phms-clinical-summary-label'))
-   .map(el=>{const p=getComputedStyle(el,'::after'),s=getComputedStyle(el);return {tag:el.tagName,display:p.display,fontSize:parseFloat(p.fontSize),parentFontSize:parseFloat(s.fontSize),content:p.content,whiteSpace:p.whiteSpace,summaryLabel:!!el.closest('summary')};}));
-  assert.ok(refs.length>=10,'Expected all major headings and clinical labels to have English references');
-  for(const ref of refs){
-   assert.equal(ref.display,'inline','English reference must stay in the title text flow at '+width+'px: '+JSON.stringify(ref));
-   assert.ok(ref.content.includes('(')&&ref.content.includes(')'),'English reference must be parenthesized: '+JSON.stringify(ref));
-   assert.equal(ref.whiteSpace,'normal','English reference must wrap naturally at '+width+'px');
-   assert.ok(ref.fontSize<ref.parentFontSize,'English reference must be smaller than Thai heading text: '+JSON.stringify(ref));
-  }
-  const purpose=await page.evaluate(()=>{
-   const box=document.querySelector('#phmsPurposeQuickPick'),button=box?.querySelector('button');
-   if(!box||!button)throw Error('appointment purpose shortcuts missing');
-   const b=getComputedStyle(box),c=getComputedStyle(button);
-   return {outerBorder:b.borderTopWidth,outerRadius:b.borderTopLeftRadius,outerPadding:b.padding,outerBackground:b.backgroundColor,
-    optionBorder:c.borderTopWidth,optionBorderColor:c.borderTopColor,optionBackground:c.backgroundColor,optionRadius:c.borderTopLeftRadius,optionMinHeight:c.minHeight,optionPadding:c.padding};
+  const state=await page.evaluate(()=>{
+   const heading=document.querySelector('#mainFlowTitle');
+   const purpose=document.querySelector('#phmsPurposeQuickPickTitle');
+   const person=document.querySelector('#personPicker label[for="personSelect"]');
+   const buttons=[...document.querySelectorAll('#phmsPurposeQuickPick button')];
+   const style=buttons[0]?getComputedStyle(buttons[0]):null;
+   const title=buttons[0]?.querySelector('strong'),sub=buttons[0]?.querySelector('small');
+   return {headingReference:heading?.dataset.phmsClinicalRef||'',purposeReference:purpose?.dataset.phmsClinicalRef||'',personReference:person?.dataset.phmsClinicalRef||'',
+     count:buttons.length, border:style?.borderTopWidth,radius:style?.borderTopLeftRadius,minHeight:style?.minHeight,textAlign:style?.textAlign,
+     mainFont:title?getComputedStyle(title).fontSize:'',subFont:sub?getComputedStyle(sub).fontSize:'',mainText:title?.textContent||''};
   });
-  assert.equal(purpose.outerBorder,'0px','Purpose group must not have an outer frame: '+JSON.stringify(purpose));
-  assert.equal(purpose.outerRadius,'0px');
-  assert.equal(purpose.outerPadding,'0px');
-  assert.equal(purpose.optionBorder,'2px','Purpose choices must match the Hospital Order border thickness: '+JSON.stringify(purpose));
-  assert.equal(purpose.optionBorderColor,'rgb(197, 138, 85)');
-  assert.equal(purpose.optionBackground,'rgb(255, 250, 244)');
-  assert.equal(purpose.optionRadius,'14px','Purpose choices must match the Hospital Order card radius: '+JSON.stringify(purpose));
-  assert.equal(purpose.optionMinHeight,'90px','Purpose choices must use standard option-card height: '+JSON.stringify(purpose));
-  assert.ok(purpose.optionPadding.includes('12px'));
+  assert.equal(state.headingReference,'');
+  assert.equal(state.purposeReference,'');
+  assert.equal(state.personReference,'');
+  assert.equal(state.count,7);
+  assert.equal(state.border,'1.5px');
+  assert.equal(state.radius,'13px');
+  assert.equal(state.minHeight,'88px');
+  assert.equal(state.textAlign,'center');
+  assert.equal(state.mainFont,'19px');
+  assert.equal(state.subFont,'16px');
+  assert.match(state.mainText,/🔁/);
  }
  await page.setViewportSize({width:390,height:844});
- console.log('BROWSER_BILINGUAL_HEADING_FLOW_PASS');
+ console.log('BROWSER_APPOINTMENT_THAI_HEADERS_MEDICATION_CARD_PARITY_PASS');
 }
 async function assertLoadingSurface(page,category,changeState=false){
  const actual=await page.evaluate(({category,changeState})=>{
@@ -230,12 +226,12 @@ try {
     radius:s.borderTopLeftRadius,background:s.backgroundColor,minHeight:s.minHeight};
   });
   assert.equal(purposeCard.count,7,'All seven appointment-purpose shortcuts must remain');
-  assert.equal(purposeCard.borderWidth,'2px','Purpose cards must use the Hospital Order border thickness');
+  assert.equal(purposeCard.borderWidth,'1.5px','Purpose cards must use the Hospital Order border thickness');
   assert.equal(purposeCard.borderColor,'rgb(197, 138, 85)');
   assert.equal(purposeCard.borderStyle,'solid');
-  assert.equal(purposeCard.radius,'14px');
+  assert.equal(purposeCard.radius,'13px');
   assert.equal(purposeCard.background,'rgb(255, 250, 244)');
-  assert.equal(purposeCard.minHeight,'90px');
+  assert.equal(purposeCard.minHeight,'88px');
   const initialSimple=await page.locator('#editor').evaluate(el=>el.classList.contains('simple-ui'));
   await page.locator('#phmsHeaderModeToggle').click();
   await page.waitForFunction(()=>!document.getElementById('editor').classList.contains('simple-ui'));

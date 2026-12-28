@@ -1,0 +1,4 @@
+PHMS Appointment v2.4.90.174 — 2026-12-28
+- Remove English reference subtitles from prominent appointment headings, person selection, appointment purpose, and hospital-order disclosure. Keep detailed field terminology for reference.
+- Match appointment-purpose choices to medication method card geometry: min-height 88px, 1.5px border, 13px radius, centered icon+Thai title and second line, Thai 19px and auxiliary 16px. Preserve brown appointment theme.
+- Preserve existing mode switching, drafts, date-only booking, backend contracts, and permission checks.
