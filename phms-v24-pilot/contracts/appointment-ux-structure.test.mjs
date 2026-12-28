@@ -893,7 +893,7 @@ test('booked date-only appointments are reviewable and clock time remains option
 
 test('appointment purpose shortcuts match Hospital Order cards and keep only the header mode toggle',()=>{
  assert.ok(page.includes('border:1.5px solid #c58a55;border-radius:13px;'));
- assert.ok(page.includes('background:#fffaf4;color:#3a2618;text-align:center;white-space:normal;'));
+ assert.ok(page.includes('background:#fffaf4;color:#3a2618;text-align:left;white-space:normal;'));
  assert.ok(page.includes('html body #editor .phms-appointment-header .phms-header-person-mode-row .appointment-mode-bar.phms-header-mode-switch{display:none!important}'));
  assert.ok(page.includes("duplicateModeBar.style.setProperty('display','none','important')"));
  assert.ok(page.includes("modeButton.id='phmsHeaderModeToggle'"));
