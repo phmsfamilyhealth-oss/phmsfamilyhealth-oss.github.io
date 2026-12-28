@@ -1131,6 +1131,17 @@ try {
   assert.equal(palettes.hidden,'none');
   const householdNameKind=page.locator('.kind-cards button').first();
   await householdNameKind.click();
+  await page.locator('#phmsFamilyStepper button[data-phms-step="2"]').click();
+  assert.equal(await page.locator('#edit').getAttribute('data-phms-wizard-step'),'2');
+  assert.equal(await page.locator('#name').isVisible(),true,'Medication identity is its own screen');
+  await page.locator('#phmsFamilyStepper button[data-phms-step="3"]').click();
+  assert.equal(await page.locator('#edit').getAttribute('data-phms-wizard-step'),'3');
+  await page.locator('#phmsFamilyStepper button[data-phms-step="4"]').click();
+  assert.equal(await page.locator('#phmsWizardReview').isVisible(),true,'Incomplete medication can reach final review');
+  await page.locator('#phmsFamilyStepper button[data-phms-step="2"]').click();
+  // The existing medication data and mode regressions exercise the original
+  // fields together, independent of the four-screen presentation checks.
+  await page.evaluate(()=>{document.getElementById('edit').removeAttribute('data-phms-wizard-step');document.getElementById('phmsWizardReview').hidden=true;});
   await page.locator('#name').fill('Losartan');
   await page.locator('#householdName').fill('ยาความดันตอนเช้า');
   await page.locator('#phmsHeaderModeToggle').click();
