@@ -1,0 +1,4 @@
+PHMS Medication v2.4.121 — 28 Dec 2026
+- Shared 4-page wizard with controls beneath four numbered steps, left and right edges.
+- Dynamic medication form sections are retained in the existing data model and separated by visibility only; re-renders retain the selected step.
+- Switching pages permits incomplete mandatory fields. Native final review/save still validates; existing draft security is unchanged.

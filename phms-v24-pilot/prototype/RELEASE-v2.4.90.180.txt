@@ -1,0 +1,5 @@
+PHMS Appointment v2.4.90.180 — 28 Dec 2026
+- The shared 4-step header is now four distinct on-screen pages, without changing clinical data nodes or backend contracts.
+- Header Back and Next now sit below steps 1–4, justified left and right; removed redundant progress caption.
+- Page navigation never enforces required fields. Final review retains existing validation/authorization and incomplete records remain drafts when draft requirements are met.
+- Page 4 shows a read-only summary. Health check-up remains a purpose option.

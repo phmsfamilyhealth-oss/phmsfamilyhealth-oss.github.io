@@ -5,21 +5,27 @@ const appointment=readFileSync(new URL('../prototype/index.html',import.meta.url
 const medication=readFileSync(new URL('../medication/index.html',import.meta.url),'utf8');
 const shared=readFileSync(new URL('../shared/family-stepper.js',import.meta.url),'utf8');
 const css=readFileSync(new URL('../shared/family-stepper.css',import.meta.url),'utf8');
-function jsTextGuard(){return shared.includes("status.textContent='ขั้นตอนที่ '");}
+function jsTextGuard(){return !shared.includes('phms-family-stepper-status')&&shared.includes('editor.dataset.phmsWizardStep=String(current+1)');}
 test('both forms have one identical four-section progress component in the header',()=>{
  for(const page of [appointment,medication]){
-  assert.ok(page.includes('../shared/family-stepper.js?v=2'));
-  assert.ok(page.includes('../shared/family-stepper.css?v=2'));
+  assert.ok(page.includes('../shared/family-stepper.js?v=3'));
+  assert.ok(page.includes('../shared/family-stepper.css?v=3'));
  }
  assert.ok(shared.includes("header.append(nav)"));
  assert.ok(shared.includes("['เลือกคน','ข้อมูลยา','วิธีใช้ยา','ตรวจทาน']"));
  assert.ok(shared.includes("['เลือกคน','เรื่องที่นัด','วัน/สถานที่','ตรวจทาน']"));
  assert.ok(shared.includes("setAttribute('aria-current','step')"));
- assert.ok(shared.includes("scrollIntoView"));
+ assert.ok(shared.includes("window.scrollTo"));
+ assert.ok(shared.includes("new MutationObserver"));
+ assert.ok(shared.includes("populateReview()"));
+ assert.ok(!shared.includes('requiredBeforeNext'));
  assert.ok(css.includes('repeat(4,minmax(0,1fr))'));
  assert.ok(css.includes('min-height:58px'));
  assert.ok(css.includes('.phms-family-stepper-list>li:not(:last-child)::after'));
  assert.ok(jsTextGuard());
+ assert.ok(css.includes('justify-content:space-between!important'));
+ assert.ok(css.includes('[data-phms-wizard-step="4"] #fields'));
+ assert.ok(css.includes('[data-phms-wizard-step="3"] #scenarioFlow'));
  assert.ok(!shared.includes('localStorage')&&!shared.includes('sessionStorage'));
 });
 test('appointment adds a general health checkup separately from laboratory tests',()=>{
