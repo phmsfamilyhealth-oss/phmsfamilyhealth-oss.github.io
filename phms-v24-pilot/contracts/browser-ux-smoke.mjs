@@ -946,7 +946,9 @@ try {
    // A fresh entry after success is used to exercise explicit reset independently.
    await page.goto(url,{waitUntil:'load'});
    await page.waitForFunction(()=>document.getElementById('personSelect')?.value==="11111111-1111-4111-8111-111111111111");
+   await page.locator('#phmsFamilyStepper button[data-phms-step="2"]').click();
    await page.locator('#scenarioFlow .scenario-option[data-scenario="booked"]').click();
+   await page.locator('#phmsFamilyStepper button[data-phms-step="3"]').click();
    const resetThings=page.locator('#prepDisclosure-things');
    if(!(await resetThings.evaluate(x=>x.open)))await resetThings.locator(':scope > summary').click();
    await page.locator('#prepItems .checklist-row button.phms-delete-button').first().click();
