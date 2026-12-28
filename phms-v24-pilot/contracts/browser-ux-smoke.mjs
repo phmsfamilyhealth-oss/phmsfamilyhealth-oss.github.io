@@ -412,7 +412,7 @@ try {
     const h=document.querySelector(isMed?'.phms-medication-header':'.phms-appointment-header');
     const box=h.closest(isMed?'#edit':'#editor'),top=h.querySelector(isMed?'.header-top':'.phms-appointment-header-top');
     const title=h.querySelector('h1'),person=h.querySelector(isMed?'#headerPerson':'#appointmentHeaderPerson');
-    const mode=h.querySelector(isMed?'.seg':'.phms-mode-segmented'),button=mode.querySelector('button');
+    const button=h.querySelector('#phmsHeaderModeToggle'); // Single visible mode control in both forms.
     const props=(el,keys)=>Object.fromEntries(keys.map(k=>[k,getComputedStyle(el)[k]]));
     return {corner:props(box,['borderTopLeftRadius','borderTopRightRadius','borderTopWidth']),/* Absolute page position depends on the external LINE status panel; compare component geometry only. */padding:props(h,['paddingTop','paddingRight','paddingBottom','paddingLeft','marginBottom']),
      top:props(top,['gap','alignItems']),title:props(title,['fontSize','fontWeight','fontFamily','lineHeight']),
