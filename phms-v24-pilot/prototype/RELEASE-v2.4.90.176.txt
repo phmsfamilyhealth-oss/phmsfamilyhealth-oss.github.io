@@ -1,0 +1,4 @@
+PHMS Appointment v2.4.90.176 · 2026-12-28
+- Shorten elder-facing appointment workflow cards to มีนัดแล้ว (Booked), ไม่ได้นัด (Walk-in), ไปมาแล้ว (Historical).
+- Keep scenario keys booked, walk_in and historical, card icons, English references and every related workflow unchanged.
+- Update hidden source select wording for consistency; no backend or database changes.
