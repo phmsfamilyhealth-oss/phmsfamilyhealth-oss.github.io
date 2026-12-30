@@ -816,7 +816,7 @@ test('medication schedule, readable units, and existing-appointment linkage are 
 });
 
 test('draft center is in the header and preserves the existing font-size control',()=>{
- assert.ok(page.includes('<div class="phms-header-actions phms-appointment-actions"><span id="phmsUiVersion" class="phms-ui-version">v2.4.90.184</span><div class="phms-header-action-buttons">'));
+ assert.ok(page.includes('<div class="phms-header-actions phms-appointment-actions"><span id="phmsUiVersion" class="phms-ui-version">v2.4.90.185</span><div class="phms-header-action-buttons">'));
  assert.ok(page.includes('phmsHeaderModeToggle'));
  assert.ok(page.includes('phmsHeaderMoreToggle'));
  assert.ok(page.includes('menu.append(fontButton,draftArea,reset)'));
@@ -863,7 +863,7 @@ test('booked appointments may be confirmed with a date and no clock time',()=>{
  const invalidClock=validateAppointmentDraft({scenario:'booked',date:'2026-12-28',time_known:true,time:'25:90',status:'planned'});
  assert.ok(invalidClock.errors.includes('time_required'));
 });
-test('v2.4.90.184 uses concise bilingual appointment cards and purpose options',()=>{
+test('v2.4.90.185 uses concise bilingual appointment cards and purpose options',()=>{
  assert.ok(page.includes('phmsPurposeQuickPick'));
  for(const term of ['F/U','Initial visit','Lab / Diagnostic','Rx','Procedure','Rehab','(Booked)','(Walk-in)','(Historical)'])assert.ok(page.includes(term));
  assert.ok(page.includes("heading.textContent='📌 นัดไปทำอะไร?'"));
@@ -932,4 +932,18 @@ test('manual hospital appointment is allowed to review and canonical persistence
  assert.ok(api.includes("if(!person)return cors(reply(403"));
  assert.ok(api.includes("if(await authority.isReleaseEnabled(actor.userId)!==true)"));
  assert.ok(api.includes("idempotency_conflict"));
+});
+
+test('versioned appointment page is a pre-auth redirect to the canonical registered LIFF endpoint',()=>{
+ const legacy=readFileSync(new URL('../prototype/v2.4.90.184.html',import.meta.url),'utf8');
+ const fresh=readFileSync(new URL('../prototype/v2.4.90.185.html',import.meta.url),'utf8');
+ for(const html of [legacy,fresh]){
+  assert.ok(html.indexOf('phmsCanonicalLiffEntryRedirect')<html.indexOf('phmsEntryBootstrap'));
+  assert.ok(html.includes("new URL('./index.html',location.href)"));
+  assert.ok(html.includes("url.search=own.search"));
+  assert.ok(html.includes("location.replace(url.href)"));
+ }
+ assert.ok(page.includes("function liffLoginRedirect(){"));
+ assert.ok(page.includes("const target=new URL('./index.html',location.href)"));
+ assert.ok(!page.includes("const target=new URL(location.origin+location.pathname);"));
 });

@@ -1,5 +1,23 @@
 <!doctype html>
-<html lang="th" data-phms-access="pending"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="th" data-phms-access="pending"><head><meta charset="utf-8"><script id="phmsCanonicalLiffEntryRedirect">
+(function(){
+ // The registered LIFF endpoint is prototype/index.html, not a versioned URL.
+ // Redirect before LIFF SDK init; preserve appointment context, not tokens.
+ const url=new URL('./index.html',location.href);
+ const own=new URL(location.href);
+ const params=own.searchParams;
+ const hasCallback=params.has('code')||params.has('state')||params.has('liff.state')||params.has('liffRedirectUri');
+ // Legacy direct links must not initiate OAuth with a versioned callback URL.
+ if(!hasCallback){
+  url.search=own.search;
+  url.searchParams.set('view','appointment');
+  url.searchParams.set('entry','appointment');
+  url.searchParams.set('v','2.4.90.185');
+  url.searchParams.set('entry_rev','20261230e');
+  location.replace(url.href);
+ }
+})();
+</script><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PHMS — กำลังเชื่อมต่อ LINE</title><script id="phmsEntryBootstrap">
 /* Routing metadata is presentation only; patient and account authorization remain server-side.
    LIFF performs a full-document primary/secondary redirect, not just history.replaceState. */
