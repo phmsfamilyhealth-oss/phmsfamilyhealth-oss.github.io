@@ -1,0 +1,1 @@
+Appointment v2.4.90.183: cream footer, 56px framed buttons; custom hospital, department, clinician draft input affordances; manual name rehydration from authorized draft. Verified hospital registration is still required for actual clinical commit.

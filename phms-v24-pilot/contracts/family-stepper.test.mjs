@@ -9,7 +9,7 @@ function jsTextGuard(){return !shared.includes('phms-family-stepper-status')&&sh
 test('both forms have one identical four-section progress component in the header',()=>{
  for(const page of [appointment,medication]){
   assert.ok(page.includes('../shared/family-stepper.js?v=5'));
-  assert.ok(page.includes('../shared/family-stepper.css?v=5'));
+  assert.ok(page.includes('../shared/family-stepper.css?v=6'));
  }
  assert.ok(shared.includes("header.append(nav)"));
  assert.ok(shared.includes("editor.append(footer)"));
@@ -18,7 +18,9 @@ test('both forms have one identical four-section progress component in the heade
  assert.ok(shared.includes("footer.append(actions);editor.append(footer)"));
  assert.ok(!shared.includes("actions.append(prev,next);nav.append(list,actions);header.append(nav)"));
  assert.ok(css.includes(".phms-family-wizard-footer{"));
- assert.ok(css.includes("height:52px!important"));
+ assert.ok(css.includes("height:56px!important"));
+ assert.ok(css.includes("background:#fff8ec!important"));
+ assert.ok(css.includes("background:#fff4f6!important"));
  assert.ok(css.includes("font-size:18px!important"));
  assert.ok(!css.includes(".phms-family-wizard-draft-area{"));
  assert.ok(!css.includes('not([data-phms-wizard-step="4"]) #saveDraft'));
@@ -47,4 +49,12 @@ test('medication original draft icon remains displayed, original save paths rema
  assert.ok(medication.includes("$('saveDraft').hidden=false;"));
  assert.ok(medication.includes("persistRealDraft()"));
  assert.ok(appointment.includes("systemDraftSave.addEventListener('click',saveSystemDraft)"));
+});
+
+test('unverified provider names are retained in private drafts and not impersonated as registry IDs',()=>{
+ for(const label of ['เพิ่มชื่อโรงพยาบาลเอง','เพิ่มชื่อแผนกเอง','เพิ่มชื่อแพทย์เอง'])assert.ok(appointment.includes(label));
+ assert.ok(appointment.includes('comboState.hospital.selectedItem={draftOnly:true,label}'));
+ assert.ok(appointment.includes('comboState.unit.selectedItem={draftOnly:true,label}'));
+ assert.ok(appointment.includes('comboState.clinician.selectedItem={draftOnly:true,label}'));
+ assert.ok(appointment.includes("providerPickerState(authorizedCatalog"));
 });
