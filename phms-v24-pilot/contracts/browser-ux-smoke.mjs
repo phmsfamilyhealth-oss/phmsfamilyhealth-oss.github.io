@@ -211,7 +211,12 @@ try {
   assert.equal(await page.locator('#phmsFamilyStepper button.phms-family-stepper-step').count(),4);
   assert.equal(await page.locator('#phmsFamilyStepper .phms-family-stepper-actions').count(),0);
   assert.equal(await page.locator('#phmsWizardFooter .phms-family-stepper-actions > button').count(),2);
-  assert.equal(await page.locator('#phmsWizardDraftSave').isVisible(),true);
+  assert.equal(await page.locator('#phmsWizardDraftSave').count(),0,'Remove the duplicate bottom save draft');
+  const footerButtons=await page.locator('#phmsWizardFooter .phms-family-stepper-actions>button').evaluateAll(els=>els.map(el=>({w:Math.round(el.getBoundingClientRect().width),h:Math.round(el.getBoundingClientRect().height),f:getComputedStyle(el).fontSize})));
+  assert.equal(footerButtons.length,2);
+  assert.equal(footerButtons[0].w,footerButtons[1].w,'Footer buttons must have equal width');
+  assert.equal(footerButtons[0].h,52);assert.equal(footerButtons[1].h,52);
+  assert.equal(footerButtons[0].f,'18px');
   assert.equal(await page.locator('.phms-family-stepper-status').count(),0,'Cluttered step status must be removed');
   assert.equal(await page.locator('#editor').getAttribute('data-phms-wizard-step'),'1');
   assert.equal(await page.locator('#appointmentFlow').isVisible(),false,'Step 1 must hide the other real pages');

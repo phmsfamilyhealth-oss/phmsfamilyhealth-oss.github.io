@@ -24,26 +24,10 @@ actions.append(prev,next);nav.append(list);header.append(nav);
 // Shared bottom controls follow the active screen. No independent save implementation.
 const footer=document.createElement('footer');footer.id='phmsWizardFooter';
 footer.className='phms-family-wizard-footer';footer.setAttribute('aria-label','บันทึกและเปลี่ยนหน้า');
-const draftArea=document.createElement('div');draftArea.className='phms-family-wizard-draft-area';
-const draftProxy=document.createElement('button');draftProxy.type='button';draftProxy.id='phmsWizardDraftSave';draftProxy.className='phms-family-wizard-draft-button';draftProxy.textContent='💾 บันทึกร่าง';
-const draftHelp=document.createElement('p');draftHelp.id='phmsWizardDraftHelp';draftHelp.className='phms-family-wizard-draft-help';draftHelp.setAttribute('role','status');
-draftArea.append(draftProxy,draftHelp);footer.append(draftArea,actions);editor.append(footer);
-function nativeDraft(){return document.getElementById(medication?'saveDraft':'systemDraftSave');}
-function syncDraftHelp(){
- const native=nativeDraft();
- if(!native){draftHelp.textContent='ระบบบันทึกร่างยังไม่พร้อมใช้งาน';return;}
- draftHelp.textContent=native.disabled
-  ?(medication?'เลือกบุคคล ประเภทบันทึก และชื่อยาก่อนจึงจะเก็บร่างได้':'เลือกบุคคล ประเภทนัด และชื่อนัดหมาย หรือตรวจสอบการเข้าสู่ระบบก่อนเก็บร่าง')
-  :'ข้อมูลอื่นยังไม่ครบก็เก็บไว้กรอกต่อได้';
-}
-draftProxy.addEventListener('click',()=>{
- const native=nativeDraft();
- if(!native||native.disabled){syncDraftHelp();return;}
- // Invoke the same existing, authorization-checked save handler.
- native.click();
-});
-syncDraftHelp();
-new MutationObserver(syncDraftHelp).observe(nativeDraft()||draftProxy,{attributes:true,attributeFilter:['disabled','hidden']});
+footer.append(actions);editor.append(footer);
+// Keep exactly one save-draft action in the original top-right header.
+// The original medication and appointment handlers enforce the proper access
+// control, minimum identifying fields and server-backed persistence.
 const review=document.createElement('section');review.id='phmsWizardReview';review.className='phms-family-wizard-review';review.setAttribute('aria-label','ตรวจทานข้อมูลก่อนบันทึก');
 const title=document.createElement('h3');title.textContent='🔎 ตรวจทานก่อนบันทึก';
 const description=document.createElement('p');description.className='phms-family-wizard-review-help';description.textContent='ตรวจสอบข้อมูลที่กรอกแล้ว หากข้อมูลจำเป็นยังไม่ครบ ให้กลับไปแก้ไขหรือบันทึกไว้เป็นร่าง';
@@ -114,7 +98,7 @@ function paint(index){
  });
  prev.disabled=current===0;next.disabled=current===3;
  if(current===3)populateReview();
- updateEmpty();syncDraftHelp();
+ updateEmpty();
 }
 function navigate(index){
  paint(index);

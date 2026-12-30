@@ -24,10 +24,10 @@ jobs:
           npx playwright install --with-deps --only-shell chromium
       - name: Verify current versioned form aliases
         run: |
-          grep -q 'v2.4.90.181' phms-v24-pilot/prototype/index.html
-          cmp phms-v24-pilot/prototype/index.html phms-v24-pilot/prototype/v2.4.90.181.html
-          grep -q 'v2.4.122' phms-v24-pilot/medication/index.html
-          cmp phms-v24-pilot/medication/index.html phms-v24-pilot/medication/v2.4.122.html
+          grep -q 'v2.4.90.182' phms-v24-pilot/prototype/index.html
+          cmp phms-v24-pilot/prototype/index.html phms-v24-pilot/prototype/v2.4.90.182.html
+          grep -q 'v2.4.123' phms-v24-pilot/medication/index.html
+          cmp phms-v24-pilot/medication/index.html phms-v24-pilot/medication/v2.4.123.html
           grep -q 'draft-trigger.css?v=12' phms-v24-pilot/prototype/index.html
           grep -q 'draft-trigger.css?v=12' phms-v24-pilot/medication/index.html
       - name: Verify shared repeat-choice policy

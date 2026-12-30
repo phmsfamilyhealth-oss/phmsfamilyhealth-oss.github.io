@@ -8,14 +8,19 @@ const css=readFileSync(new URL('../shared/family-stepper.css',import.meta.url),'
 function jsTextGuard(){return !shared.includes('phms-family-stepper-status')&&shared.includes('editor.dataset.phmsWizardStep=String(current+1)');}
 test('both forms have one identical four-section progress component in the header',()=>{
  for(const page of [appointment,medication]){
-  assert.ok(page.includes('../shared/family-stepper.js?v=4'));
-  assert.ok(page.includes('../shared/family-stepper.css?v=4'));
+  assert.ok(page.includes('../shared/family-stepper.js?v=5'));
+  assert.ok(page.includes('../shared/family-stepper.css?v=5'));
  }
  assert.ok(shared.includes("header.append(nav)"));
  assert.ok(shared.includes("editor.append(footer)"));
- assert.ok(shared.includes("native.click()"));
+ assert.ok(!shared.includes("phmsWizardDraftSave"));
+ assert.ok(!shared.includes("native.click()"));
+ assert.ok(shared.includes("footer.append(actions);editor.append(footer)"));
  assert.ok(!shared.includes("actions.append(prev,next);nav.append(list,actions);header.append(nav)"));
  assert.ok(css.includes(".phms-family-wizard-footer{"));
+ assert.ok(css.includes("height:52px!important"));
+ assert.ok(css.includes("font-size:18px!important"));
+ assert.ok(!css.includes(".phms-family-wizard-draft-area{"));
  assert.ok(!css.includes('not([data-phms-wizard-step="4"]) #saveDraft'));
  assert.ok(shared.includes("['เลือกคน','ข้อมูลยา','วิธีใช้ยา','ตรวจทาน']"));
  assert.ok(shared.includes("['เลือกคน','เรื่องที่นัด','วัน/สถานที่','ตรวจทาน']"));

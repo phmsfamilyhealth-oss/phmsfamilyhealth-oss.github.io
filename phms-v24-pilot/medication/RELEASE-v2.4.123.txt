@@ -1,0 +1,4 @@
+PHMS Medication v2.4.123 — 30 Dec 2026
+- Remove duplicate bottom draft-save button and help text; keep canonical top-right 💾 connected to existing authorized server draft persistence.
+- Style footer Back and Next with identical 52px high, 18px Thai font, 13px radius, 1.5px border and equal widths. Match appointment form footer and 20px bottom inset.
+- Keep four-page navigation and existing draft/clinical save validation unchanged.
