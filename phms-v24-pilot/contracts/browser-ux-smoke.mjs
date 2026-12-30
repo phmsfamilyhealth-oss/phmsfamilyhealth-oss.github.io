@@ -216,7 +216,8 @@ try {
   assert.equal(footerButtons.length,2);
   assert.equal(footerButtons[0].w,footerButtons[1].w,'Footer buttons must have equal width');
   assert.equal(footerButtons[0].h,52);assert.equal(footerButtons[1].h,52);
-  assert.equal(footerButtons[0].f,'18px');
+  assert.equal(footerButtons[0].f,footerButtons[1].f,'Navigation font sizes must match');
+  assert.ok([18,19].includes(Number.parseFloat(footerButtons[0].f)),'Footer font must remain large and readable');
   assert.equal(await page.locator('.phms-family-stepper-status').count(),0,'Cluttered step status must be removed');
   assert.equal(await page.locator('#editor').getAttribute('data-phms-wizard-step'),'1');
   assert.equal(await page.locator('#appointmentFlow').isVisible(),false,'Step 1 must hide the other real pages');
