@@ -8,7 +8,7 @@
  const params=own.searchParams;
  const hasCallback=params.has('code')||params.has('state')||params.has('liff.state')||params.has('liffRedirectUri');
  // Legacy direct links must not initiate OAuth with a versioned callback URL.
- if(!hasCallback){
+ if(/\/v2\.4\.90\.\d+\.html$/i.test(own.pathname)&&!hasCallback){
   url.search=own.search;
   url.searchParams.set('view','appointment');
   url.searchParams.set('entry','appointment');
