@@ -758,7 +758,7 @@ test('appointment provider fields reveal progressively and manual other-hospital
   assert.ok(script.includes("set(document.getElementById('providerExtras'),showUnit)"),'The entire department/doctor block must wait for hospital selection');
   assert.ok(page.includes('#editor #mainFlow #providerExtras.provider-inline-fields[hidden]'));
   assert.ok(page.includes('#editor #mainFlow #providerExtras.provider-inline-fields>label[hidden]'));
- assert.ok(page.includes("title.textContent='✍️ ระบุชื่อเอง'"));
+ assert.ok(page.includes("title.textContent='✍️ เพิ่มชื่อโรงพยาบาลเอง'"));
  assert.ok(page.includes("ui.search.placeholder='พิมพ์ชื่อโรงพยาบาล'"));
  assert.ok(page.includes('ชื่อที่ระบุเองใช้บันทึกร่างได้เท่านั้น การบันทึกจริงต้องเลือกโรงพยาบาลจากทะเบียน'));
  assert.ok(page.includes('🔎 ค้นหาโรงพยาบาล'));
