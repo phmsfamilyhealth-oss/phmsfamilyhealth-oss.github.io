@@ -1,0 +1,1 @@
+Medication v2.4.125: preserve current authorized server draft_save and submit flow, no fake client-side success, keep four-step form and consistent header/footer. Live saves require active LINE session and permission. No changes to canonical medication writer; existing deployed function remains authoritative.

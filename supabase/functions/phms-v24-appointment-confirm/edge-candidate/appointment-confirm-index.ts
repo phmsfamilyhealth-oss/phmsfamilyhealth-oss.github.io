@@ -36,8 +36,16 @@ function normalizeDraft(raw){
    (!raw.time_known&&raw.time))return null;
  if(raw.documents?.length||raw.document_metadata?.length)return null;
  const purpose=str(raw.purpose,160),selection=raw.provider_selection,details=raw.extended_details||{};
- if(!purpose||!selection||typeof selection!=='object'||!UUID.test(selection.organizationId||'')||
+ // Verified organizations use UUIDs. Names entered by the household remain
+ // appointment-scoped (organization_id=NULL), never promoted to global master.
+ const orgId=String(selection?.organizationId||'');
+ const manualHospital=str(raw.hospital,160);
+ const manualOrg=!orgId&&!!manualHospital&&manualHospital.length>=2&&
+   !/[\\u0000-\\u001f\\u007f]/.test(manualHospital);
+ if(!purpose||!selection||typeof selection!=='object'||!(UUID.test(orgId)||manualOrg)||
    !details||typeof details!=='object'||Array.isArray(details))return null;
+ if(manualOrg&&(selection.unitId||selection.clinicianId))return null;
+ for(const k of ['department','doctor'])if(text(raw[k],160)===null)return null;
  for(const k of ['unitId','clinicianId'])if(selection[k]&&!UUID.test(selection[k]))return null;
  const fields=['hospital_hn','hospital_vn','location_detail','contact_phone','care_topic',
  'coverage_type','visit_outcome_notes','diagnosis_summary','treatment_summary',
@@ -245,10 +253,15 @@ Deno.serve(async request=>{
     if(existing[0].payload_sha256!==payloadDigest)throw Error('idempotency_conflict');
     return {appointmentId:id,replayed:true};
    }
-   const organization=await tx.unsafe(
+   const verifiedId=String(draft.selection.organizationId||'');
+   const organization=verifiedId?await tx.unsafe(
     'select id,name,display_name from public.healthcare_organizations where id=$1::uuid and deleted_at is null limit 1',
-    [draft.selection.organizationId]);
-   if(organization.length!==1)throw Error('invalid_provider');
+    [verifiedId]):[];
+   if(verifiedId&&organization.length!==1)throw Error('invalid_provider');
+   const selectedOrganization=organization[0]||null;
+   // Store the patient's entered provider name in this appointment only.
+   // Server-side permission, feature gate and idempotent person-scoped writes
+   // are unchanged. Never create or impersonate a verified master record. 
    let unit=null,clinician=null;
    if(draft.selection.unitId){
     const units=await tx.unsafe('select id,organization_id,name from public.healthcare_service_units where id=$1::uuid and deleted_at is null limit 1',[draft.selection.unitId]);
@@ -277,12 +290,14 @@ Deno.serve(async request=>{
    const values={
     id,family_id:person.familyId,family_person_id:person.familyPersonId,
     person_id:person.personId,title:draft.purpose,
-    hospital_name:String(organization[0].display_name||organization[0].name),
+    hospital_name:selectedOrganization
+     ?String(selectedOrganization.display_name||selectedOrganization.name)
+     :String(draft.raw.hospital).trim(),
     department:unit?.name||text(draft.raw.department,160),
     // Preserve manually supplied doctor names as appointment-scoped history.
     // Do not register an unverified name in the hospital-wide clinician master.
     doctor_name:clinician?.display_name||text(draft.raw.doctor,160),
-    organization_id:organization[0].id,service_unit_id:unit?.id||null,clinician_id:clinician?.id||null,
+    organization_id:selectedOrganization?.id||null,service_unit_id:unit?.id||null,clinician_id:clinician?.id||null,
     created_by:actor.userId,appointment_type:draft.raw.scenario==='walk_in'?'walk_in':(isRescheduled?'rescheduled':(linkedId?'follow_up':'other')),
     followup_of_appointment_id:linkedId&&!isRescheduled?linkedId:null,
     rescheduled_from_appointment_id:linkedId&&isRescheduled?linkedId:null,

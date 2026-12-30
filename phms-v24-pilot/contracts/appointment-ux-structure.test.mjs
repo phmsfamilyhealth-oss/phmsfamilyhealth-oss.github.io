@@ -496,9 +496,9 @@ test('private person photo metadata bypasses no permissions and uses only the au
 test('category canvases remain independent of the access gate',()=>{
  const layout=readFileSync(new URL('../shared/form-layout.css',import.meta.url),'utf8');
  const med=readFileSync(new URL('../medication/index.html',import.meta.url),'utf8');
- const versioned=readFileSync(new URL('../medication/v2.4.124.html',import.meta.url),'utf8');
+ const versioned=readFileSync(new URL('../medication/v2.4.125.html',import.meta.url),'utf8');
  assert.equal(med,versioned);
- assert.ok(med.includes('>v2.4.124</span>'));assert.match(page,/id="phmsUiVersion" class="phms-ui-version">v2\.4\.90\.\d+<\/span>/);
+ assert.ok(med.includes('>v2.4.125</span>'));assert.match(page,/id="phmsUiVersion" class="phms-ui-version">v2\.4\.90\.\d+<\/span>/);
  assert.ok(med.includes('data-phms-entry="medication" data-phms-access="pending"'));
  assert.ok(med.includes("legacyMode.style.setProperty('display','none','important')"));
  assert.ok(med.includes('#mode{display:none!important}'));
@@ -705,8 +705,8 @@ test('medication catalog suggestions require explicit label confirmation and pre
  assert.ok(med.includes("field('releaseType'"));
 });
 test('appointment medication handoff opens the current released medication version',()=>{
- assert.ok(page.includes("medication/v2.4.124.html"));
- assert.ok(page.includes("target.searchParams.set('v','2.4.124')"));
+ assert.ok(page.includes("medication/v2.4.125.html"));
+ assert.ok(page.includes("target.searchParams.set('v','2.4.125')"));
 });
 
 test('change controls use one bidirectional symbol and medication strength is decimal-only',()=>{
@@ -750,7 +750,7 @@ test('provider quick choices prioritize personal history and use family/common d
 
 
 
-test('appointment provider fields reveal progressively and manual other-hospital entry remains draft-only',()=>{
+test('appointment provider fields reveal progressively and manual names are appointment-scoped',()=>{
  assert.ok(page.includes('<label for="unitSearch" hidden>🏷️ แผนก / คลินิก</label>'));
  assert.ok(page.includes('<label for="clinicianSearch" hidden>👨‍⚕️ แพทย์</label>'));
  assert.ok(page.includes('function syncProviderFieldVisibility'));
@@ -760,7 +760,7 @@ test('appointment provider fields reveal progressively and manual other-hospital
   assert.ok(page.includes('#editor #mainFlow #providerExtras.provider-inline-fields>label[hidden]'));
  assert.ok(page.includes("title.textContent='✍️ เพิ่มชื่อโรงพยาบาลเอง'"));
  assert.ok(page.includes("ui.search.placeholder='พิมพ์ชื่อโรงพยาบาล'"));
- assert.ok(page.includes('ชื่อที่ระบุเองใช้บันทึกร่างได้เท่านั้น การบันทึกจริงต้องเลือกโรงพยาบาลจากทะเบียน'));
+ assert.ok(page.includes('ชื่อที่ระบุเองจะบันทึกกับนัดหมายนี้ ไม่ได้เพิ่มเข้าเป็นทะเบียนโรงพยาบาลที่ยืนยันแล้ว'));
  assert.ok(page.includes('🔎 ค้นหาโรงพยาบาล'));
   assert.ok(!page.includes('ดูโรงพยาบาลทั้งหมด'));
  assert.ok(!page.includes('ประวัติโรงพยาบาลของสมาชิกครอบครัว'));
@@ -816,7 +816,7 @@ test('medication schedule, readable units, and existing-appointment linkage are 
 });
 
 test('draft center is in the header and preserves the existing font-size control',()=>{
- assert.ok(page.includes('<div class="phms-header-actions phms-appointment-actions"><span id="phmsUiVersion" class="phms-ui-version">v2.4.90.183</span><div class="phms-header-action-buttons">'));
+ assert.ok(page.includes('<div class="phms-header-actions phms-appointment-actions"><span id="phmsUiVersion" class="phms-ui-version">v2.4.90.184</span><div class="phms-header-action-buttons">'));
  assert.ok(page.includes('phmsHeaderModeToggle'));
  assert.ok(page.includes('phmsHeaderMoreToggle'));
  assert.ok(page.includes('menu.append(fontButton,draftArea,reset)'));
@@ -863,7 +863,7 @@ test('booked appointments may be confirmed with a date and no clock time',()=>{
  const invalidClock=validateAppointmentDraft({scenario:'booked',date:'2026-12-28',time_known:true,time:'25:90',status:'planned'});
  assert.ok(invalidClock.errors.includes('time_required'));
 });
-test('v2.4.90.183 uses concise bilingual appointment cards and purpose options',()=>{
+test('v2.4.90.184 uses concise bilingual appointment cards and purpose options',()=>{
  assert.ok(page.includes('phmsPurposeQuickPick'));
  for(const term of ['F/U','Initial visit','Lab / Diagnostic','Rx','Procedure','Rehab','(Booked)','(Walk-in)','(Historical)'])assert.ok(page.includes(term));
  assert.ok(page.includes("heading.textContent='📌 นัดไปทำอะไร?'"));
@@ -918,4 +918,18 @@ test('stepper is linked on appointment and medication without affecting save beh
  assert.ok(page.includes('../shared/family-stepper.js?v=5'));
  const med=readFileSync(new URL('../medication/index.html',import.meta.url),'utf8');
  assert.ok(med.includes('../shared/family-stepper.js?v=5'));
+});
+
+test('manual hospital appointment is allowed to review and canonical persistence is person-scoped',()=>{
+ assert.ok(page.includes("const manualHospitalForSave="));
+ assert.ok(page.includes("const verifiedProviderForSave="));
+ assert.ok(page.includes("ชื่อที่ระบุเอง ยังไม่ยืนยันทะเบียน"));
+ const api=readFileSync(new URL('../../supabase/functions/phms-v24-appointment-confirm/edge-candidate/appointment-confirm-index.ts',import.meta.url),'utf8');
+ assert.ok(api.includes('const manualOrg=!orgId'));
+ assert.ok(api.includes("if(manualOrg&&(selection.unitId||selection.clinicianId))return null"));
+ assert.ok(api.includes("organization_id:selectedOrganization?.id||null"));
+ assert.ok(api.includes("hospital_name:selectedOrganization"));
+ assert.ok(api.includes("if(!person)return cors(reply(403"));
+ assert.ok(api.includes("if(await authority.isReleaseEnabled(actor.userId)!==true)"));
+ assert.ok(api.includes("idempotency_conflict"));
 });
