@@ -316,10 +316,15 @@ try {
      // Measure the actual rendered form border, not an isolated card fixture.
      const bottomMetrics=(p,med)=>p.evaluate(m=>{
       const panel=document.querySelector(m?'#edit':'#editor');
+      const footer=panel.querySelector('#phmsWizardFooter');
+      // Legacy baseline measurement excludes the new footer, which has its
+      // own independent visibility and button-placement assertions.
+      footer?.style.setProperty('display','none','important');
       const grid=panel.querySelector(m?'.kind-cards':'.scenario-grid');
       const end=Math.max(...Array.from(grid.children).map(c=>c.getBoundingClientRect().bottom));
       const gap=panel.getBoundingClientRect().bottom-end;
       const tail=Array.from(panel.children).filter(e=>getComputedStyle(e).display!=='none'&&getComputedStyle(e).position!=='absolute'&&e.getBoundingClientRect().bottom>=end).map(e=>({id:e.id,tag:e.tagName,height:e.getBoundingClientRect().height,margin:getComputedStyle(e).margin,padding:getComputedStyle(e).padding}));
+      footer?.style.removeProperty('display');
       return {gap:Math.round(gap*100)/100,tail};
      },med);
      const apptBottom=await bottomMetrics(page,false),medBottom=await bottomMetrics(layoutPage,true);
@@ -336,12 +341,15 @@ try {
    await layoutPage.waitForFunction(()=>document.getElementById('person').value && !document.querySelector('.kind-cards button').disabled);
    const selectedBottom=(p,med)=>p.evaluate(m=>{
     const panel=document.querySelector(m?'#edit':'#editor');
+    const footer=panel.querySelector('#phmsWizardFooter');
+    footer?.style.setProperty('display','none','important');
     const grid=panel.querySelector(m?'.kind-cards':'.scenario-grid');
     const disclosure=m?null:document.getElementById('relatedAppointmentBox');
     const visible=!!disclosure&&!disclosure.hidden&&getComputedStyle(disclosure).display!=='none';
     const last=visible?disclosure:grid;
-    return {gap:Math.round((panel.getBoundingClientRect().bottom-last.getBoundingClientRect().bottom)*100)/100,
-     related:visible,enabled:!grid.querySelector('button').disabled,pressed:!!grid.querySelector('button[aria-pressed="true"]')};
+    const gap=Math.round((panel.getBoundingClientRect().bottom-last.getBoundingClientRect().bottom)*100)/100;
+    footer?.style.removeProperty('display');
+    return {gap,related:visible,enabled:!grid.querySelector('button').disabled,pressed:!!grid.querySelector('button[aria-pressed="true"]')};
    },med);
    for(const width of [360,390,680]){
     await page.setViewportSize({width,height:844});await layoutPage.setViewportSize({width,height:844});
