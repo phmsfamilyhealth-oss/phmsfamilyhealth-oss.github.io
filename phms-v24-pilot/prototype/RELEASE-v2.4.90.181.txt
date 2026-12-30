@@ -1,0 +1,1 @@
+Appointment v2.4.90.181 (2026-12-30): bottom Back/Next wizard footer; footer draft proxy uses original authorized draft handler, original final save guard and real persistence unchanged.

@@ -1,0 +1,1 @@
+Medication v2.4.122 (2026-12-30): bottom Back/Next wizard footer, restored original save-draft icon on all pages with existing minimum-data gate, footer draft proxy uses same authorized draft handler. Full save retains existing validation, review and confirm.

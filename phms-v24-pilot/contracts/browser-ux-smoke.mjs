@@ -209,9 +209,15 @@ try {
   await page.waitForSelector('#phmsHeaderModeToggle',{timeout:8000});
   await page.waitForSelector('#phmsFamilyStepper',{timeout:8000});
   assert.equal(await page.locator('#phmsFamilyStepper button.phms-family-stepper-step').count(),4);
+  assert.equal(await page.locator('#phmsFamilyStepper .phms-family-stepper-actions').count(),0);
+  assert.equal(await page.locator('#phmsWizardFooter .phms-family-stepper-actions > button').count(),2);
+  assert.equal(await page.locator('#phmsWizardDraftSave').isVisible(),true);
   assert.equal(await page.locator('.phms-family-stepper-status').count(),0,'Cluttered step status must be removed');
   assert.equal(await page.locator('#editor').getAttribute('data-phms-wizard-step'),'1');
   assert.equal(await page.locator('#appointmentFlow').isVisible(),false,'Step 1 must hide the other real pages');
+  await page.locator('#phmsWizardFooter .phms-family-stepper-next').click();
+  assert.equal(await page.locator('#editor').getAttribute('data-phms-wizard-step'),'2');
+  await page.locator('#phmsWizardFooter .phms-family-stepper-previous').click();
   await page.locator('#phmsFamilyStepper button[data-phms-step="4"]').click();
   assert.equal(await page.locator('#editor').getAttribute('data-phms-wizard-step'),'4','No required-field validation may block page navigation');
   assert.equal(await page.locator('#phmsWizardReview').isVisible(),true);

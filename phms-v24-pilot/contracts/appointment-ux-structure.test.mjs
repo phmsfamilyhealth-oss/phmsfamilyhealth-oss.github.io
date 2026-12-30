@@ -496,9 +496,9 @@ test('private person photo metadata bypasses no permissions and uses only the au
 test('category canvases remain independent of the access gate',()=>{
  const layout=readFileSync(new URL('../shared/form-layout.css',import.meta.url),'utf8');
  const med=readFileSync(new URL('../medication/index.html',import.meta.url),'utf8');
- const versioned=readFileSync(new URL('../medication/v2.4.121.html',import.meta.url),'utf8');
+ const versioned=readFileSync(new URL('../medication/v2.4.122.html',import.meta.url),'utf8');
  assert.equal(med,versioned);
- assert.ok(med.includes('>v2.4.121</span>'));assert.match(page,/id="phmsUiVersion" class="phms-ui-version">v2\.4\.90\.\d+<\/span>/);
+ assert.ok(med.includes('>v2.4.122</span>'));assert.match(page,/id="phmsUiVersion" class="phms-ui-version">v2\.4\.90\.\d+<\/span>/);
  assert.ok(med.includes('data-phms-entry="medication" data-phms-access="pending"'));
  assert.ok(med.includes("legacyMode.style.setProperty('display','none','important')"));
  assert.ok(med.includes('#mode{display:none!important}'));
@@ -705,8 +705,8 @@ test('medication catalog suggestions require explicit label confirmation and pre
  assert.ok(med.includes("field('releaseType'"));
 });
 test('appointment medication handoff opens the current released medication version',()=>{
- assert.ok(page.includes("medication/v2.4.121.html"));
- assert.ok(page.includes("target.searchParams.set('v','2.4.121')"));
+ assert.ok(page.includes("medication/v2.4.122.html"));
+ assert.ok(page.includes("target.searchParams.set('v','2.4.122')"));
 });
 
 test('change controls use one bidirectional symbol and medication strength is decimal-only',()=>{
@@ -816,7 +816,7 @@ test('medication schedule, readable units, and existing-appointment linkage are 
 });
 
 test('draft center is in the header and preserves the existing font-size control',()=>{
- assert.ok(page.includes('<div class="phms-header-actions phms-appointment-actions"><span id="phmsUiVersion" class="phms-ui-version">v2.4.90.180</span><div class="phms-header-action-buttons">'));
+ assert.ok(page.includes('<div class="phms-header-actions phms-appointment-actions"><span id="phmsUiVersion" class="phms-ui-version">v2.4.90.181</span><div class="phms-header-action-buttons">'));
  assert.ok(page.includes('phmsHeaderModeToggle'));
  assert.ok(page.includes('phmsHeaderMoreToggle'));
  assert.ok(page.includes('menu.append(fontButton,draftArea,reset)'));
@@ -863,7 +863,7 @@ test('booked appointments may be confirmed with a date and no clock time',()=>{
  const invalidClock=validateAppointmentDraft({scenario:'booked',date:'2026-12-28',time_known:true,time:'25:90',status:'planned'});
  assert.ok(invalidClock.errors.includes('time_required'));
 });
-test('v2.4.90.180 uses concise bilingual appointment cards and purpose options',()=>{
+test('v2.4.90.181 uses concise bilingual appointment cards and purpose options',()=>{
  assert.ok(page.includes('phmsPurposeQuickPick'));
  for(const term of ['F/U','Initial visit','Lab / Diagnostic','Rx','Procedure','Rehab','(Booked)','(Walk-in)','(Historical)'])assert.ok(page.includes(term));
  assert.ok(page.includes("heading.textContent='📌 นัดไปทำอะไร?'"));
@@ -915,7 +915,7 @@ test('appointment purpose shortcuts match Hospital Order cards and keep only the
 });
 
 test('stepper is linked on appointment and medication without affecting save behavior',()=>{
- assert.ok(page.includes('../shared/family-stepper.js?v=3'));
+ assert.ok(page.includes('../shared/family-stepper.js?v=4'));
  const med=readFileSync(new URL('../medication/index.html',import.meta.url),'utf8');
- assert.ok(med.includes('../shared/family-stepper.js?v=3'));
+ assert.ok(med.includes('../shared/family-stepper.js?v=4'));
 });

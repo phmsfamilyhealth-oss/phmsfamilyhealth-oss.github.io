@@ -8,10 +8,15 @@ const css=readFileSync(new URL('../shared/family-stepper.css',import.meta.url),'
 function jsTextGuard(){return !shared.includes('phms-family-stepper-status')&&shared.includes('editor.dataset.phmsWizardStep=String(current+1)');}
 test('both forms have one identical four-section progress component in the header',()=>{
  for(const page of [appointment,medication]){
-  assert.ok(page.includes('../shared/family-stepper.js?v=3'));
-  assert.ok(page.includes('../shared/family-stepper.css?v=3'));
+  assert.ok(page.includes('../shared/family-stepper.js?v=4'));
+  assert.ok(page.includes('../shared/family-stepper.css?v=4'));
  }
  assert.ok(shared.includes("header.append(nav)"));
+ assert.ok(shared.includes("editor.append(footer)"));
+ assert.ok(shared.includes("native.click()"));
+ assert.ok(!shared.includes("actions.append(prev,next);nav.append(list,actions);header.append(nav)"));
+ assert.ok(css.includes(".phms-family-wizard-footer{"));
+ assert.ok(!css.includes('not([data-phms-wizard-step="4"]) #saveDraft'));
  assert.ok(shared.includes("['เลือกคน','ข้อมูลยา','วิธีใช้ยา','ตรวจทาน']"));
  assert.ok(shared.includes("['เลือกคน','เรื่องที่นัด','วัน/สถานที่','ตรวจทาน']"));
  assert.ok(shared.includes("setAttribute('aria-current','step')"));
@@ -31,4 +36,10 @@ test('both forms have one identical four-section progress component in the heade
 test('appointment adds a general health checkup separately from laboratory tests',()=>{
  assert.ok(appointment.includes("['🩺','ตรวจสุขภาพ','Health check-up','ตรวจสุขภาพ']"));
  assert.ok(appointment.includes("['🧪','ตรวจเลือด / ตรวจพิเศษ'"));
+});
+
+test('medication original draft icon remains displayed, original save paths remain',()=>{
+ assert.ok(medication.includes("$('saveDraft').hidden=false;"));
+ assert.ok(medication.includes("persistRealDraft()"));
+ assert.ok(appointment.includes("systemDraftSave.addEventListener('click',saveSystemDraft)"));
 });
