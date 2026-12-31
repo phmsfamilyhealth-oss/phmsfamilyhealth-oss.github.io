@@ -939,7 +939,7 @@ try {
    await page.locator('#phmsFamilyStepper button[data-phms-step="4"]').click();
    assert.ok(await page.locator('#confirmation').isVisible(),'Date-only wizard review failed: '+await page.locator('#error').textContent());
    assert.match(await page.locator('#confirmation').textContent(),/ยังไม่ระบุเวลา/,'Review must clearly show that the hospital did not specify a time');
-   await page.locator('#save').click();
+   await page.locator('#phmsWizardFooter .phms-family-stepper-next').click();
    await page.waitForTimeout(2500);
    const saveDiag=await page.evaluate(()=>({
      saveStatus:document.querySelector('#saveStatus')?.textContent,
