@@ -226,7 +226,7 @@ try {
   await page.locator('#phmsWizardFooter .phms-family-stepper-previous').click();
   await page.locator('#phmsFamilyStepper button[data-phms-step="4"]').click();
   assert.equal(await page.locator('#editor').getAttribute('data-phms-wizard-step'),'4','No required-field validation may block page navigation');
-  assert.equal(await page.locator('#confirmation').isVisible(),true);
+  assert.equal(await page.locator('#confirmation').isVisible(),false,'Incomplete appointment cannot display final save confirmation');
   await page.locator('#phmsFamilyStepper button[data-phms-step="1"]').click();
   assert.equal(await page.locator('#editor').getAttribute('data-phms-wizard-step'),'1');
   // Separate wizard UI checks from legacy underlying-data regression. The old
