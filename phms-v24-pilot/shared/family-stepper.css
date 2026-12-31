@@ -97,3 +97,9 @@
 #edit[data-phms-wizard-step="4"] #reviewPanel #back{display:none!important}
 #editor[data-phms-wizard-step="4"] #confirmation #save,
 #edit[data-phms-wizard-step="4"] #reviewPanel #confirm{min-height:56px!important;width:100%!important;border-radius:13px!important;font-size:19px!important;font-weight:750!important}
+
+/* Unfinished data still receives a readable page-four summary; save remains gated. */
+#editor[data-phms-wizard-step="4"][data-phms-native-review="false"] #phmsWizardReview,
+#edit[data-phms-wizard-step="4"][data-phms-native-review="false"] #phmsWizardReview{
+ display:block!important;
+}

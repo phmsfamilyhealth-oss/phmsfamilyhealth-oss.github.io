@@ -146,7 +146,7 @@ try{
  await page.locator('#phmsFamilyStepper button[data-phms-step="4"]').click();
  assert.equal(await page.locator('#editor').getAttribute('data-phms-wizard-step'),'4');
  assert.equal(await page.locator('#editor').getAttribute('data-phms-wizard-step'),'4');
-  assert.equal(await page.locator('#phmsWizardReview').isVisible(),false,'Duplicate partial summary is hidden in native final review');
+  assert.equal(await page.locator('#phmsWizardReview').isVisible(),true,'Incomplete appointment shows fallback summary without enabling save');
  // The remaining draft-regression steps exercise the original underlying
  // appointment controls together, independent of the wizard-only presentation.
  await page.evaluate(()=>{document.getElementById('editor').removeAttribute('data-phms-wizard-step');document.getElementById('phmsWizardReview').hidden=true;});

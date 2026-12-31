@@ -1157,7 +1157,8 @@ try {
   await page.locator('#phmsFamilyStepper button[data-phms-step="3"]').click();
   assert.equal(await page.locator('#edit').getAttribute('data-phms-wizard-step'),'3');
   await page.locator('#phmsFamilyStepper button[data-phms-step="4"]').click();
-  assert.equal(await page.locator('#phmsWizardReview').isVisible(),true,'Incomplete medication can reach final review');
+  assert.equal(await page.locator('#phmsWizardReview').isVisible(),true,'Incomplete medication can reach read-only review, without a save button');
+  assert.equal(await page.locator('#reviewPanel').isVisible(),false,'Incomplete medication cannot show final submit');
   await page.locator('#phmsFamilyStepper button[data-phms-step="2"]').click();
   // The existing medication data and mode regressions exercise the original
   // fields together, independent of the four-screen presentation checks.

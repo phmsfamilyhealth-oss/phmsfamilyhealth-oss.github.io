@@ -110,6 +110,10 @@ function paint(index){
   // authorized final-save control without a second review button.
   const nativeReview=document.getElementById(medication?'reviewBtn':'review');
   if(nativeReview&&!nativeReview.disabled)nativeReview.click();
+  const savedReview=document.getElementById(medication?'reviewPanel':'confirmation');
+  editor.dataset.phmsNativeReview=(savedReview&&!savedReview.hidden&&!savedReview.classList.contains('hidden'))?'true':'false';
+ }else{
+  editor.dataset.phmsNativeReview='false';
  }
  updateEmpty();
 }
