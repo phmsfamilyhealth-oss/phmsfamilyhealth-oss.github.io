@@ -44,6 +44,16 @@ if(medication){
  if(nativeConfirmation)editor.insertBefore(nativeConfirmation,footer);
 }
 let current=0;
+function syncFinalSaveButton(){
+ if(current!==3)return;
+ const native=document.getElementById(medication?'confirm':'save');
+ const panel=document.getElementById(medication?'reviewPanel':'confirmation');
+ const reviewed=!!(panel&&!panel.hidden&&!panel.classList.contains('hidden'));
+ editor.dataset.phmsNativeReview=reviewed?'true':'false';
+ next.disabled=!reviewed||!native||native.disabled;
+}
+const nativeFinalSave=document.getElementById(medication?'confirm':'save');
+if(nativeFinalSave)new MutationObserver(syncFinalSaveButton).observe(nativeFinalSave,{attributes:true,attributeFilter:['disabled']});
 function text(selector,attribute){
  const el=document.querySelector(selector);if(!el)return '';
  const value=attribute==='value'?el.value:el.textContent;
@@ -118,6 +128,7 @@ function paint(index){
   next.textContent=medication?'บันทึกยาเข้าระบบ':'บันทึกนัดหมาย';
   const saveButton=document.getElementById(medication?'confirm':'save');
   next.disabled=!reviewed||!saveButton||saveButton.disabled;
+  syncFinalSaveButton();
  }else{
   editor.dataset.phmsNativeReview='false';
   next.textContent='ถัดไป ›';next.disabled=false;
