@@ -103,7 +103,7 @@ function paint(index){
   const active=i===current;button.classList.toggle('is-current',active);
   if(active)button.setAttribute('aria-current','step');else button.removeAttribute('aria-current');
  });
- prev.disabled=current===0;next.disabled=current===3;
+ prev.disabled=current===0;
  if(current===3){
   populateReview();
   // Entering page four runs the original local validation and presents its
@@ -111,9 +111,19 @@ function paint(index){
   const nativeReview=document.getElementById(medication?'reviewBtn':'review');
   if(nativeReview&&!nativeReview.disabled)nativeReview.click();
   const savedReview=document.getElementById(medication?'reviewPanel':'confirmation');
-  editor.dataset.phmsNativeReview=(savedReview&&!savedReview.hidden&&!savedReview.classList.contains('hidden'))?'true':'false';
+  const reviewed=!!(savedReview&&!savedReview.hidden&&!savedReview.classList.contains('hidden'));
+  editor.dataset.phmsNativeReview=reviewed?'true':'false';
+  // Fourth screen is the actual review and final-save screen; no second
+  // "ตรวจทานข้อมูล" press is required. Native submit validation is authoritative.
+  next.textContent=medication?'บันทึกยาเข้าระบบ':'บันทึกนัดหมาย';
+  const saveButton=document.getElementById(medication?'confirm':'save');
+  next.disabled=!reviewed||!saveButton||saveButton.disabled;
  }else{
   editor.dataset.phmsNativeReview='false';
+  next.textContent='ถัดไป ›';next.disabled=false;
+  // Remove any older review panel when returning to edit a prior screen.
+  const previous=document.getElementById(medication?'reviewPanel':'confirmation');
+  if(previous){previous.hidden=true;previous.classList.add('hidden');}
  }
  updateEmpty();
 }
@@ -124,7 +134,11 @@ function navigate(index){
 }
 buttons.forEach((button,index)=>button.addEventListener('click',()=>navigate(index)));
 prev.addEventListener('click',()=>navigate(current-1));
-next.addEventListener('click',()=>navigate(current+1));
+next.addEventListener('click',()=>{
+ if(current!==3){navigate(current+1);return;}
+ const native=document.getElementById(medication?'confirm':'save');
+ if(!native||native.disabled)return;native.click();
+});
 if(medication){
  const fields=document.getElementById('fields');
  if(fields){

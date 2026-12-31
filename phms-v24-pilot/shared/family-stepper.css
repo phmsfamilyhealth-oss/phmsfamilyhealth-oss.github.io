@@ -103,3 +103,17 @@
 #edit[data-phms-wizard-step="4"][data-phms-native-review="false"] #phmsWizardReview{
  display:block!important;
 }
+
+/* Fourth screen contains the actual native review and its sole save action. */
+#editor[data-phms-wizard-step="4"] #review,
+#edit[data-phms-wizard-step="4"] #reviewBtn,
+#editor[data-phms-native-review="true"] #phmsWizardReview,
+#edit[data-phms-native-review="true"] #phmsWizardReview{display:none!important}
+#editor[data-phms-wizard-step="4"] #confirmation .actions,
+#edit[data-phms-wizard-step="4"] #reviewPanel > .footer{display:none!important}
+#editor[data-phms-wizard-step="4"] #confirmation,
+#edit[data-phms-wizard-step="4"] #reviewPanel{margin-bottom:12px!important}
+#editor[data-phms-wizard-step="4"] #phmsWizardFooter .phms-family-stepper-next:disabled,
+#edit[data-phms-wizard-step="4"] #phmsWizardFooter .phms-family-stepper-next:disabled{
+ background:#f0ebe4!important;color:#584f48!important;border-color:#a69c92!important;
+}

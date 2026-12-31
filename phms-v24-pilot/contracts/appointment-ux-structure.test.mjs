@@ -915,9 +915,9 @@ test('appointment purpose shortcuts match Hospital Order cards and keep only the
 });
 
 test('stepper is linked on appointment and medication without affecting save behavior',()=>{
- assert.ok(page.includes('../shared/family-stepper.js?v=6'));
+ assert.ok(page.includes('../shared/family-stepper.js?v=7'));
  const med=readFileSync(new URL('../medication/index.html',import.meta.url),'utf8');
- assert.ok(med.includes('../shared/family-stepper.js?v=6'));
+ assert.ok(med.includes('../shared/family-stepper.js?v=7'));
 });
 
 test('manual hospital appointment is allowed to review and canonical persistence is person-scoped',()=>{

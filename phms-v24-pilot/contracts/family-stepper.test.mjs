@@ -8,8 +8,8 @@ const css=readFileSync(new URL('../shared/family-stepper.css',import.meta.url),'
 function jsTextGuard(){return !shared.includes('phms-family-stepper-status')&&shared.includes('editor.dataset.phmsWizardStep=String(current+1)');}
 test('both forms have one identical four-section progress component in the header',()=>{
  for(const page of [appointment,medication]){
-  assert.ok(page.includes('../shared/family-stepper.js?v=6'));
-  assert.ok(page.includes('../shared/family-stepper.css?v=7'));
+  assert.ok(page.includes('../shared/family-stepper.js?v=7'));
+  assert.ok(page.includes('../shared/family-stepper.css?v=8'));
  }
  assert.ok(shared.includes("header.append(nav)"));
  assert.ok(shared.includes("editor.append(footer)"));
@@ -57,4 +57,14 @@ test('unverified provider names are retained in private drafts and not impersona
  assert.ok(appointment.includes('comboState.unit.selectedItem={draftOnly:true,label}'));
  assert.ok(appointment.includes('comboState.clinician.selectedItem={draftOnly:true,label}'));
  assert.ok(appointment.includes("providerPickerState(authorizedCatalog"));
+});
+
+test('the fourth step directly uses existing save handlers after automatic review',()=>{
+ assert.ok(shared.includes("next.textContent=medication?'บันทึกยาเข้าระบบ':'บันทึกนัดหมาย'"));
+ assert.ok(shared.includes("native.click();"));
+ assert.ok(shared.includes("next.disabled=!reviewed||!saveButton||saveButton.disabled"));
+ assert.ok(css.includes('#editor[data-phms-wizard-step="4"] #review'));
+ assert.ok(css.includes('#edit[data-phms-wizard-step="4"] #reviewBtn'));
+ assert.ok(medication.includes("const bridge=bridgedLineToken()"));
+ assert.ok(medication.includes('if(productionEntry&&!realSession()){'));
 });

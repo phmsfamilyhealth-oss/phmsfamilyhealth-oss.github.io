@@ -13,7 +13,7 @@
   url.searchParams.set('view','appointment');
   url.searchParams.set('entry','appointment');
   url.searchParams.set('v','2.4.90.185');
-  url.searchParams.set('entry_rev','20261231a');
+  url.searchParams.set('entry_rev','20261231b');
   location.replace(url.href);
  }
 })();
@@ -3821,7 +3821,7 @@ html:not([data-phms-access="pending"]):not([data-phms-access="blocked"]) body ma
 </style><style id="phms-provider-add-custom-ui-v1">
 #editor .phms-provider-other,#editor .phms-provider-custom-unit,#editor #doctorQuickCards .adaptive-provider-more{border:1.5px dashed #927044!important;background:#fff9f0!important;min-height:56px!important;color:#4b3521!important;font-size:16px!important;font-weight:700!important}
 #editor .combo-results .local-name-option{min-height:52px!important;font-size:16px!important;border:1.5px solid #b39672!important;border-radius:10px!important}
-</style><link rel="stylesheet" href="../shared/choice-section.css?v=1"><link rel="stylesheet" href="../shared/family-stepper.css?v=7"></head><body><main>
+</style><link rel="stylesheet" href="../shared/choice-section.css?v=1"><link rel="stylesheet" href="../shared/family-stepper.css?v=8"></head><body><main>
 
 <p class="notice phms-connection-status" id="connectionStatus" role="status" aria-live="polite" data-state="loading" data-theme="appointment">⏳ กำลังเปิด LINE… (ขั้นที่ 1/3)</p><script>document.getElementById('connectionStatus').dataset.theme=document.documentElement.dataset.phmsEntry;</script>
 <section id="neutralStartup" aria-label="กำลังเปิดฟอร์ม"><h1>อิ่มอุ่น · PHMS</h1><p>กำลังตรวจสอบประเภทฟอร์ม</p></section>
@@ -4074,7 +4074,7 @@ function liffLoginRedirect(){
  target.searchParams.set('view',view);target.searchParams.set('entry',view);
  if(member)target.searchParams.set('member',member);
  target.searchParams.set('v','2.4.90.185');
- target.searchParams.set('entry_rev','20261231a');
+ target.searchParams.set('entry_rev','20261231b');
  return target.href;
 }
 function resolveAppointmentMemberDeepLink(){
@@ -9393,4 +9393,4 @@ html body #editor .phms-appointment-header .phms-header-person-mode-row .appoint
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
-</script><script src="../shared/family-stepper.js?v=6"></script></body></html>
+</script><script src="../shared/family-stepper.js?v=7"></script></body></html>

@@ -1,0 +1,1 @@
+Medication v2.4.126 (31 Dec 2026). Page 4 runs canonical medication review and footer Save Medication invokes existing authorized submit. Missing/expired LINE session visibly blocks save with explanatory message; prefer fresh LIFF token, then valid bridge. No synthetic save success.

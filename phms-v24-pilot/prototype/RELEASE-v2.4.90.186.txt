@@ -1,0 +1,1 @@
+Appointment v2.4.90.186 (31 Dec 2026). Page 4 runs canonical review and exposes a single footer Save Appointment action; only enabled after the original review validation and authorization pass, calling original save handler. Header draft behavior unchanged. LINE authentication required, never simulated.
