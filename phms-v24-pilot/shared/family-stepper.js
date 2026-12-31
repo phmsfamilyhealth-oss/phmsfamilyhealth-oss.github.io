@@ -121,6 +121,10 @@ function paint(index){
   const nativeReview=document.getElementById(medication?'reviewBtn':'review');
   if(nativeReview&&!nativeReview.disabled)nativeReview.click();
   const savedReview=document.getElementById(medication?'reviewPanel':'confirmation');
+  // Native review removes the .hidden class after successful validation.
+  // The wizard previously left the HTML hidden property set from another page.
+  // Synchronize it only when that native validation has actually succeeded.
+  if(savedReview&&!savedReview.classList.contains('hidden'))savedReview.hidden=false;
   const reviewed=!!(savedReview&&!savedReview.hidden&&!savedReview.classList.contains('hidden'));
   editor.dataset.phmsNativeReview=reviewed?'true':'false';
   // Fourth screen is the actual review and final-save screen; no second
