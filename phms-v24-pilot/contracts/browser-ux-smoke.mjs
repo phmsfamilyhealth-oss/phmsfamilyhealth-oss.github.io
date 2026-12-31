@@ -936,8 +936,8 @@ try {
    // A hospital slip may confirm the date without specifying a clock time.
    await page.locator('#time').evaluate(node=>{node.value='';node.dispatchEvent(new Event('input',{bubbles:true}));node.dispatchEvent(new Event('change',{bubbles:true}));});
    assert.equal(await page.locator('#time').inputValue(),'','Date-only Booked appointment has an empty clock time');
-   await page.locator('#review').click();
-   assert.ok(await page.locator('#confirmation').isVisible(),'Date-only review failed: '+await page.locator('#error').textContent());
+   await page.locator('#phmsFamilyStepper button[data-phms-step="4"]').click();
+   assert.ok(await page.locator('#confirmation').isVisible(),'Date-only wizard review failed: '+await page.locator('#error').textContent());
    assert.match(await page.locator('#confirmation').textContent(),/ยังไม่ระบุเวลา/,'Review must clearly show that the hospital did not specify a time');
    await page.locator('#save').click();
    await page.waitForTimeout(2500);
