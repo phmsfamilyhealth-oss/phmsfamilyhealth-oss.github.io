@@ -939,6 +939,10 @@ try {
    await page.locator('#phmsFamilyStepper button[data-phms-step="4"]').click();
    assert.ok(await page.locator('#confirmation').isVisible(),'Date-only wizard review failed: '+await page.locator('#error').textContent());
    assert.match(await page.locator('#confirmation').textContent(),/ยังไม่ระบุเวลา/,'Review must clearly show that the hospital did not specify a time');
+   console.log('FINAL_WIZARD_DIAGNOSTIC',JSON.stringify(await page.evaluate(()=>{
+    const next=document.querySelector('#phmsWizardFooter .phms-family-stepper-next'),native=document.getElementById('save'),confirmation=document.getElementById('confirmation'),review=document.getElementById('review'),editor=document.getElementById('editor');
+    return {wizard:editor.dataset.phmsWizardStep,reviewed:editor.dataset.phmsNativeReview,nextDisabled:next.disabled,nativeDisabled:native.disabled,nativeHidden:native.hidden,confirmVisible:!!confirmation&&!!confirmation.getClientRects().length,confirmHidden:confirmation.hidden,confirmClass:confirmation.className,reviewDisabled:review.disabled,reviewedDraft:!!document.getElementById('preview')?.children.length,error:document.getElementById('error').textContent,connection:document.getElementById('connectionStatus').textContent.slice(0,100)};
+   })));
    await page.locator('#phmsWizardFooter .phms-family-stepper-next').click();
    await page.waitForTimeout(2500);
    const saveDiag=await page.evaluate(()=>({
