@@ -53,11 +53,11 @@ jobs:
               # The Pages smoke and Pages deployment run concurrently; retry the
               # release marker until the updated HTML becomes visible on HTTPS.
               for attempt in $(seq 1 36); do
-                if grep -q 'v2.4.90.185' /tmp/phms-check && grep -q 'id="rescheduleContactEditor"' /tmp/phms-check && grep -q 'id="procedureCommonCards"' /tmp/phms-check; then break; fi
+                if grep -q 'v2.4.90.186' /tmp/phms-check && grep -q 'id="rescheduleContactEditor"' /tmp/phms-check && grep -q 'id="procedureCommonCards"' /tmp/phms-check; then break; fi
                 sleep 5
                 curl --fail --location --silent --show-error --max-time 15 -o /tmp/phms-check "$base/$path?release=${GITHUB_SHA}"
               done
-              grep -q 'v2.4.90.185' /tmp/phms-check
+              grep -q 'v2.4.90.186' /tmp/phms-check
               grep -q 'id="rescheduleContactEditor"' /tmp/phms-check
               grep -q 'id="rescheduleDays"' /tmp/phms-check
               grep -q 'id="procedureCommonCards"' /tmp/phms-check
@@ -75,23 +75,23 @@ jobs:
               grep -Eq 'export |import ' /tmp/phms-check
             fi
           done
-          for path in medication/index.html medication/v2.4.125.html shared/choice-section.css; do
+          for path in medication/index.html medication/v2.4.126.html shared/choice-section.css; do
             echo "Checking $base/$path"
             curl --fail --location --silent --show-error --retry 8 --retry-delay 5 --retry-all-errors --max-time 15 -o /tmp/phms-choice-check "$base/$path?release=${GITHUB_SHA}"
             test -s /tmp/phms-choice-check
           done
           # Verify current published aliases and the shared header navigator, not stale historical files.
-          curl --fail --location --silent --show-error --retry 8 --retry-delay 5 --retry-all-errors --max-time 15 -o /tmp/phms-appointment-current "$base/prototype/v2.4.90.185.html?release=${GITHUB_SHA}"
-          grep -q 'v2.4.90.185' /tmp/phms-appointment-current
-          grep -q 'family-stepper.js?v=5' /tmp/phms-appointment-current
-          grep -q 'family-stepper.css?v=6' /tmp/phms-appointment-current
+          curl --fail --location --silent --show-error --retry 8 --retry-delay 5 --retry-all-errors --max-time 15 -o /tmp/phms-appointment-current "$base/prototype/v2.4.90.186.html?release=${GITHUB_SHA}"
+          grep -q 'v2.4.90.186' /tmp/phms-appointment-current
+          grep -q 'family-stepper.js?v=6' /tmp/phms-appointment-current
+          grep -q 'family-stepper.css?v=7' /tmp/phms-appointment-current
           grep -q 'ตรวจสุขภาพ' /tmp/phms-appointment-current
-          grep -q 'medication/v2.4.125.html' /tmp/phms-appointment-current
+          grep -q 'medication/v2.4.126.html' /tmp/phms-appointment-current
           grep -q 'person-picker.mjs?v=10' /tmp/phms-appointment-current
-          curl --fail --location --silent --show-error --retry 8 --retry-delay 5 --retry-all-errors --max-time 15 -o /tmp/phms-med-current "$base/medication/v2.4.125.html?release=${GITHUB_SHA}"
-          grep -q 'v2.4.125' /tmp/phms-med-current
-          grep -q 'family-stepper.js?v=5' /tmp/phms-med-current
-          grep -q 'family-stepper.css?v=6' /tmp/phms-med-current
+          curl --fail --location --silent --show-error --retry 8 --retry-delay 5 --retry-all-errors --max-time 15 -o /tmp/phms-med-current "$base/medication/v2.4.126.html?release=${GITHUB_SHA}"
+          grep -q 'v2.4.126' /tmp/phms-med-current
+          grep -q 'family-stepper.js?v=6' /tmp/phms-med-current
+          grep -q 'family-stepper.css?v=7' /tmp/phms-med-current
           for item in family-stepper.css family-stepper.js; do
             curl --fail --location --silent --show-error --retry 8 --retry-delay 5 --retry-all-errors --max-time 15 -o "/tmp/phms-step-${item}" "$base/shared/$item?release=${GITHUB_SHA}"
             test -s "/tmp/phms-step-${item}"

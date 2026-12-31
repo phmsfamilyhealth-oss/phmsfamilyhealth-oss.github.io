@@ -8,8 +8,8 @@ const css=readFileSync(new URL('../shared/family-stepper.css',import.meta.url),'
 function jsTextGuard(){return !shared.includes('phms-family-stepper-status')&&shared.includes('editor.dataset.phmsWizardStep=String(current+1)');}
 test('both forms have one identical four-section progress component in the header',()=>{
  for(const page of [appointment,medication]){
-  assert.ok(page.includes('../shared/family-stepper.js?v=5'));
-  assert.ok(page.includes('../shared/family-stepper.css?v=6'));
+  assert.ok(page.includes('../shared/family-stepper.js?v=6'));
+  assert.ok(page.includes('../shared/family-stepper.css?v=7'));
  }
  assert.ok(shared.includes("header.append(nav)"));
  assert.ok(shared.includes("editor.append(footer)"));
