@@ -34,8 +34,15 @@ const description=document.createElement('p');description.className='phms-family
 const summary=document.createElement('dl');summary.className='phms-family-wizard-summary';
 review.append(title,description,summary);
 const empty=document.createElement('p');empty.id='phmsWizardEmpty';empty.className='phms-family-wizard-empty';empty.hidden=true;
-if(medication){editor.querySelector('#fields')?.before(empty);editor.querySelector('#errors')?.before(review);}
-else{editor.querySelector('#appointmentFlow')?.before(empty);editor.querySelector('#error')?.before(review);}
+if(medication){
+ editor.querySelector('#fields')?.before(empty);editor.querySelector('#errors')?.before(review);
+ const nativeReview=document.getElementById('reviewPanel');
+ if(nativeReview)editor.insertBefore(nativeReview,footer);
+}else{
+ editor.querySelector('#appointmentFlow')?.before(empty);editor.querySelector('#error')?.before(review);
+ const nativeConfirmation=document.getElementById('confirmation');
+ if(nativeConfirmation)editor.insertBefore(nativeConfirmation,footer);
+}
 let current=0;
 function text(selector,attribute){
  const el=document.querySelector(selector);if(!el)return '';
@@ -97,7 +104,13 @@ function paint(index){
   if(active)button.setAttribute('aria-current','step');else button.removeAttribute('aria-current');
  });
  prev.disabled=current===0;next.disabled=current===3;
- if(current===3)populateReview();
+ if(current===3){
+  populateReview();
+  // Entering page four runs the original local validation and presents its
+  // authorized final-save control without a second review button.
+  const nativeReview=document.getElementById(medication?'reviewBtn':'review');
+  if(nativeReview&&!nativeReview.disabled)nativeReview.click();
+ }
  updateEmpty();
 }
 function navigate(index){
