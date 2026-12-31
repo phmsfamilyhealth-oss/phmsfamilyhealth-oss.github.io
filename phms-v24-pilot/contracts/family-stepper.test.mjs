@@ -14,7 +14,7 @@ test('both forms have one identical four-section progress component in the heade
  assert.ok(shared.includes("header.append(nav)"));
  assert.ok(shared.includes("editor.append(footer)"));
  assert.ok(!shared.includes("phmsWizardDraftSave"));
- assert.ok(!shared.includes("native.click()"));
+ assert.ok(shared.includes("native.click()")); // Real final save delegates to the existing authorized native handler.
  assert.ok(shared.includes("footer.append(actions);editor.append(footer)"));
  assert.ok(!shared.includes("actions.append(prev,next);nav.append(list,actions);header.append(nav)"));
  assert.ok(css.includes(".phms-family-wizard-footer{"));
