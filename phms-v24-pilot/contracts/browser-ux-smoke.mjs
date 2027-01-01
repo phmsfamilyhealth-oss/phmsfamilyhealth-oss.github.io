@@ -1161,7 +1161,8 @@ try {
   await page.locator('#phmsFamilyStepper button[data-phms-step="3"]').click();
   assert.equal(await page.locator('#edit').getAttribute('data-phms-wizard-step'),'3');
   await page.locator('#phmsFamilyStepper button[data-phms-step="4"]').click();
-  assert.equal(await page.locator('#phmsWizardReview').isVisible(),true,'Incomplete medication can reach read-only review, without a save button');
+  const reviewState=await page.evaluate(()=>{const a=document.getElementById('phmsWizardReview'),e=document.getElementById('edit'),p=document.getElementById('reviewPanel');return {step:e.dataset.phmsWizardStep,native:e.dataset.phmsNativeReview,parent:a?.parentElement?.id,hidden:a?.hidden,display:a?getComputedStyle(a).display:null,reviewClass:p?.className,reviewHidden:p?.hidden,reviewDisplay:p?getComputedStyle(p).display:null,editHidden:e.hidden,editDisplay:getComputedStyle(e).display};});
+   assert.equal(await page.locator('#phmsWizardReview').isVisible(),true,'Incomplete medication can reach read-only review: '+JSON.stringify(reviewState));
   assert.equal(await page.locator('#reviewPanel').isVisible(),false,'Incomplete medication cannot show final submit');
   await page.locator('#phmsFamilyStepper button[data-phms-step="2"]').click();
   // The existing medication data and mode regressions exercise the original
