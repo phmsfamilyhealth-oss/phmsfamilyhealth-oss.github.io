@@ -1,4 +1,4 @@
-/* PHMS Family Health — four actual form screens. Navigation never validates or saves. */
+/* PHMS Family Health v9 — four actual form screens. Navigation never validates or saves. */
 (function(){
 'use strict';
 const medication=!!document.querySelector('#edit .phms-medication-header');
@@ -50,7 +50,11 @@ function syncFinalSaveButton(){
  const panel=document.getElementById(medication?'reviewPanel':'confirmation');
  const reviewed=!!(panel&&!panel.hidden&&!panel.classList.contains('hidden'));
  editor.dataset.phmsNativeReview=reviewed?'true':'false';
- next.disabled=!reviewed||!native||native.disabled;
+ const busy=!!native&&(native.disabled||native.dataset.phmsSubmitting==='true');
+ next.disabled=!reviewed||!native||busy;
+ next.setAttribute('aria-disabled',String(next.disabled));
+ const status=document.getElementById(medication?'reviewSaveNotice':'saveStatus');
+ if(status&&!reviewed)status.textContent='ข้อมูลยังไม่ครบหรือยังไม่ได้ยืนยันสิทธิ์ LINE กรุณากลับไปแก้ไขหรือบันทึกร่างก่อน';
 }
 const nativeFinalSave=document.getElementById(medication?'confirm':'save');
 if(nativeFinalSave)new MutationObserver(syncFinalSaveButton).observe(nativeFinalSave,{attributes:true,attributeFilter:['disabled']});
@@ -152,7 +156,16 @@ prev.addEventListener('click',()=>navigate(current-1));
 next.addEventListener('click',()=>{
  if(current!==3){navigate(current+1);return;}
  const native=document.getElementById(medication?'confirm':'save');
- if(!native||native.disabled)return;native.click();
+ const panel=document.getElementById(medication?'reviewPanel':'confirmation');
+ if(!native||native.disabled||!panel||panel.hidden||panel.classList.contains('hidden'))return;
+ // The only final action delegates to the existing server-authorized submit handler.
+ // Block repeated clicks synchronously, including rapid double taps on phones.
+ next.disabled=true;
+ next.setAttribute('aria-disabled','true');
+ native.click();
+ // Native submit changes disabled state while the request is in progress.
+ // Restore only after its handler has completed or reported an error.
+ queueMicrotask(syncFinalSaveButton);
 });
 if(medication){
  const fields=document.getElementById('fields');
