@@ -1,0 +1,1 @@
+Appointment v2.4.90.187 — 2027-01-01. Enforce fresh LINE identity token before draft requests and save capability; page 4 auto-review + one final-save button use the shared existing wizard. Do not bypass person authorization. Use LIFF entry URL for authenticated use.

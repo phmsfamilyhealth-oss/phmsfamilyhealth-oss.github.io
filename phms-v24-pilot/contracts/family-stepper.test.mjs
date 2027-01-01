@@ -68,3 +68,11 @@ test('the fourth step directly uses existing save handlers after automatic revie
  assert.ok(medication.includes("const bridge=bridgedLineToken()"));
  assert.ok(medication.includes('if(productionEntry&&!realSession()){'));
 });
+
+test('expired medication ID tokens never claim draft or actual save and expose reconnect',()=>{
+ assert.ok(medication.includes("LINE_BRIDGE_MAX_AGE=8*60*60*1000"));
+ assert.ok(medication.includes("function showMedicationSessionRecovery()"));
+ assert.ok(medication.includes("showMedicationSessionRecovery();throw Error('line_session_required')"));
+ assert.ok(medication.includes("if(expired)showMedicationSessionRecovery()"));
+ assert.ok(appointment.includes("if(typeof token!=='string'||!lineIdTokenIsFresh(token))throw new Error('unauthenticated')"));
+});

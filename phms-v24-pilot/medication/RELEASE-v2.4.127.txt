@@ -1,0 +1,1 @@
+Medication v2.4.127 — 2027-01-01. Keep valid signed LINE bridge available for longer editing sessions up to eight hours; validate JWT expiry on every use. Show actionable reconnect UI rather than exposing line_session_required; do not mark a draft or medication saved without server acknowledgment. Production entry must be via LIFF.
