@@ -35,7 +35,7 @@ const summary=document.createElement('dl');summary.className='phms-family-wizard
 review.append(title,description,summary);
 const empty=document.createElement('p');empty.id='phmsWizardEmpty';empty.className='phms-family-wizard-empty';empty.hidden=true;
 if(medication){
- editor.querySelector('#fields')?.before(empty);editor.querySelector('#errors')?.before(review);
+ editor.querySelector('#fields')?.before(empty);editor.insertBefore(review,footer);
  const nativeReview=document.getElementById('reviewPanel');
  if(nativeReview)editor.insertBefore(nativeReview,footer);
 }else{

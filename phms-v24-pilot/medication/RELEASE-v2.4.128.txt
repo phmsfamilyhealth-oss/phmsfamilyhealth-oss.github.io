@@ -1,0 +1,1 @@
+Medication v2.4.128 2027-01-01: fix wizard incomplete fourth-page summary being appended inside the hidden inputs container. Render read-only summary directly in visible form panel before footer; save remains disabled when validation fails. Same-tab token freshness guard remains; real writes require valid LINE. Shared wizard v8.

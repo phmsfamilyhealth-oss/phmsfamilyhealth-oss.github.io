@@ -1,0 +1,1 @@
+Appointment v2.4.90.188 2027-01-01: shared fourth step has one native clinical review and final save, no duplicate review action; authorized LINE session preflight and draft/save flows unchanged. Matches shared wizard v8.

@@ -8,7 +8,7 @@ const css=readFileSync(new URL('../shared/family-stepper.css',import.meta.url),'
 function jsTextGuard(){return !shared.includes('phms-family-stepper-status')&&shared.includes('editor.dataset.phmsWizardStep=String(current+1)');}
 test('both forms have one identical four-section progress component in the header',()=>{
  for(const page of [appointment,medication]){
-  assert.ok(page.includes('../shared/family-stepper.js?v=7'));
+  assert.ok(page.includes('../shared/family-stepper.js?v=8'));
   assert.ok(page.includes('../shared/family-stepper.css?v=8'));
  }
  assert.ok(shared.includes("header.append(nav)"));
@@ -75,4 +75,10 @@ test('expired medication ID tokens never claim draft or actual save and expose r
  assert.ok(medication.includes("showMedicationSessionRecovery();throw Error('line_session_required')"));
  assert.ok(medication.includes("if(expired)showMedicationSessionRecovery()"));
  assert.ok(appointment.includes("if(typeof token!=='string'||!lineIdTokenIsFresh(token))throw new Error('unauthenticated')"));
+});
+
+test('wizard places the medication read-only review outside hidden fields on step four',()=>{
+ assert.ok(shared.includes("editor.insertBefore(review,footer)"));
+ assert.ok(!shared.includes("editor.querySelector('#errors')?.before(review)"));
+ assert.ok(css.includes('#edit[data-phms-wizard-step="4"] #fields{display:none!important}'));
 });
