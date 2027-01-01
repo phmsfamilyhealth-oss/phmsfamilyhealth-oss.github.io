@@ -1,0 +1,1 @@
+Medication v2.4.129 (2027-01-01): error mapping handles HTTP 401 and expired/invalid LINE token for both draft_save and submit; recovery button and explicit unsaved-data warning. Canonical LIFF handoff updated to v129. Shared wizard v9. No anonymous or mock writes permitted in production; server rejects unauthorized writers. E2E write requires authenticated user acceptance.
